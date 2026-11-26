@@ -22,6 +22,9 @@ import { SuperAdminDashboard } from './components/dashboards/SuperAdminDashboard
 import { UserRole } from './types';
 import { JourneyMetadataPage } from './pages/JourneyMetadataPage';
 import { IvaPage, HvaPage } from './pages/IvaPage';
+import { PlacementPage } from './pages/PlacementPage';
+import { TacticStartPage } from './pages/TacticStartPage';
+import { CreativesPage } from './pages/CreativesPage';
 
 const RoleRoute: React.FC<{ roles: UserRole[]; children: React.ReactNode }> = ({ roles, children }) => (
   <ProtectedRoute roles={roles}>{children}</ProtectedRoute>
@@ -93,6 +96,10 @@ export default function App() {
           <Route path="/campaigns/new" element={<RoleRoute roles={['agency', 'marketer']}><AgencyDashboard /></RoleRoute>} />
           <Route path="/campaigns/:id/edit" element={<RoleRoute roles={['agency', 'marketer']}><AgencyDashboard /></RoleRoute>} />
           <Route path="/campaigns/:id/tactic" element={<RoleRoute roles={['agency', 'marketer']}><TacticPage /></RoleRoute>} />
+          <Route path="/campaigns/:id/placement" element={<RoleRoute roles={['agency', 'marketer']}><PlacementPage /></RoleRoute>} />
+          <Route path="/placements" element={<RoleRoute roles={['agency', 'marketer']}><PlacementPage /></RoleRoute>} />
+          <Route path="/tactics/new" element={<RoleRoute roles={['agency', 'marketer']}><TacticStartPage /></RoleRoute>} />
+          <Route path="/creatives" element={<RoleRoute roles={['agency', 'marketer', 'analytics']}><CreativesPage /></RoleRoute>} />
           <Route path="/campaigns" element={<Navigate to="/overview" replace />} />
           <Route path="/approvals" element={<RoleRoute roles={['marketer']}><MarketerDashboard /></RoleRoute>} />
           <Route path="/compliance" element={<RoleRoute roles={['analytics']}><AnalyticsDashboard /></RoleRoute>} />

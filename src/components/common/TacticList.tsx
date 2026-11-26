@@ -94,7 +94,6 @@ export const TacticList: React.FC<{ campaigns: CampaignTaxonomy[] }> = ({ campai
                       {c.subChannel && <span className="text-slate-500 font-semibold"> · {c.subChannel}</span>}
                       <span className="text-slate-400 font-normal"> · </span>
                       {c.tactic?.publisher || 'Publisher not set'}
-                      {c.tactic?.placement && <span className="text-slate-500 font-medium"> · {c.tactic.placement}</span>}
                     </div>
                     <div className="flex items-center gap-1.5 mt-0.5 min-w-0">
                       <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider shrink-0">Campaign</span>

@@ -14,7 +14,7 @@ import type { MediaChannelType } from '../types';
  *    a form once it has been approved in the dictionary.
  */
 
-export type DictUse = 'campaign' | 'tactic' | 'utm';
+export type DictUse = 'campaign' | 'placement' | 'tactic' | 'creative' | 'utm';
 export type FieldKind = 'dictionary' | 'free' | 'system' | 'derived';
 
 export interface DictAttribute {
@@ -189,10 +189,26 @@ const USAGE: Record<string, DictUse[]> = {
   segment_value: ['campaign'],
   alrt_typ: ['campaign'],
   objective: ['campaign'],
-  src: ['tactic', 'utm'],
-  chnl: ['tactic', 'utm'],
+  src: ['placement', 'tactic', 'utm'],
+  chnl: ['placement', 'tactic', 'utm'],
   sub_chnl: ['tactic', 'utm'],
-  aset_id: ['tactic', 'utm'],
+  aset_id: ['tactic', 'creative', 'utm'],
+  // placement formula
+  tactic_type: ['placement'],
+  package_type: ['placement'],
+  data_provider: ['placement'],
+  buy_type: ['placement'],
+  dsp: ['placement'],
+  inventory_provider: ['placement'],
+  targeting_type: ['placement'],
+  // creative formula
+  language: ['creative'],
+  global_id: ['creative'],
+  topic: ['creative'],
+  creative_type: ['creative'],
+  sub_topic: ['creative'],
+  cta: ['creative'],
+  ad_size: ['creative'],
 };
 
 /** Fields the flows capture that the sheet does not list (free text, system generated or derived). */

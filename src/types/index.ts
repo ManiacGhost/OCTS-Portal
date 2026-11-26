@@ -171,7 +171,12 @@ export interface TacticDetails {
   /** The dictionary channel (chnl) value chosen for this tactic, e.g. 3P EMAIL. */
   channel?: string;
   publisher: string;
+  /** the placement's name (from the placement formula), kept for display */
   placement: string;
+  /** the placement (placementCreativeStore) this tactic runs on */
+  placementId?: string;
+  /** the creatives (placementCreativeStore) added to this tactic */
+  creativeIds?: string[];
   targetAudience: string;
   landingPageUrl: string;
   /** YYYY-MM-DD */

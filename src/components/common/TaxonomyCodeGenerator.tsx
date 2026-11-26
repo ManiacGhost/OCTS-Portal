@@ -4,8 +4,7 @@ import { Code, Copy, Check, Link2, Layers } from 'lucide-react';
 import { usePersona } from '../../context/PersonaContext';
 import { CAMPAIGN_FORMULA } from '../../data/taxonomyFormulas';
 import { hasTactic, isApproved, tacticStatusOf, tacticCode, campaignIdOf, channelLabel } from '../../data/approvalStatus';
-import { VaultCombobox } from './VaultCombobox';
-import { VaultItem } from '../../data/assetVault';
+import { CreationStepper } from './CreationStepper';
 import { CampaignTaxonomy } from '../../types';
 
 const hashOf = (seed: string): number => {
@@ -50,7 +49,7 @@ const tacticTitle = (t: CampaignTaxonomy): string =>
   `${tacticCode(t)}: ` + [
     [channelLabel(t) || 'Tactic', t.subChannel].filter(Boolean).join(' · '),
     t.tactic?.publisher || 'Publisher not set',
-  ].join(' · ') + (t.tactic?.placement ? ` · ${t.tactic.placement}` : '');
+  ].join(' · ');
 
 /**
  * Tactic-based UTM generator: pick a tactic, see its campaign and its own details, and build the
@@ -58,7 +57,7 @@ const tacticTitle = (t: CampaignTaxonomy): string =>
  */
 export const TaxonomyCodeGenerator: React.FC = () => {
   const { brands, campaigns, showToast } = usePersona();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   // links from the campaign / tactic screens pass the tactic's record id
   const wantedId = searchParams.get('tactic') || searchParams.get('campaign') || '';
 
@@ -83,7 +82,11 @@ export const TaxonomyCodeGenerator: React.FC = () => {
     if (wantedId && tactics.some(t => t.id === wantedId)) setTacticId(wantedId);
   }, [wantedId, tactics]);
 
-  const items: VaultItem[] = tactics.map(t => ({ id: t.id, name: tacticTitle(t), detail: parentOf(t).campaignName }));
+  /** Pick a tactic: kept in the address too, so a reload (or the step bar) comes back to it. */
+  const chooseTactic = (id: string) => {
+    setTacticId(id);
+    setSearchParams(id ? { tactic: id } : {}, { replace: true });
+  };
   const tactic = tactics.find(t => t.id === tacticId) || null;
   const campaign = tactic ? parentOf(tactic) : null;
   const brand = campaign ? brands.find(b => b.id === campaign.brandId) : undefined;
@@ -126,14 +129,16 @@ export const TaxonomyCodeGenerator: React.FC = () => {
 
   return (
     <div className="bg-white border border-slate-200 rounded-2xl p-5 md:p-6 space-y-5 shadow-sm text-slate-900">
-      <div className="flex items-center gap-2.5 border-b border-slate-100 pb-3">
-        <div className="p-2 rounded-xl bg-navy-600 text-white shadow-sm">
-          <Code className="w-5 h-5" />
-        </div>
+      {/* same layout as the campaign, placement and tactic forms: heading, then the step bar across the width */}
+      <div className="border-b border-slate-100 pb-5 space-y-4">
         <div>
-          <h3 className="text-base font-bold text-slate-900">UTM Generator</h3>
-          <p className="text-xs text-slate-500">Pick a tactic and generate its tracking link.</p>
+          <h3 className="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+            <Code className="w-5 h-5 text-navy-600" />
+            Tracking link
+          </h3>
+          <p className="text-xs text-slate-500 mt-0.5">Pick a tactic and generate its tracking link.</p>
         </div>
+        <CreationStepper current={4} campaignId={tactic ? tactic.id : undefined} />
       </div>
 
       {/* Tactic picker — the campaign it belongs to is shown on top once one is picked */}
@@ -148,15 +153,21 @@ export const TaxonomyCodeGenerator: React.FC = () => {
         <label className="flex items-center gap-1.5 text-[11px] font-bold text-navy-800 uppercase tracking-wider">
           <Layers className="w-3.5 h-3.5" /> Tactic
         </label>
-        <VaultCombobox
+        <select
+          id="utm-tactic"
+          aria-label="Tactic"
           value={tacticId}
-          onChange={setTacticId}
-          items={items}
-          ariaLabel="Tactic"
-          placeholder="Search tactics by ID, channel, publisher, placement or campaign…"
-          labelOf={i => (i.detail ? `${i.name} (${i.detail})` : i.name)}
-        />
-        {items.length === 0 && (
+          onChange={e => chooseTactic(e.target.value)}
+          className="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:border-navy-500 font-medium"
+        >
+          <option value="">{tactics.length ? 'Select a tactic…' : 'No tactics yet'}</option>
+          {tactics.map(t => (
+            <option key={t.id} value={t.id}>
+              {tacticTitle(t)} ({parentOf(t).campaignName})
+            </option>
+          ))}
+        </select>
+        {tactics.length === 0 && (
           <p className="text-[11px] text-slate-500">
             No tactics yet. A tactic appears here once its campaign is approved and the tactic is saved.
           </p>
@@ -182,7 +193,7 @@ export const TaxonomyCodeGenerator: React.FC = () => {
             <Row label="Sub-channel">{tactic.subChannel}</Row>
             <Row label="Publisher / Platform">{tactic.tactic?.publisher}</Row>
             <Row label="Placement">{tactic.tactic?.placement}</Row>
-            <Row label="Creative / Asset ID" mono>{tactic.assetId}</Row>
+            <Row label="Asset ID" mono>{tactic.assetId}</Row>
             <Row label="Landing page URL" mono>{tactic.tactic?.landingPageUrl}</Row>
             <Row label="Start – end">{tactic.tactic ? `${tactic.tactic.startDate} → ${tactic.tactic.endDate}` : ''}</Row>
           </div>

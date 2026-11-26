@@ -648,7 +648,7 @@ export const AgencyDashboard: React.FC = () => {
               </h3>
               <p className="text-xs text-slate-500 mt-1">
                 {isApproved(created.campaign.status)
-                  ? 'The campaign is approved. Next, add its tactic (channel, publisher, placement and the rest). Tactics need no approval.'
+                  ? 'The campaign is approved. Next, create its placement, then its tactic (channel, publisher, creatives and the rest). Placements and tactics need no approval.'
                   : 'Your campaign has been created, but it is yet to be approved. Tactics can be added once the Marketer/Admin approves it.'}
               </p>
               {created.campaign.campaignId && (
@@ -663,11 +663,11 @@ export const AgencyDashboard: React.FC = () => {
               {isApproved(created.campaign.status) && (
                 <button
                   type="button"
-                  onClick={() => navigate(`/campaigns/${created.campaign.id}/tactic`)}
+                  onClick={() => navigate(`/campaigns/${created.campaign.id}/placement`)}
                   className="flex-1 bg-navy-600 hover:bg-navy-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition flex items-center justify-center gap-2 shadow-sm"
                 >
                   <Layers className="w-4 h-4" />
-                  Go to Tactic creation
+                  Go to Placement creation
                 </button>
               )}
               <button

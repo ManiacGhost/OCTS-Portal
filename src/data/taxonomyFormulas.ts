@@ -109,3 +109,53 @@ export function buildCampaignTaxonomy(
   });
   return { tokens, string: tokens.map(t => t.value).join('_') };
 }
+
+// ---- Placement and Creative formulas (Kite DSG Taxonomy, cross-checked against the campaign formula) -----
+//
+//   Placement (Digital child):
+//     channel_tactictype_sitepublisher_packagetype-plc_dataprovider_buyratetype_dsp_inventoryprovider_targeting
+//   Creative (Digital):
+//     language_assetid/veeva_globalid_topic_creativetype_subtopic_calltoaction_adsize/dimension
+//
+// "messaging type-target" is left out of the creative formula: the campaign already carries messagingtype and
+// audience (client: duplicate). The trailing "free text" token is left out too (user's call, 2026-11-24). Channel and tactic live in the placement (the campaign dropped them).
+
+export interface ChildToken {
+  key: string;
+  /** the token's name as the approved formula writes it */
+  name: string;
+  label: string;
+  /** the dictionary field that supplies the dropdown; none = free text */
+  dictKey?: string;
+}
+
+export const PLACEMENT_FORMULA: ChildToken[] = [
+  { key: 'channel', name: 'channel', label: 'Channel', dictKey: 'chnl' },
+  { key: 'tacticType', name: 'tactic type', label: 'Tactic type', dictKey: 'tactic_type' },
+  { key: 'publisher', name: 'site/publisher', label: 'Site / publisher', dictKey: 'src' },
+  { key: 'packageType', name: 'package type-plc', label: 'Package type (PLC)', dictKey: 'package_type' },
+  { key: 'dataProvider', name: 'data provider', label: 'Data provider', dictKey: 'data_provider' },
+  { key: 'buyType', name: 'buy/rate type', label: 'Buy / rate type', dictKey: 'buy_type' },
+  { key: 'dsp', name: 'dsp', label: 'DSP', dictKey: 'dsp' },
+  { key: 'inventoryProvider', name: 'inventory provider', label: 'Inventory provider', dictKey: 'inventory_provider' },
+  { key: 'targeting', name: 'targeting', label: 'Targeting', dictKey: 'targeting_type' },
+];
+
+export const CREATIVE_FORMULA: ChildToken[] = [
+  { key: 'language', name: 'language', label: 'Language', dictKey: 'language' },
+  { key: 'assetId', name: 'assetid/veeva', label: 'Asset ID (Veeva)', dictKey: 'aset_id' },
+  { key: 'globalId', name: 'Global ID', label: 'Global ID', dictKey: 'global_id' },
+  { key: 'topic', name: 'Topic', label: 'Topic', dictKey: 'topic' },
+  { key: 'creativeType', name: 'creative type', label: 'Creative type', dictKey: 'creative_type' },
+  { key: 'subTopic', name: 'Sub_topic', label: 'Subtopic', dictKey: 'sub_topic' },
+  { key: 'cta', name: 'call to action', label: 'Call to action', dictKey: 'cta' },
+  { key: 'adSize', name: 'ad size/dimension', label: 'Ad size / dimension', dictKey: 'ad_size' },
+];
+
+export const PLACEMENT_TEMPLATE = PLACEMENT_FORMULA.map(t => t.name).join(' _ ');
+export const CREATIVE_TEMPLATE = CREATIVE_FORMULA.map(t => t.name).join(' _ ');
+
+/** Assemble a placement / creative name from its fields, the same way as the campaign name. */
+export function buildChildName(formula: ChildToken[], inputs: Record<string, string>): string {
+  return formula.map(t => normalizeToken(inputs[t.key])).join('_');
+}

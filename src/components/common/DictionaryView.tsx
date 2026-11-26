@@ -44,10 +44,12 @@ import {
 
 type Tab = 'dictionary' | 'pending' | 'notifications';
 
-const USE_LABEL: Record<DictUse, string> = { campaign: 'Campaign', tactic: 'Tactic', utm: 'UTM' };
+const USE_LABEL: Record<DictUse, string> = { campaign: 'Campaign', placement: 'Placement', tactic: 'Tactic', creative: 'Creative', utm: 'UTM' };
 const USE_CLS: Record<DictUse, string> = {
   campaign: 'bg-navy-50 text-navy-800 border-navy-200',
+  placement: 'bg-sky-50 text-sky-800 border-sky-200',
   tactic: 'bg-teal-50 text-teal-800 border-teal-200',
+  creative: 'bg-violet-50 text-violet-800 border-violet-200',
   utm: 'bg-amber-50 text-amber-800 border-amber-200',
 };
 const KIND_LABEL: Record<DictField['kind'], string> = {
@@ -291,7 +293,7 @@ export const DictionaryView: React.FC<{ initialTab?: Tab; embedded?: boolean; hi
               />
             </div>
             <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filter by where a field is used">
-              {(['all', 'campaign', 'tactic', 'utm'] as const).map(u => (
+              {(['all', 'campaign', 'placement', 'tactic', 'creative', 'utm'] as const).map(u => (
                 <button
                   key={u}
                   type="button"
@@ -1042,7 +1044,7 @@ const AddFieldDialog: React.FC<{
         <fieldset>
           <legend className="block text-xs font-bold text-slate-700 mb-1">Used in <span className="font-normal text-slate-400">(optional)</span></legend>
           <div className="flex flex-wrap gap-3">
-            {(['campaign', 'tactic', 'utm'] as DictUse[]).map(u => (
+            {(['campaign', 'placement', 'tactic', 'creative', 'utm'] as DictUse[]).map(u => (
               <label key={u} className="flex items-center gap-1.5 text-xs font-semibold text-slate-700">
                 <input type="checkbox" checked={usedIn.includes(u)} onChange={() => toggleUse(u)} /> {USE_LABEL[u]}
               </label>

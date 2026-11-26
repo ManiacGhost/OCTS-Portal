@@ -3,9 +3,10 @@ import { ChevronRight, Inbox, X, Copy, Check, Link2, CopyPlus, Pencil, Search, P
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../auth/AuthContext';
 import { canAuthor, selfApproves } from '../../auth/permissions';
+import { usePlacementsAndCreatives, rootCampaignId, deletePlacement, Placement } from '../../data/placementCreativeStore';
 import { usePersona } from '../../context/PersonaContext';
 import { CampaignTaxonomy } from '../../types';
-import { CAMPAIGN_FORMULA } from '../../data/taxonomyFormulas';
+import { CAMPAIGN_FORMULA, PLACEMENT_FORMULA } from '../../data/taxonomyFormulas';
 import { fuzzyFilter } from './fuzzy';
 import { campaignIdOf, campaignDates, tacticCode, hasTactic, isApproved, statusLabel, channelLabel } from '../../data/approvalStatus';
 import { ConfirmDialog } from './ConfirmDialog';
@@ -68,6 +69,9 @@ const TacticItem: React.FC<{
   onUtm: () => void;
 }> = ({ t, isAgency, canUtm, onDelete, onEdit, onUtm }) => {
   const [open, setOpen] = useState(false);
+  const { placements, creatives } = usePlacementsAndCreatives();
+  const placement = placements.find(p => p.id === t.tactic?.placementId);
+  const tacticCreatives = (t.tactic?.creativeIds || []).map(id => creatives.find(c => c.id === id)).filter((c): c is NonNullable<typeof c> => !!c);
   return (
     <div className="bg-slate-50 border border-slate-200 rounded-xl overflow-hidden">
       <div className="flex items-center justify-between gap-3 px-3 py-2">
@@ -84,7 +88,6 @@ const TacticItem: React.FC<{
               {t.subChannel && <span className="text-slate-500 font-semibold"> · {t.subChannel}</span>}
               <span className="text-slate-400 font-normal"> · </span>
               {t.tactic?.publisher || 'Publisher not set'}
-              {t.tactic?.placement && <span className="text-slate-500 font-medium"> · {t.tactic.placement}</span>}
             </div>
             <div className="text-[10px] font-mono text-slate-500 truncate">
               <span className="font-bold text-navy-700">{tacticCode(t)}</span>
@@ -119,18 +122,23 @@ const TacticItem: React.FC<{
           <Row label="Channel">{channelLabel(t)}</Row>
           <Row label="Sub-channel">{t.subChannel}</Row>
           <Row label="Publisher / Platform">{t.tactic?.publisher}</Row>
-          <Row label="Placement">{t.tactic?.placement}</Row>
+          <Row label="Placement ID" mono>{placement?.placementId}</Row>
+          <Row label="Placement" mono>{t.tactic?.placement}</Row>
+          <Row label={`Creatives (${tacticCreatives.length})`} mono>
+            {tacticCreatives.length ? (
+              <span className="block space-y-0.5">
+                {tacticCreatives.map(c => (
+                  <span key={c.id} className="block" title={c.name}>
+                    {c.creativeId}
+                  </span>
+                ))}
+              </span>
+            ) : undefined}
+          </Row>
           <Row label="Creative / Asset ID" mono>{t.assetId}</Row>
           <Row label="Landing page URL" mono>{t.tactic?.landingPageUrl}</Row>
           <Row label="Start – end">{t.tactic ? `${t.tactic.startDate} → ${t.tactic.endDate}` : undefined}</Row>
-          <Row label="Tactic status">{status ? statusLabel(status) : undefined}</Row>
-          {status === 'rejected' && (
-            <div className="my-2 bg-red-50 border border-red-200 rounded-xl p-3 space-y-1 text-xs text-red-900">
-              <div className="font-extrabold">Marketer/Admin feedback</div>
-              <p>{t.reviewNotes?.tactic || 'No comment was left.'}</p>
-            </div>
-          )}
-          {canUtm && isApproved(status) && (
+          {canUtm && (
             <div className="flex justify-end py-2.5">
               <button
                 type="button"
@@ -147,6 +155,65 @@ const TacticItem: React.FC<{
   );
 };
 
+/** One placement of a campaign: a row that opens to its full details, like a tactic. */
+const PlacementItem: React.FC<{ placement: Placement; tactics: number; canEdit: boolean; onEdit: () => void; onDelete: () => void }> = ({
+  placement: pl,
+  tactics,
+  canEdit,
+  onEdit,
+  onDelete,
+}) => {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="bg-slate-50 border border-slate-200 rounded-xl overflow-hidden">
+      <div className="flex items-center justify-between gap-3 px-3 py-2">
+      <button type="button" onClick={() => setOpen(o => !o)} aria-expanded={open} className="flex-1 min-w-0 flex items-center gap-2 text-left">
+        <ChevronRight className={`w-4 h-4 text-slate-400 shrink-0 transition-transform ${open ? 'rotate-90' : ''}`} />
+        <div className="min-w-0">
+          <div className="text-xs font-bold text-slate-900 truncate">
+            <span className="text-navy-700">{pl.fields.channel || '-'}</span>
+            <span className="text-slate-400 font-normal"> · </span>
+            {pl.fields.publisher || 'Publisher not set'}
+            {pl.fields.tacticType && <span className="text-slate-500 font-medium"> · {pl.fields.tacticType}</span>}
+          </div>
+          <div className="text-[10px] font-mono text-slate-500 truncate">
+            <span className="font-bold text-navy-700">{pl.placementId}</span>
+            <span> · {tactics} tactic{tactics === 1 ? '' : 's'}</span>
+          </div>
+        </div>
+      </button>
+        {canEdit && (
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={onDelete}
+              className="flex items-center gap-1 text-[10px] font-bold text-red-700 bg-white hover:bg-red-50 border border-red-200 rounded-lg px-2 py-1 transition"
+            >
+              <Trash2 className="w-3 h-3" /> Delete
+            </button>
+            <button
+              type="button"
+              onClick={onEdit}
+              className="flex items-center gap-1 text-[10px] font-bold text-slate-600 bg-white hover:bg-slate-100 border border-slate-200 rounded-lg px-2 py-1 transition"
+            >
+              <Pencil className="w-3 h-3" /> Edit placement
+            </button>
+          </div>
+        )}
+      </div>
+      {open && (
+        <div className="bg-white border-t border-slate-200 px-4 py-1">
+          <Row label="Placement ID" mono>{pl.placementId}</Row>
+          <Row label="Placement name" mono>{pl.name}</Row>
+          {PLACEMENT_FORMULA.map(t => (
+            <Row key={t.key} label={t.label}>{pl.fields[t.key] || undefined}</Row>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
+
 export const STATUS_BADGE_CLASS = STATUS_BADGE;
 
 export const CampaignDetailModal: React.FC<{
@@ -155,8 +222,11 @@ export const CampaignDetailModal: React.FC<{
   /** Campaign mode: show only the creation fields and these tactics (one row per tactic). */
   tactics?: CampaignTaxonomy[];
 }> = ({ campaign: c, onClose, tactics }) => {
-  const { brands, therapeuticAreas, keyMessages, channels, deleteCampaign, deleteTactic } = usePersona();
-  const [confirmDel, setConfirmDel] = useState<null | { kind: 'campaign' } | { kind: 'tactic'; t: CampaignTaxonomy }>(null);
+  const { brands, therapeuticAreas, keyMessages, channels, campaigns, deleteCampaign, deleteTactic } = usePersona();
+  // the campaign's placements, shown as their own section
+  const { placements } = usePlacementsAndCreatives();
+  const campaignPlacements = placements.filter(p => p.campaignId === rootCampaignId(c));
+  const [confirmDel, setConfirmDel] = useState<null | { kind: 'campaign' } | { kind: 'tactic'; t: CampaignTaxonomy } | { kind: 'placement'; p: Placement }>(null);
   const [deleting, setDeleting] = useState(false);
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -243,6 +313,38 @@ export const CampaignDetailModal: React.FC<{
                   <Row key={t.key} label={t.label} mono>{c.formulaInputs?.[t.key] || undefined}</Row>
                 ))}
               </Section>
+
+              {/* placements: shown once the campaign is approved (it can get placements then), with "Add placement" */}
+              {(campaignPlacements.length > 0 || isApproved(c.status)) && (
+                <Section
+                  title={campaignPlacements.length > 1 ? `Placement details (${campaignPlacements.length})` : 'Placement details'}
+                  action={
+                    canAuthor(user?.role) && isApproved(c.status) && (
+                      <button
+                        type="button"
+                        onClick={() => navigate(`/campaigns/${rootCampaignId(c)}/placement`)}
+                        className="shrink-0 flex items-center gap-1 text-[10px] font-bold text-slate-600 bg-white hover:bg-slate-100 border border-slate-200 rounded-lg px-2 py-1 transition"
+                      >
+                        <Plus className="w-3 h-3" /> Add placement
+                      </button>
+                    )
+                  }
+                >
+                  {campaignPlacements.length === 0 && <div className="py-2 text-xs text-slate-500">No placements have been created for this campaign yet.</div>}
+                  <div className="space-y-2 pt-2">
+                    {campaignPlacements.map(pl => (
+                      <PlacementItem
+                        key={pl.id}
+                        placement={pl}
+                        tactics={campaigns.filter(t => t.tactic?.placementId === pl.id).length}
+                        canEdit={canAuthor(user?.role)}
+                        onEdit={() => navigate(`/campaigns/${rootCampaignId(c)}/placement?edit=${pl.id}`)}
+                        onDelete={() => setConfirmDel({ kind: 'placement', p: pl })}
+                      />
+                    ))}
+                  </div>
+                </Section>
+              )}
 
               {isApproved(c.status) && (
               <Section
@@ -407,7 +509,7 @@ export const CampaignDetailModal: React.FC<{
       </div>
       {confirmDel && (
         <ConfirmDialog
-          title={confirmDel.kind === 'campaign' ? 'Delete this campaign?' : 'Delete this tactic?'}
+          title={confirmDel.kind === 'campaign' ? 'Delete this campaign?' : confirmDel.kind === 'placement' ? 'Delete this placement?' : 'Delete this tactic?'}
           message={
             confirmDel.kind === 'campaign'
               ? c.status === 'draft'
@@ -415,12 +517,24 @@ export const CampaignDetailModal: React.FC<{
                 : isApproved(c.status)
                 ? 'This campaign is approved. Deleting it also removes its tactic. This cannot be undone.'
                 : 'This campaign is pending approval. Deleting it also removes its tactic. This cannot be undone.'
+              : confirmDel.kind === 'placement'
+              ? (() => {
+                  const n = campaigns.filter(t => t.tactic?.placementId === confirmDel.p.id).length;
+                  return n
+                    ? `Placement ${confirmDel.p.placementId} is used by ${n} tactic${n === 1 ? '' : 's'}; they will need another placement. Deleting it cannot be undone.`
+                    : `Deleting placement ${confirmDel.p.placementId} cannot be undone.`;
+                })()
               : 'Deleting this tactic cannot be undone.'
           }
           confirmLabel="Delete"
           busy={deleting}
           onCancel={() => setConfirmDel(null)}
           onConfirm={async () => {
+            if (confirmDel.kind === 'placement') {
+              deletePlacement(confirmDel.p.id);
+              setConfirmDel(null);
+              return;
+            }
             setDeleting(true);
             const ok =
               confirmDel.kind === 'campaign'

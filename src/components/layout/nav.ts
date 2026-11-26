@@ -14,6 +14,9 @@ import {
   LayoutList,
   Presentation,
   MousePointerClick,
+  Image,
+  LayoutGrid,
+  Layers,
   LucideIcon,
 } from 'lucide-react';
 import { UserRole } from '../../types';
@@ -43,6 +46,9 @@ export const NAV_ITEMS: NavItem[] = [
     children: [
       { to: '/overview', label: 'Campaign Listing', icon: ListChecks, roles: ['agency', 'marketer', 'analytics', 'superadmin'], description: 'Campaigns and tactics, with their status' },
       { to: '/campaigns/new', label: 'Campaign Creation', icon: FilePlus, roles: ['agency', 'marketer'], description: 'Create a campaign from the formula' },
+      { to: '/placements', label: 'Placement Creation', icon: LayoutGrid, roles: ['agency', 'marketer'], description: 'One placement per approved campaign' },
+      { to: '/tactics/new', label: 'Tactic Creation', icon: Layers, roles: ['agency', 'marketer'], description: 'Add a tactic to an approved campaign' },
+      { to: '/creatives', label: 'Creatives', icon: Image, roles: LAUNCHER_ROLES, description: 'Creatives to add to tactics' },
       { to: '/utm', label: 'UTM Generator', icon: Link, roles: LAUNCHER_ROLES, description: 'Tracking link for a saved tactic' },
     ],
   },
