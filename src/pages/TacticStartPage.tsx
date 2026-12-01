@@ -8,7 +8,7 @@ import { hasTactic } from '../data/approvalStatus';
 
 /**
  * Tactic Creation from the sidebar: pick an approved campaign, and its tactic form opens (a new tactic when the
- * campaign already has one). The form fills in what it can from the campaign and its placement.
+ * campaign already has one). The form fills in what it can from the campaign; placements come next.
  */
 export const TacticStartPage: React.FC = () => {
   const navigate = useNavigate();
@@ -29,15 +29,15 @@ export const TacticStartPage: React.FC = () => {
           <Layers />
           Tactic Creation
         </h1>
-        <p>Pick an approved campaign to add a tactic to. The tactic takes the campaign's details and its placement's channel and publisher.</p>
+        <p>Pick an approved campaign to add a tactic to. The tactic takes the campaign's details; its placements are added next, in Placement Creation.</p>
       </div>
       <ApprovedCampaignPicker
         value=""
         onChange={open}
         note={c => {
           const n = tacticsOf(c.id);
-          const pl = placements.some(p => p.campaignId === c.id);
-          return `${n} tactic${n === 1 ? '' : 's'}${pl ? '' : ', no placement yet'}`;
+          const np = placements.filter(p => p.campaignId === c.id).length;
+          return `${n} tactic${n === 1 ? '' : 's'}, ${np} placement${np === 1 ? '' : 's'}`;
         }}
       />
     </div>

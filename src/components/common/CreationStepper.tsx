@@ -4,21 +4,21 @@ import { Check } from 'lucide-react';
 
 const STEPS = [
   { n: 1, label: 'Campaign creation' },
-  { n: 2, label: 'Placement creation' },
-  { n: 3, label: 'Tactic creation' },
+  { n: 2, label: 'Tactic creation' },
+  { n: 3, label: 'Placement creation' },
   { n: 4, label: 'UTM generation' },
 ] as const;
 
 /**
- * The four stages of the creation flow (campaign, placement, tactic, UTMs). Stages after the campaign are only reachable once a
+ * The four stages of the creation flow (campaign, tactic, placement, UTMs: Campaign > Tactic > Placement). Stages after the campaign are only reachable once a
  * campaign exists (`campaignId`), so they're clickable then.
  */
 export const CreationStepper: React.FC<{ current: 1 | 2 | 3 | 4; campaignId?: string }> = ({ current, campaignId }) => {
   const navigate = useNavigate();
   const go = (n: number) => {
     if (!campaignId) return;
-    if (n === 2) navigate(`/campaigns/${campaignId}/placement`);
-    if (n === 3) navigate(`/campaigns/${campaignId}/tactic`);
+    if (n === 2) navigate(`/campaigns/${campaignId}/tactic`);
+    if (n === 3) navigate(`/campaigns/${campaignId}/placement`);
     if (n === 4) navigate(`/utm?tactic=${campaignId}`);
   };
   return (

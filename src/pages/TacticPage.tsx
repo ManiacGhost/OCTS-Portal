@@ -1,9 +1,9 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, Layers, Link2, Send, Plus, LayoutGrid } from 'lucide-react';
+import { ArrowLeft, Layers, Send, Plus, LayoutGrid } from 'lucide-react';
 import { MultiSelectDropdown } from '../components/common/MultiSelectDropdown';
 import { ApprovedCampaignPicker } from '../components/common/ApprovedCampaignPicker';
-import { usePlacementsAndCreatives, rootCampaignId } from '../data/placementCreativeStore';
+import { usePlacementsAndCreatives, rootCampaignId, placementsOfTactic } from '../data/placementCreativeStore';
 import { usePersona } from '../context/PersonaContext';
 import { CreationStepper } from '../components/common/CreationStepper';
 import { useDictValues, channelTypeOf, channelFromType } from '../data/kiteDictionary';
@@ -73,50 +73,12 @@ const TacticForm: React.FC = () => {
     setChannel(next);
     settle(next, subChannel);
   };
-  // with a placement picked, its publisher stays: only the sub-channel changes
-  const chooseSubChannel = (next: string) => (chosenPlacement ? setSubChannel(next) : settle(channel, next));
-  // placements are made in the campaign flow (one per campaign): the tactic picks one, and the placement's details
-  // fill the tactic. Creatives are made on their own; any of them can be added (they carry the asset ID).
+  const chooseSubChannel = (next: string) => settle(channel, next);
+  // Campaign > Tactic > Placement: placements are created after the tactic and linked to it there (shown here
+  // read-only). Creatives are made on their own; any of them can be added (they carry the asset ID).
   const { placements: allPlacements, creatives: allCreatives } = usePlacementsAndCreatives();
-  const ownPlacements = useMemo(
-    () => (campaign ? allPlacements.filter(p => p.campaignId === rootCampaignId(campaign)) : []),
-    [allPlacements, campaign]
-  );
-  // a campaign with a single placement has it picked for a new tactic
-  const ownPlacement = ownPlacements.length === 1 ? ownPlacements[0] : undefined;
-  // the campaign's own placements first, then every other one
-  const placementOptions = useMemo(
-    () => [...ownPlacements, ...allPlacements.filter(p => !ownPlacements.includes(p))],
-    [allPlacements, ownPlacements]
-  );
-  const [placementId, setPlacementId] = useState('');
-  const chosenPlacement = allPlacements.find(p => p.id === placementId);
-  const placement = chosenPlacement?.name || '';
+  const linkedPlacements = campaign && !isNew ? placementsOfTactic(allPlacements, campaign) : [];
   const creativeOptions = allCreatives;
-  /** Fill the tactic from a placement: its channel, its publisher, and the sub-channel when the channel has one only. */
-  /** The sub-channels of a channel that a publisher delivers (all of the channel's when no publisher is given). */
-  const subsDeliveredBy = (ch: string, pub: string) => {
-    const all = subChannelsFor(ch, subChannels).available;
-    return pub ? all.filter(sb => publishersFor(ch, sb, publishers).available.includes(pub)) : all;
-  };
-  /** Fill the tactic from a placement: its channel and publisher (which the placement fixes), and the sub-channel
-   *  when only one sub-channel of that channel is delivered by that publisher. */
-  const fillFromPlacement = (pl: { fields: Record<string, string> }) => {
-    const ch = pl.fields.channel || '';
-    const pub = pl.fields.publisher || '';
-    const subs = subsDeliveredBy(ch, pub);
-    setChannel(ch);
-    setPublisher(pub);
-    setSubChannel(cur => (subs.includes(cur) ? cur : subs.length === 1 ? subs[0] : ''));
-  };
-  const choosePlacement = (pid: string) => {
-    setPlacementId(pid);
-    const pl = allPlacements.find(p => p.id === pid);
-    if (pl) fillFromPlacement(pl);
-  };
-  // channel and publisher come from the placement (shown locked); the sub-channels on offer are those its publisher delivers
-  const fromPlacement = !!chosenPlacement;
-  const subOptions = chosenPlacement ? subsDeliveredBy(channel, chosenPlacement.fields.publisher || '') : subsForChannel.available;
   const [creativeIds, setCreativeIds] = useState<string[]>([]);
   // the asset ID comes from the creatives (the first one selected); older tactics keep the one they were saved with
   const creativeAsset = creativeIds.map(cid => allCreatives.find(c => c.id === cid)?.fields.assetId).find(Boolean) || '';
@@ -134,14 +96,10 @@ const TacticForm: React.FC = () => {
   const draftKey = `tagging360.tacticDraft.${id}${isNew ? '.new' : ''}`;
   const saveDraft = () => {
     try {
-      sessionStorage.setItem(draftKey, JSON.stringify({ channel, subChannel, publisher, landingPageUrl, startDate, endDate, placementId, creativeIds }));
+      sessionStorage.setItem(draftKey, JSON.stringify({ channel, subChannel, publisher, landingPageUrl, startDate, endDate, creativeIds }));
     } catch {
       /* storage unavailable: the form starts over */
     }
-  };
-  const goCreatePlacement = () => {
-    saveDraft();
-    navigate(`/campaigns/${campaign ? rootCampaignId(campaign) : id}/placement?tactic=${id}${isNew ? '&new=1' : ''}`);
   };
   const goCreateCreative = () => {
     saveDraft();
@@ -165,7 +123,6 @@ const TacticForm: React.FC = () => {
     setTargetAudience(campaign.formulaInputs?.audience || t?.targetAudience || campaign.targetAudience || '');
     setPublisher(t?.publisher || '');
     setLandingPageUrl(t?.landingPageUrl || campaign.contentAssetUrl || '');
-    setPlacementId(t?.placementId || '');
     setCreativeIds(t?.creativeIds || []);
     // back from creating a placement / creative: restore what was being filled in, then pick the new one
     // read once (the effect can run twice in development), then applied on every run
@@ -187,22 +144,8 @@ const TacticForm: React.FC = () => {
         setLandingPageUrl(d.landingPageUrl || '');
         if (d.startDate) setStartDate(d.startDate);
         if (d.endDate) setEndDate(d.endDate);
-        setPlacementId(d.placementId || '');
         setCreativeIds(Array.isArray(d.creativeIds) ? d.creativeIds : []);
       }
-    }
-    // a new tactic (or one back from creating the campaign's placement) starts from the campaign's own placement
-    const d = draftRef.current;
-    if (ownPlacement && ((!t && !d) || (d && !d.placementId))) {
-      setPlacementId(ownPlacement.id);
-      fillFromPlacement(ownPlacement);
-    }
-    // back from creating a placement for this tactic: use it
-    const qp = searchParams.get('placement');
-    const qpl = qp ? allPlacements.find(p => p.id === qp) : undefined;
-    if (qpl) {
-      setPlacementId(qpl.id);
-      fillFromPlacement(qpl);
     }
     const qc = searchParams.get('creative');
     if (qc) setCreativeIds(ids => (ids.includes(qc) ? ids : [...ids, qc]));
@@ -212,19 +155,16 @@ const TacticForm: React.FC = () => {
     const p: Record<string, string> = {};
     if (!channel) p.channel = 'Choose the channel.';
     if (!subChannel && needsSub) p.subChannel = 'Choose the sub-channel.';
-    else if (subChannel && channel && subsForChannel.mapped && !subOptions.includes(subChannel))
-      p.subChannel = chosenPlacement
-        ? `${chosenPlacement.fields.publisher} does not deliver ${subChannel} on ${channel}. Pick one of the sub-channels listed.`
-        : `${subChannel} is not a sub-channel of ${channel}. Pick one of its sub-channels.`;
+    else if (subChannel && channel && subsForChannel.mapped && !subsForChannel.available.includes(subChannel))
+      p.subChannel = `${subChannel} is not a sub-channel of ${channel}. Pick one of its sub-channels.`;
     if (!publisher.trim()) p.publisher = channel && forChannel.mapped && forChannel.available.length === 0 ? `No publisher is set up for ${channel} yet.` : 'Choose the publisher or platform.';
     else if (channel && forChannel.mapped && !forChannel.available.includes(publisher)) p.publisher = `${publisher} does not deliver ${subChannel || channel}. Pick one of its publishers.`;
-    if (!chosenPlacement) p.placement = allPlacements.length ? 'Choose the placement.' : 'No placements yet. Create the campaign\'s placement first.';
     if (!/^https?:\/\/\S+\.\S+/i.test(landingPageUrl.trim())) p.landingPageUrl = 'Enter a full URL, starting with https://';
     if (!startDate) p.startDate = 'Pick a start date.';
     if (!endDate) p.endDate = 'Pick an end date.';
     else if (startDate && endDate < startDate) p.endDate = 'The end date is before the start date.';
     return p;
-  }, [channel, subChannel, publisher, placement, targetAudience, assetId, landingPageUrl, startDate, endDate, forChannel, subsForChannel, needsSub, chosenPlacement, allPlacements, subOptions]);
+  }, [channel, subChannel, publisher, targetAudience, assetId, landingPageUrl, startDate, endDate, forChannel, subsForChannel, needsSub]);
 
   if (isLoading) return <div className="p-10 text-center text-sm text-slate-400">Loading…</div>;
   if (!campaign) {
@@ -270,7 +210,6 @@ const TacticForm: React.FC = () => {
     channel !== (saved.channel ?? channelFromType(campaign.channelType)) ||
     subChannel !== (campaign.subChannel || '') ||
     publisher.trim() !== saved.publisher ||
-    placementId !== (saved.placementId || '') ||
     creativeIds.join('|') !== (saved.creativeIds || []).join('|') ||
     targetAudience !== saved.targetAudience ||
     landingPageUrl.trim() !== saved.landingPageUrl ||
@@ -294,8 +233,8 @@ const TacticForm: React.FC = () => {
       tactic: {
         channel,
         publisher: publisher.trim(),
-        placement,
-        placementId,
+        // the tactic's placements are linked from the placement side
+        placement: '',
         creativeIds,
         targetAudience,
         landingPageUrl: landingPageUrl.trim(),
@@ -307,7 +246,7 @@ const TacticForm: React.FC = () => {
     return !!result;
   };
 
-  const goUtm = () => navigate(`/utm?tactic=${targetId()}`);
+  const goPlacement = () => navigate(`/campaigns/${rootCampaignId(campaign)}/placement?tactic=${targetId()}`);
   /** Another campaign picked in the dropdown: open a tactic form for it (a new tactic when it already has one). */
   const openCampaign = (cid: string) => {
     if (!cid || cid === rootCampaignId(campaign)) return;
@@ -316,7 +255,7 @@ const TacticForm: React.FC = () => {
   };
 
   /** Run an action, asking first when it would change an approved tactic. */
-  const guard = (action: 'utm' | 'submit') => {
+  const guard = (action: 'placement' | 'submit') => {
     if (Object.keys(problems).length) {
       setShowErrors(true);
       showToast('Please complete the highlighted tactic fields.', 'error');
@@ -324,7 +263,7 @@ const TacticForm: React.FC = () => {
     }
     if (tacticApproved && !changed) {
       showToast('No changes to the tactic.', 'info');
-      if (action === 'utm') goUtm();
+      if (action === 'placement') goPlacement();
       else navigate('/overview');
       return;
     }
@@ -332,12 +271,12 @@ const TacticForm: React.FC = () => {
   };
 
   // tactics need no approval: saving is all there is
-  const run = async (action: 'utm' | 'submit') => {
+  const run = async (action: 'placement' | 'submit') => {
     setBusy(true);
     try {
       if (!(await persist())) return;
       showToast('Tactic saved.', 'success');
-      if (action === 'utm') goUtm();
+      if (action === 'placement') goPlacement();
       else navigate('/overview');
     } finally {
       setBusy(false);
@@ -392,55 +331,23 @@ const TacticForm: React.FC = () => {
             </h3>
             <code className="block mt-1 text-[11px] font-mono text-slate-500 break-all">{campaign.taxonomyString}</code>
           </div>
-          <CreationStepper current={3} campaignId={campaign.id} />
+          <CreationStepper current={2} campaignId={campaign.id} />
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="sm:col-span-2">
-            <div className="flex items-center justify-between gap-2 mb-1">
-              <label htmlFor="t-placement" className="block text-xs font-bold text-slate-700">
-                Placement{req} <span className="font-normal text-slate-400">(its details fill in the tactic)</span>
-              </label>
-              <button type="button" onClick={goCreatePlacement} className="inline-flex items-center gap-1 text-[11px] font-bold text-navy-600 hover:text-navy-800">
-                <LayoutGrid className="w-3 h-3" /> {ownPlacements.length ? 'Create another placement' : 'Create this campaign\'s placement'}
-              </button>
-            </div>
-            <select
-              id="t-placement"
-              value={placementId}
-              onChange={e => choosePlacement(e.target.value)}
-              className={`${FIELD_CLS} ${fieldErr('placement')}`}
-            >
-              <option value="">{placementOptions.length ? 'Select…' : 'No placements yet'}</option>
-              {placementOptions.map(p => (
-                <option key={p.id} value={p.id}>
-                  {p.placementId} · {p.fields.channel} · {p.fields.publisher}
-                  {!ownPlacements.includes(p) && ` (${campaigns.find(c => c.id === p.campaignId)?.campaignName || 'another campaign'})`}
-                </option>
-              ))}
-            </select>
-            {chosenPlacement && <code className="block mt-1 text-[10px] font-mono text-slate-500 break-all">{chosenPlacement.name}</code>}
-            {!chosenPlacement && saved?.placement && (
-              <p className="text-[11px] text-amber-700 mt-1">Saved before placements existed: “{saved.placement}”.</p>
-            )}
-            {errMsg('placement')}
-          </div>
-
           <div>
             <label htmlFor="t-channel" className="block text-xs font-bold text-slate-700 mb-1">Channel{req}</label>
             <select
               id="t-channel"
               value={channel}
               onChange={e => chooseChannel(e.target.value)}
-              disabled={fromPlacement}
-              className={`${FIELD_CLS} ${fieldErr('channel')} disabled:bg-slate-50 disabled:text-slate-600`}
+              className={`${FIELD_CLS} ${fieldErr('channel')}`}
             >
               <option value="">Select…</option>
               {withCurrent(channels, channel).map(v => (
                 <option key={v} value={v}>{v}</option>
               ))}
             </select>
-            {fromPlacement && <p className="text-[11px] text-slate-500 mt-1">From the placement.</p>}
             {errMsg('channel')}
           </div>
 
@@ -454,7 +361,7 @@ const TacticForm: React.FC = () => {
               className={`${FIELD_CLS} ${fieldErr('subChannel')} disabled:bg-slate-50 disabled:text-slate-400`}
             >
               <option value="">{!channel ? 'Choose the channel first' : needsSub ? 'Select…' : `No sub-channel for ${channel}`}</option>
-              {withCurrent(subsForChannel.mapped ? subOptions : subChannels, subChannel).map(v => (
+              {withCurrent(subsForChannel.mapped ? subsForChannel.available : subChannels, subChannel).map(v => (
                 <option key={v} value={v}>{v}</option>
               ))}
             </select>
@@ -467,7 +374,7 @@ const TacticForm: React.FC = () => {
               id="t-publisher"
               value={publisher}
               onChange={e => setPublisher(e.target.value)}
-              disabled={!channel || forChannel.auto || fromPlacement}
+              disabled={!channel || forChannel.auto}
               className={`${FIELD_CLS} ${fieldErr('publisher')} disabled:bg-slate-50 disabled:text-slate-600`}
             >
               <option value="">{channel ? 'Select…' : 'Choose the channel first'}</option>
@@ -475,16 +382,29 @@ const TacticForm: React.FC = () => {
                 <option key={v} value={v}>{v}</option>
               ))}
             </select>
-            {fromPlacement ? (
-              <p className="text-[11px] text-slate-500 mt-1">From the placement.</p>
-            ) : (
-              channel && forChannel.auto && <p className="text-[11px] text-slate-500 mt-1">Set by the channel ({forChannel.channelType.toLowerCase()}).</p>
+            {channel && forChannel.auto && (
+              <p className="text-[11px] text-slate-500 mt-1">Set by the channel ({forChannel.channelType.toLowerCase()}).</p>
             )}
             {channel && !forChannel.mapped && (
               <p className="text-[11px] text-amber-700 mt-1">No publishers are mapped to {channel} yet.</p>
             )}
             {errMsg('publisher')}
           </div>
+
+          {linkedPlacements.length > 0 && (
+            <div className="sm:col-span-2">
+              <span className="block text-xs font-bold text-slate-700 mb-1">
+                Placements <span className="font-normal text-slate-400">(linked in Placement Creation)</span>
+              </span>
+              <div className="flex flex-wrap gap-1.5">
+                {linkedPlacements.map(pl => (
+                  <span key={pl.id} title={pl.name} className="inline-flex items-center rounded-lg bg-slate-50 border border-slate-200 px-2 py-1 font-mono text-[11px] font-bold text-navy-700">
+                    {pl.placementId}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
 
           <div className="sm:col-span-2">
             <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
@@ -556,17 +476,17 @@ const TacticForm: React.FC = () => {
 
         <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-3 pt-4 border-t border-slate-100">
           <p className="text-[11px] text-slate-400 max-w-sm">
-            Tactics and UTMs need no approval: save the tactic, then generate its UTMs now or later.
+            Tactics need no approval. Next step: add the tactic's placements, then generate its UTMs.
           </p>
           <div className="flex flex-col sm:flex-row gap-2">
             <button
               type="button"
-              onClick={() => guard('utm')}
+              onClick={() => guard('placement')}
               disabled={busy}
               className="bg-white hover:bg-navy-50 disabled:opacity-60 text-navy-700 font-bold text-xs px-5 py-2.5 rounded-xl border border-navy-200 transition flex items-center justify-center gap-2"
             >
-              <Link2 className="w-4 h-4" />
-              Save &amp; go to UTM Generator
+              <LayoutGrid className="w-4 h-4" />
+              Save &amp; add placement
             </button>
             <button
               type="button"

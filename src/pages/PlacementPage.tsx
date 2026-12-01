@@ -1,27 +1,33 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, LayoutGrid, Plus, Save } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Layers, LayoutGrid, Plus, Save } from 'lucide-react';
 import { usePersona } from '../context/PersonaContext';
 import { useAuth } from '../auth/AuthContext';
 import { CreationStepper } from '../components/common/CreationStepper';
 import { ChildFormulaForm, RequestValueButton, missingOf } from '../components/common/ChildFormulaForm';
 import { ApprovedCampaignPicker } from '../components/common/ApprovedCampaignPicker';
+import { MultiSelectDropdown } from '../components/common/MultiSelectDropdown';
 import { PLACEMENT_FORMULA, PLACEMENT_TEMPLATE } from '../data/taxonomyFormulas';
 import { usePlacementsAndCreatives, createPlacement, updatePlacement, rootCampaignId } from '../data/placementCreativeStore';
-import { isApproved, campaignIdOf, hasTactic } from '../data/approvalStatus';
-import { publishersFor } from '../data/channelPublishers';
-import { useDictValues } from '../data/kiteDictionary';
+import { isApproved, campaignIdOf, hasTactic, tacticCode, channelLabel } from '../data/approvalStatus';
+import { CampaignTaxonomy } from '../types';
+import { channelFromType } from '../data/kiteDictionary';
 
+/** A tactic's channel and publisher, the two things a placement takes from it. */
+// (an older tactic only knows the portal category, e.g. Digital: use its dictionary channel)
+const chOf = (t: CampaignTaxonomy) => t.tactic?.channel || channelFromType(t.channelType) || channelLabel(t) || '';
+const pubOf = (t: CampaignTaxonomy) => t.tactic?.publisher || '';
 
 /**
- * Placement Creation: its own page (sidebar), not part of creating a campaign. Pick an approved campaign, then
- * create its placement (one per campaign; if it already has one, it opens for editing). Every tactic of the
- * campaign then runs on that placement. `?tactic=<id>` goes back to that tactic afterwards.
+ * Placement Creation (step 3: Campaign > Tactic > Placement). Pick an approved campaign, then the tactics the
+ * placement runs under (one or more; a tactic can have several placements too). The placement takes its channel and
+ * site / publisher from those tactics, so they must share them. `?tactic=<id>` comes from a tactic's
+ * "Save & add placement" and selects it; `?edit=<placement id>` opens a placement to edit.
  */
 export const PlacementPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const [params] = useSearchParams();
-  const backToTactic = params.get('tactic');
+  const fromTactic = params.get('tactic');
   const navigate = useNavigate();
   const { user } = useAuth();
   const { campaigns, isLoading, showToast } = usePersona();
@@ -29,59 +35,58 @@ export const PlacementPage: React.FC = () => {
 
   const record = id ? campaigns.find(c => c.id === id) : undefined;
   const campaign = record ? campaigns.find(c => c.id === rootCampaignId(record)) || record : undefined;
-  // a campaign can have several placements (listed in the campaign's details)
   const mine = campaign ? placements.filter(p => p.campaignId === campaign.id) : [];
-  // ?edit=<placement id> (Edit placement in the campaign details) opens that placement
+  // the campaign's tactics (its own record and its extra-tactic records)
+  const campaignTactics = useMemo(
+    () => (campaign ? campaigns.filter(c => rootCampaignId(c) === campaign.id && hasTactic(c)) : []),
+    [campaigns, campaign]
+  );
+
   const [editingId, setEditingId] = useState(params.get('edit') || '');
   const existing = mine.find(p => p.id === editingId);
-
   const [values, setValues] = useState<Record<string, string>>({});
-  // site / publisher follows the client's channel / sub-channel / publisher mapping, as in the tactic form
-  const sources = useDictValues('src');
-  const pubsOf = (channel: string) => publishersFor(channel, '', sources);
-  const setField = (k: string, v: string) =>
-    setValues(s => {
-      const next = { ...s, [k]: v };
-      if (k === 'channel') {
-        const pubs = pubsOf(v);
-        // the channel's own publisher when it has one only (or it is fixed), else keep a still-valid pick
-        if (pubs.available.length === 1) next.publisher = pubs.available[0];
-        else if (pubs.mapped && next.publisher && !pubs.available.includes(next.publisher)) next.publisher = '';
-      }
-      return next;
-    });
-  const restrict = (key: string) => {
-    if (key !== 'publisher') return undefined;
-    if (!values.channel) return { options: [], hint: 'Choose the channel first.' };
-    const pubs = pubsOf(values.channel);
-    if (!pubs.mapped) return undefined;
-    return {
-      options: pubs.available,
-      locked: pubs.auto,
-      hint: pubs.auto ? `Set by the channel (${pubs.channelType.toLowerCase()}).` : `Publishers of ${values.channel} in the channel mapping.`,
-    };
-  };
+  const [tacticIds, setTacticIds] = useState<string[]>(fromTactic ? [fromTactic] : []);
   const [showErrors, setShowErrors] = useState(false);
-  // a new placement starts empty; an opened one shows its fields
+
+  // a new placement starts empty; an opened one shows its fields and tactics
   useEffect(() => {
     setValues(existing ? { ...existing.fields } : {});
+    if (existing) setTacticIds(existing.tacticIds.length ? existing.tacticIds : campaignTactics.filter(t => t.tactic?.placementId === existing.id).map(t => t.id));
     setShowErrors(false);
   }, [existing?.id, campaign?.id]);
   const firstCampaign = useRef(campaign?.id);
   useEffect(() => {
-    // switching to another campaign starts a new placement (the first render keeps ?edit=)
-    if (firstCampaign.current !== campaign?.id) setEditingId('');
+    // switching to another campaign starts over (the first render keeps ?edit= / ?tactic=)
+    if (firstCampaign.current !== campaign?.id) {
+      setEditingId('');
+      setTacticIds([]);
+    }
     firstCampaign.current = campaign?.id;
   }, [campaign?.id]);
 
-  const countOf = (cid: string) => placements.filter(p => p.campaignId === cid).length;
-  const pick = (cid: string) => navigate(cid ? `/campaigns/${cid}/placement` : '/placements');
-  const tacticPath = (c: { id: string }) => `/campaigns/${c.id}/tactic${campaigns.find(x => x.id === c.id && hasTactic(x)) ? '?new=1' : ''}`;
+  // channel and publisher come from the chosen tactics: only tactics on the same channel and publisher go together
+  const chosen = tacticIds.map(tid => campaignTactics.find(t => t.id === tid)).filter((t): t is CampaignTaxonomy => !!t);
+  const lead = chosen[0];
+  const tacticOptions = lead ? campaignTactics.filter(t => chOf(t) === chOf(lead) && pubOf(t) === pubOf(lead)) : campaignTactics;
+  const fullValues = { ...values, channel: lead ? chOf(lead) : '', publisher: lead ? pubOf(lead) : '' };
+  const restrict = (key: string) => {
+    if (key !== 'channel' && key !== 'publisher') return undefined;
+    const v = fullValues[key];
+    if (!lead) return { options: [], locked: true, hint: 'Choose the tactic(s) first.' };
+    if (!v) return { options: [], locked: true, hint: `Tactic ${tacticCode(lead)} has no ${key === 'channel' ? 'channel' : 'publisher'} yet: set it in the tactic first.` };
+    return { options: [v], locked: true, hint: 'From the tactic.' };
+  };
+  const setField = (k: string, v: string) => {
+    if (k === 'channel' || k === 'publisher') return;
+    setValues(s => ({ ...s, [k]: v }));
+  };
 
   if (isLoading) return <div className="p-10 text-center text-sm text-slate-400">Loading…</div>;
 
-  const missing = missingOf(PLACEMENT_FORMULA, values);
-  const changed = !!existing && PLACEMENT_FORMULA.some(t => (values[t.key] || '') !== (existing.fields[t.key] || ''));
+  const missing = [...(chosen.length ? [] : ['Tactics']), ...missingOf(PLACEMENT_FORMULA, fullValues)];
+  const changed =
+    !!existing &&
+    (PLACEMENT_FORMULA.some(t => (fullValues[t.key] || '') !== (existing.fields[t.key] || '')) || tacticIds.join('|') !== existing.tacticIds.join('|'));
 
   const save = () => {
     if (!campaign) return;
@@ -90,28 +95,22 @@ export const PlacementPage: React.FC = () => {
       showToast(`Please fill in: ${missing.join(', ')}.`, 'error');
       return;
     }
-    const pubs = pubsOf(values.channel || '');
-    if (pubs.mapped && !pubs.available.includes(values.publisher || '')) {
-      setShowErrors(true);
-      showToast(`${values.publisher} is not a publisher of ${values.channel}. Pick one of its publishers.`, 'error');
-      return;
-    }
-    let savedId = '';
+    const ids = chosen.map(t => t.id);
     if (existing) {
-      updatePlacement(existing.id, values);
-      savedId = existing.id;
+      updatePlacement(existing.id, fullValues, ids);
       showToast(`Placement ${existing.placementId} updated.`, 'success');
     } else {
-      const p = createPlacement(campaign.id, campaign.brandId, values, user?.name || 'User');
-      savedId = p.id;
-      showToast(`Placement ${p.placementId} created.`, 'success');
+      const p = createPlacement(campaign.id, campaign.brandId, fullValues, ids, user?.name || 'User');
+      showToast(`Placement ${p.placementId} created for ${ids.length} tactic${ids.length === 1 ? '' : 's'}.`, 'success');
     }
-    // ready for the next one
+    // ready for the next placement of the same tactics
     setEditingId('');
     setValues({});
     setShowErrors(false);
-    if (backToTactic) navigate(`/campaigns/${backToTactic}/tactic?placement=${savedId}${params.get('new') ? '&new=1' : ''}`);
   };
+
+  const tacticLabel = (t: CampaignTaxonomy) => `${tacticCode(t)}`;
+  const tacticDetail = (t: CampaignTaxonomy) => [chOf(t), t.subChannel, pubOf(t)].filter(Boolean).join(' · ');
 
   return (
     <div className="space-y-5">
@@ -121,12 +120,12 @@ export const PlacementPage: React.FC = () => {
             <LayoutGrid />
             Placement Creation
           </h1>
-          <p>Placements of an approved campaign, named by the placement formula. A campaign can have several; each tactic picks one.</p>
+          <p>Placements of a campaign's tactics, named by the placement formula. A placement can run under several tactics, and a tactic can have several placements.</p>
         </div>
-        {backToTactic && (
+        {fromTactic && (
           <button
             type="button"
-            onClick={() => navigate(`/campaigns/${backToTactic}/tactic${params.get('new') ? '?new=1' : ''}`)}
+            onClick={() => navigate(`/campaigns/${fromTactic}/tactic`)}
             className="shrink-0 flex items-center gap-1.5 text-xs font-bold text-slate-600 bg-white border border-slate-200 rounded-xl px-3 py-2 hover:border-navy-300 transition"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
@@ -137,19 +136,32 @@ export const PlacementPage: React.FC = () => {
 
       <ApprovedCampaignPicker
         value={campaign?.id || ''}
-        onChange={pick}
+        onChange={cid => navigate(cid ? `/campaigns/${cid}/placement` : '/placements')}
         note={c => {
-          const n = countOf(c.id);
-          return n ? `${n} placement${n === 1 ? '' : 's'}` : 'no placement yet';
+          const nt = campaigns.filter(x => rootCampaignId(x) === c.id && hasTactic(x)).length;
+          const np = placements.filter(p => p.campaignId === c.id).length;
+          return nt ? `${nt} tactic${nt === 1 ? '' : 's'}, ${np} placement${np === 1 ? '' : 's'}` : 'no tactic yet';
         }}
       />
 
       {id && !campaign && <p className="text-sm text-slate-500">That campaign could not be found.</p>}
       {campaign && !isApproved(campaign.status) && (
-        <p className="text-sm text-slate-500">This campaign is yet to be approved. It can get a placement once the Marketer/Admin approves it.</p>
+        <p className="text-sm text-slate-500">This campaign is yet to be approved. It can get tactics and placements once the Marketer/Admin approves it.</p>
+      )}
+      {campaign && isApproved(campaign.status) && campaignTactics.length === 0 && (
+        <div className="bg-white border border-dashed border-slate-300 rounded-2xl p-6 text-center space-y-2">
+          <p className="text-sm text-slate-600">This campaign has no tactics yet. A placement runs under a tactic, so create a tactic first.</p>
+          <button
+            type="button"
+            onClick={() => navigate(`/campaigns/${campaign.id}/tactic`)}
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-navy-700 bg-white border border-navy-200 rounded-xl px-3 py-2 hover:bg-navy-50"
+          >
+            <Layers className="w-3.5 h-3.5" /> Go to tactic creation
+          </button>
+        </div>
       )}
 
-      {campaign && isApproved(campaign.status) && (
+      {campaign && isApproved(campaign.status) && campaignTactics.length > 0 && (
         <div className="bg-white border border-slate-200 rounded-2xl p-5 md:p-6 space-y-6 shadow-sm">
           {/* same layout as the campaign and tactic forms: heading, formula, then the step bar across the width */}
           <div className="border-b border-slate-100 pb-5 space-y-4">
@@ -172,16 +184,30 @@ export const PlacementPage: React.FC = () => {
                 <code className="block mt-0.5 text-[11px] font-mono text-slate-600 break-words whitespace-normal">{PLACEMENT_TEMPLATE}</code>
               </div>
             </div>
-            <CreationStepper current={2} campaignId={campaign.id} />
+            <CreationStepper current={3} campaignId={campaign.id} />
           </div>
 
-          <ChildFormulaForm
-            formula={PLACEMENT_FORMULA}
-            values={values}
-            onChange={setField}
-            showErrors={showErrors}
-            restrict={restrict}
-          />
+          {/* the tactics this placement runs under */}
+          <div>
+            <span className="block text-xs font-bold text-slate-700 mb-1">
+              Tactics<span className="text-navy-500"> *</span> <span className="font-normal text-slate-400">(the placement runs under each of them)</span>
+            </span>
+            <MultiSelectDropdown
+              ariaLabel="Tactics"
+              placeholder="Select the tactics…"
+              options={tacticOptions.map(t => ({ id: t.id, label: tacticLabel(t), detail: tacticDetail(t) }))}
+              value={tacticIds}
+              onChange={setTacticIds}
+              invalid={showErrors && chosen.length === 0}
+            />
+            <p className="text-[11px] text-slate-500 mt-1">
+              {lead
+                ? `Only tactics on ${chOf(lead)} · ${pubOf(lead) || 'no publisher'} can share this placement.`
+                : 'The placement takes its channel and site / publisher from the tactics, so they must share them.'}
+            </p>
+          </div>
+
+          <ChildFormulaForm formula={PLACEMENT_FORMULA} values={fullValues} onChange={setField} showErrors={showErrors} restrict={restrict} />
 
           <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-3 pt-4 border-t border-slate-100">
             <p className="text-[11px] text-slate-400 max-w-md">
@@ -197,18 +223,18 @@ export const PlacementPage: React.FC = () => {
                   Cancel
                 </button>
               )}
-              {!existing && mine.length > 0 && !backToTactic && (
+              {!existing && mine.length > 0 && lead && (
                 <button
                   type="button"
-                  onClick={() => navigate(tacticPath(campaign))}
+                  onClick={() => navigate(`/utm?tactic=${lead.id}`)}
                   className="bg-white hover:bg-navy-50 text-navy-700 font-bold text-xs px-5 py-2.5 rounded-xl border border-navy-200 transition flex items-center justify-center gap-2"
                 >
-                  Go to tactic creation
+                  Go to UTM generation
                   <ArrowRight className="w-4 h-4" />
                 </button>
               )}
-              {/* placement publisher follows the channel mapping, so it is not requested here */}
-              <RequestValueButton formula={PLACEMENT_FORMULA} exclude={['publisher']} />
+              {/* channel and publisher come from the tactics, so they are not requested here */}
+              <RequestValueButton formula={PLACEMENT_FORMULA} exclude={['channel', 'publisher']} />
               {(!existing || changed) && (
                 <button
                   type="button"
@@ -223,7 +249,6 @@ export const PlacementPage: React.FC = () => {
           </div>
         </div>
       )}
-
     </div>
   );
 };

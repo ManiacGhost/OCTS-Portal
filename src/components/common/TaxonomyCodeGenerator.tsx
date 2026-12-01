@@ -5,6 +5,7 @@ import { usePersona } from '../../context/PersonaContext';
 import { CAMPAIGN_FORMULA } from '../../data/taxonomyFormulas';
 import { hasTactic, isApproved, tacticStatusOf, tacticCode, campaignIdOf, channelLabel } from '../../data/approvalStatus';
 import { CreationStepper } from './CreationStepper';
+import { usePlacementsAndCreatives, placementsOfTactic } from '../../data/placementCreativeStore';
 import { CampaignTaxonomy } from '../../types';
 
 const hashOf = (seed: string): number => {
@@ -57,6 +58,7 @@ const tacticTitle = (t: CampaignTaxonomy): string =>
  */
 export const TaxonomyCodeGenerator: React.FC = () => {
   const { brands, campaigns, showToast } = usePersona();
+  const { placements } = usePlacementsAndCreatives();
   const [searchParams, setSearchParams] = useSearchParams();
   // links from the campaign / tactic screens pass the tactic's record id
   const wantedId = searchParams.get('tactic') || searchParams.get('campaign') || '';
@@ -192,7 +194,7 @@ export const TaxonomyCodeGenerator: React.FC = () => {
             <Row label="Channel">{channelLabel(tactic)}</Row>
             <Row label="Sub-channel">{tactic.subChannel}</Row>
             <Row label="Publisher / Platform">{tactic.tactic?.publisher}</Row>
-            <Row label="Placement">{tactic.tactic?.placement}</Row>
+            <Row label="Placements" mono>{placementsOfTactic(placements, tactic).map(p => p.placementId).join(', ') || undefined}</Row>
             <Row label="Asset ID" mono>{tactic.assetId}</Row>
             <Row label="Landing page URL" mono>{tactic.tactic?.landingPageUrl}</Row>
             <Row label="Start – end">{tactic.tactic ? `${tactic.tactic.startDate} → ${tactic.tactic.endDate}` : ''}</Row>

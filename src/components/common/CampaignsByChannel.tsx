@@ -3,7 +3,7 @@ import { ChevronRight, Inbox, X, Copy, Check, Link2, CopyPlus, Pencil, Search, P
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../auth/AuthContext';
 import { canAuthor, selfApproves } from '../../auth/permissions';
-import { usePlacementsAndCreatives, rootCampaignId, deletePlacement, Placement } from '../../data/placementCreativeStore';
+import { usePlacementsAndCreatives, rootCampaignId, deletePlacement, placementsOfTactic, Placement } from '../../data/placementCreativeStore';
 import { usePersona } from '../../context/PersonaContext';
 import { CampaignTaxonomy } from '../../types';
 import { CAMPAIGN_FORMULA, PLACEMENT_FORMULA } from '../../data/taxonomyFormulas';
@@ -70,7 +70,7 @@ const TacticItem: React.FC<{
 }> = ({ t, isAgency, canUtm, onDelete, onEdit, onUtm }) => {
   const [open, setOpen] = useState(false);
   const { placements, creatives } = usePlacementsAndCreatives();
-  const placement = placements.find(p => p.id === t.tactic?.placementId);
+  const tacticPlacements = placementsOfTactic(placements, t);
   const tacticCreatives = (t.tactic?.creativeIds || []).map(id => creatives.find(c => c.id === id)).filter((c): c is NonNullable<typeof c> => !!c);
   return (
     <div className="bg-slate-50 border border-slate-200 rounded-xl overflow-hidden">
@@ -122,8 +122,17 @@ const TacticItem: React.FC<{
           <Row label="Channel">{channelLabel(t)}</Row>
           <Row label="Sub-channel">{t.subChannel}</Row>
           <Row label="Publisher / Platform">{t.tactic?.publisher}</Row>
-          <Row label="Placement ID" mono>{placement?.placementId}</Row>
-          <Row label="Placement" mono>{t.tactic?.placement}</Row>
+          <Row label={`Placements (${tacticPlacements.length})`} mono>
+            {tacticPlacements.length ? (
+              <span className="block space-y-0.5">
+                {tacticPlacements.map(p => (
+                  <span key={p.id} className="block" title={p.name}>
+                    {p.placementId}
+                  </span>
+                ))}
+              </span>
+            ) : undefined}
+          </Row>
           <Row label={`Creatives (${tacticCreatives.length})`} mono>
             {tacticCreatives.length ? (
               <span className="block space-y-0.5">
@@ -156,7 +165,7 @@ const TacticItem: React.FC<{
 };
 
 /** One placement of a campaign: a row that opens to its full details, like a tactic. */
-const PlacementItem: React.FC<{ placement: Placement; tactics: number; canEdit: boolean; onEdit: () => void; onDelete: () => void }> = ({
+const PlacementItem: React.FC<{ placement: Placement; tactics: CampaignTaxonomy[]; canEdit: boolean; onEdit: () => void; onDelete: () => void }> = ({
   placement: pl,
   tactics,
   canEdit,
@@ -178,7 +187,7 @@ const PlacementItem: React.FC<{ placement: Placement; tactics: number; canEdit: 
           </div>
           <div className="text-[10px] font-mono text-slate-500 truncate">
             <span className="font-bold text-navy-700">{pl.placementId}</span>
-            <span> · {tactics} tactic{tactics === 1 ? '' : 's'}</span>
+            <span> · {tactics.length} tactic{tactics.length === 1 ? '' : 's'}</span>
           </div>
         </div>
       </button>
@@ -205,6 +214,7 @@ const PlacementItem: React.FC<{ placement: Placement; tactics: number; canEdit: 
         <div className="bg-white border-t border-slate-200 px-4 py-1">
           <Row label="Placement ID" mono>{pl.placementId}</Row>
           <Row label="Placement name" mono>{pl.name}</Row>
+          <Row label={`Tactics (${tactics.length})`} mono>{tactics.length ? tactics.map(t => tacticCode(t)).join(', ') : undefined}</Row>
           {PLACEMENT_FORMULA.map(t => (
             <Row key={t.key} label={t.label}>{pl.fields[t.key] || undefined}</Row>
           ))}
@@ -336,7 +346,7 @@ export const CampaignDetailModal: React.FC<{
                       <PlacementItem
                         key={pl.id}
                         placement={pl}
-                        tactics={campaigns.filter(t => t.tactic?.placementId === pl.id).length}
+                        tactics={campaigns.filter(t => placementsOfTactic([pl], t).length > 0)}
                         canEdit={canAuthor(user?.role)}
                         onEdit={() => navigate(`/campaigns/${rootCampaignId(c)}/placement?edit=${pl.id}`)}
                         onDelete={() => setConfirmDel({ kind: 'placement', p: pl })}
@@ -519,9 +529,9 @@ export const CampaignDetailModal: React.FC<{
                 : 'This campaign is pending approval. Deleting it also removes its tactic. This cannot be undone.'
               : confirmDel.kind === 'placement'
               ? (() => {
-                  const n = campaigns.filter(t => t.tactic?.placementId === confirmDel.p.id).length;
+                  const n = campaigns.filter(t => placementsOfTactic([confirmDel.p], t).length > 0).length;
                   return n
-                    ? `Placement ${confirmDel.p.placementId} is used by ${n} tactic${n === 1 ? '' : 's'}; they will need another placement. Deleting it cannot be undone.`
+                    ? `Placement ${confirmDel.p.placementId} runs under ${n} tactic${n === 1 ? '' : 's'}; it is removed from them too. Deleting it cannot be undone.`
                     : `Deleting placement ${confirmDel.p.placementId} cannot be undone.`;
                 })()
               : 'Deleting this tactic cannot be undone.'
