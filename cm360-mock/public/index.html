@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Campaign Manager 360 (mock)</title>
+<style>
+  :root { --blue:#1a73e8; --blue-50:#e8f0fe; --ink:#202124; --muted:#5f6368; --line:#dadce0; --bg:#f8f9fa; --ok:#188038; --warn:#b06000; --err:#d93025; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: "Google Sans", Roboto, "Segoe UI", Arial, sans-serif; color: var(--ink); background: var(--bg); font-size: 13px; }
+  header { display:flex; align-items:center; gap:14px; padding:10px 20px; background:#fff; border-bottom:1px solid var(--line); position:sticky; top:0; z-index:5; }
+  .logo { display:flex; align-items:center; gap:10px; font-size:18px; color:var(--ink); }
+  .logo svg { width:26px; height:26px; }
+  .badge { font-size:10px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; background:#fce8e6; color:var(--err); border-radius:4px; padding:2px 6px; }
+  .meta { color:var(--muted); font-size:12px; }
+  .spacer { flex:1; }
+  select, button { font:inherit; }
+  select { border:1px solid var(--line); border-radius:6px; padding:6px 8px; background:#fff; }
+  .btn { border:1px solid var(--line); background:#fff; color:var(--blue); border-radius:6px; padding:6px 12px; font-weight:600; cursor:pointer; }
+  .btn:hover { background:var(--blue-50); }
+  .btn.primary { background:var(--blue); color:#fff; border-color:var(--blue); }
+  nav.tabs { display:flex; gap:4px; padding:0 20px; background:#fff; border-bottom:1px solid var(--line); }
+  nav.tabs a { padding:12px 14px; color:var(--muted); text-decoration:none; font-weight:600; border-bottom:3px solid transparent; }
+  nav.tabs a.on { color:var(--blue); border-color:var(--blue); }
+  nav.tabs .n { font-size:11px; color:#80868b; margin-left:4px; }
+  main { padding:18px 20px 40px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:8px; }
+  table { width:100%; border-collapse:collapse; }
+  th { text-align:left; font-size:11px; font-weight:600; color:var(--muted); padding:10px 12px; border-bottom:1px solid var(--line); background:#fafafa; white-space:nowrap; }
+  td { padding:9px 12px; border-bottom:1px solid #f1f3f4; vertical-align:top; }
+  tr.click { cursor:pointer; } tr.click:hover td { background:#f6f9fe; }
+  .mono { font-family: "Roboto Mono", Consolas, monospace; font-size:12px; }
+  .link { color:var(--blue); font-weight:600; }
+  .trunc { max-width:460px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .pill { display:inline-block; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; border-radius:10px; padding:2px 8px; }
+  .pill.ok { background:#e6f4ea; color:var(--ok); } .pill.off { background:#f1f3f4; color:var(--muted); } .pill.warn { background:#fef7e0; color:var(--warn); }
+  .crumb { display:flex; align-items:center; gap:8px; margin-bottom:12px; }
+  .crumb a { color:var(--blue); cursor:pointer; font-weight:600; }
+  .grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.25fr); gap:16px; }
+  @media (max-width: 1000px) { .grid { grid-template-columns:1fr; } }
+  .tree { padding:8px; max-height:72vh; overflow:auto; }
+  .node { display:flex; align-items:center; gap:6px; padding:6px 8px; border-radius:6px; cursor:pointer; }
+  .node:hover { background:#f1f3f4; } .node.sel { background:var(--blue-50); }
+  .node .tw { width:16px; color:#80868b; text-align:center; user-select:none; }
+  .node .ic { font-size:11px; font-weight:700; color:#fff; border-radius:4px; padding:1px 5px; flex-shrink:0; }
+  .ic.c { background:#1a73e8; } .ic.g { background:#7b1fa2; } .ic.p { background:#0b8043; } .ic.a { background:#e37400; } .ic.r { background:#5f6368; }
+  .node .lbl { min-width:0; } .node .lbl b { display:block; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .node .lbl span { display:block; font-size:11px; color:#80868b; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .node .st { margin-left:auto; }
+  .detail { padding:14px; min-width:0; }
+  .seg { display:inline-flex; border:1px solid var(--line); border-radius:6px; overflow:hidden; }
+  .seg button { border:0; background:#fff; padding:5px 10px; font-weight:600; color:var(--muted); cursor:pointer; }
+  .seg button.on { background:var(--blue); color:#fff; }
+  pre { background:#202124; color:#e8eaed; border-radius:8px; padding:14px; font-size:11.5px; line-height:1.5; overflow:auto; max-height:64vh; margin:0; }
+  .kv td:first-child { color:var(--muted); font-weight:600; white-space:nowrap; width:1%; }
+  .kv td:last-child { word-break:break-all; }
+  .empty { padding:48px; text-align:center; color:var(--muted); }
+  .m { display:inline-block; width:56px; text-align:center; font-size:11px; font-weight:700; border-radius:4px; padding:2px 0; }
+  .m.GET { background:#f1f3f4; } .m.POST { background:#e6f4ea; color:var(--ok); } .m.PATCH { background:#fef7e0; color:var(--warn); } .m.PUT { background:#e8f0fe; color:var(--blue); }
+  .s2 { color:var(--ok); font-weight:700; } .s4 { color:var(--err); font-weight:700; }
+  .logrow { cursor:pointer; } .logbody { display:grid; grid-template-columns:1fr 1fr; gap:12px; padding:0 12px 12px; }
+  .sub { font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; margin:0 0 6px; }
+  .refresh { font-size:11px; color:#80868b; }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">
+    <svg viewBox="0 0 24 24" fill="none"><rect x="2" y="4" width="20" height="16" rx="3" fill="#1a73e8"/><path d="M6 15l3-4 3 3 4-6 2 3" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    Campaign Manager 360 <span class="badge">Mock</span>
+  </div>
+  <span class="meta" id="acct"></span>
+  <span class="spacer"></span>
+  <label class="meta">Advertiser <select id="adv"></select></label>
+  <span class="refresh" id="refreshed"></span>
+  <button class="btn" id="reset" title="Remove everything from the mock account">Reset account</button>
+</header>
+<nav class="tabs" id="tabs"></nav>
+<main id="main"></main>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+let S = null, LOG = [], ui = { tab: 'campaigns', adv: '', campaign: '', node: null, view: 'fields', closed: {}, logOpen: -1 };
+
+function status(r) {
+  if (r.archived || r.activeStatus === 'PLACEMENT_STATUS_ARCHIVED') return '<span class="pill off">Archived</span>';
+  if (r.active === false || r.activeStatus === 'PLACEMENT_STATUS_INACTIVE') return '<span class="pill warn">Inactive</span>';
+  return '<span class="pill ok">Active</span>';
+}
+const vals = t => Object.values(S.tables[t] || {});
+
+/** The campaign as one nested object, in CM360's hierarchy. */
+function tree(cid) {
+  const t = S.tables, c = t.campaigns[cid];
+  const ads = vals('ads').filter(a => a.campaignId === cid);
+  return {
+    advertiser: t.advertisers[c.advertiserId],
+    campaign: {
+      ...c,
+      defaultLandingPage: c.defaultLandingPageId ? t.advertiserLandingPages[c.defaultLandingPageId] : undefined,
+      creativeAssociations: (S.associations[cid] || []).map(id => ({ kind: 'dfareporting#campaignCreativeAssociation', creativeId: id })),
+      placementGroups: vals('placementGroups').filter(g => g.campaignId === cid).map(g => ({
+        ...g,
+        site: t.sites[g.siteId],
+        placements: vals('placements').filter(p => p.placementGroupId === g.id).map(p => ({
+          ...p,
+          ads: ads.filter(a => (a.placementAssignments || []).some(x => x.placementId === p.id)).map(a => ({
+            ...a,
+            creatives: ((a.creativeRotation || {}).creativeAssignments || []).map(ca => ({ ...t.creatives[ca.creativeId], rotationAssignment: ca })),
+          })),
+        })),
+      })),
+    },
+  };
+}
+const strip = r => { const { placements, ads, creatives, placementGroups, site, defaultLandingPage, creativeAssociations, ...rest } = r; return rest; };
+
+function render() {
+  if (!S) return;
+  $('#acct').textContent = `Account ${S.accountId} · Profile ${S.profileId}`;
+  const advs = vals('advertisers');
+  if (!ui.adv || !S.tables.advertisers[ui.adv]) ui.adv = advs[0] ? advs[0].id : '';
+  $('#adv').innerHTML = advs.length ? advs.map(a => `<option value="${a.id}" ${a.id === ui.adv ? 'selected' : ''}>${esc(a.name)} (${a.id})</option>`).join('') : '<option>None yet</option>';
+  const camps = vals('campaigns').filter(c => c.advertiserId === ui.adv);
+  const tabs = [
+    ['campaigns', 'Campaigns', camps.length],
+    ['creatives', 'Creatives', vals('creatives').filter(c => c.advertiserId === ui.adv).length],
+    ['sites', 'Sites', vals('sites').length],
+    ['landing', 'Landing pages', vals('advertiserLandingPages').filter(l => l.advertiserId === ui.adv).length],
+    ['log', 'API log', LOG.length],
+  ];
+  $('#tabs').innerHTML = tabs.map(([id, l, n]) => `<a href="#/${id}" class="${ui.tab === id ? 'on' : ''}">${l}<span class="n">${n}</span></a>`).join('');
+  const m = $('#main');
+  if (ui.tab === 'campaigns') m.innerHTML = ui.campaign && S.tables.campaigns[ui.campaign] ? campaignView() : campaignList(camps);
+  else if (ui.tab === 'creatives') m.innerHTML = table(vals('creatives').filter(c => c.advertiserId === ui.adv), [['ID', r => r.id, 'mono'], ['Name', r => r.name, 'mono trunc'], ['Type', r => r.type], ['Size', r => r.size ? `${r.size.width}x${r.size.height}` : '-'], ['Version', r => r.version], ['Status', r => status(r), 'raw']], 'No creatives yet.');
+  else if (ui.tab === 'sites') m.innerHTML = table(vals('sites'), [['Site ID', r => r.id, 'mono'], ['Name', r => r.name], ['Key name', r => r.keyName, 'mono'], ['Directory site ID', r => r.directorySiteId, 'mono'], ['Approved', r => r.approved ? 'Yes' : 'No']], 'No sites yet.');
+  else if (ui.tab === 'landing') m.innerHTML = table(vals('advertiserLandingPages').filter(l => l.advertiserId === ui.adv), [['ID', r => r.id, 'mono'], ['Name', r => r.name], ['URL', r => r.url, 'mono trunc'], ['Status', r => status(r), 'raw']], 'No landing pages yet.');
+  else m.innerHTML = logView();
+}
+
+function table(rows, cols, empty) {
+  if (!rows.length) return `<div class="card empty">${empty}</div>`;
+  return `<div class="card"><table><thead><tr>${cols.map(c => `<th>${c[0]}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${cols.map(c => `<td class="${c[2] === 'raw' ? '' : c[2] || ''}">${c[2] === 'raw' ? c[1](r) : esc(c[1](r))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+
+function campaignList(camps) {
+  if (!camps.length) return '<div class="card empty">No campaigns yet. Use "Sync to CM360" in Tagging360\'s UTM Generator to send one.</div>';
+  const n = (t, cid) => vals(t).filter(x => x.campaignId === cid).length;
+  return `<div class="card"><table><thead><tr><th>Campaign ID</th><th>Name</th><th>External ID</th><th>Start</th><th>End</th><th>Placement groups</th><th>Placements</th><th>Ads</th><th>Creatives</th><th>Status</th></tr></thead><tbody>${camps
+    .map(c => `<tr class="click" data-campaign="${c.id}"><td class="mono">${c.id}</td><td class="mono link trunc" title="${esc(c.name)}">${esc(c.name)}</td><td class="mono">${esc(c.externalId)}</td><td>${c.startDate}</td><td>${c.endDate}</td><td>${n('placementGroups', c.id)}</td><td>${n('placements', c.id)}</td><td>${n('ads', c.id)}</td><td>${(S.associations[c.id] || []).length}</td><td>${status(c)}</td></tr>`)
+    .join('')}</tbody></table></div>`;
+}
+
+function nodeRow(depth, kind, rec, label, sub, key, kids) {
+  const sel = ui.node && ui.node.kind === kind && ui.node.id === rec.id && (ui.node.parent || '') === (rec._parent || '');
+  const tw = kids ? (ui.closed[key] ? '▸' : '▾') : '';
+  return `<div class="node ${sel ? 'sel' : ''}" style="padding-left:${8 + depth * 20}px" data-node="${kind}|${rec.id}|${rec._parent || ''}"><span class="tw" data-toggle="${kids ? key : ''}">${tw}</span><span class="ic ${kind[0]}">${{ campaign: 'C', group: 'PG', placement: 'P', ad: 'AD', creative: 'CR' }[kind]}</span><span class="lbl"><b title="${esc(label)}">${esc(label)}</b><span>${esc(sub)}</span></span><span class="st">${status(rec)}</span></div>`;
+}
+
+function campaignView() {
+  const T = tree(ui.campaign), c = T.campaign;
+  let h = nodeRow(0, 'campaign', c, c.name, `Campaign ${c.id} · ${c.externalId || ''}`, 'c', false);
+  if (!c.placementGroups.length) h += '<div class="empty" style="padding:12px">No placement groups yet.</div>';
+  for (const g of c.placementGroups) {
+    h += nodeRow(1, 'group', g, g.name, `Placement group ${g.id} · ${g.externalId || ''} · ${(g.site || {}).name || ''}`, 'g' + g.id, g.placements.length);
+    if (ui.closed['g' + g.id]) continue;
+    for (const p of g.placements) {
+      h += nodeRow(2, 'placement', p, p.name, `Placement ${p.id} · ${p.externalId || ''} · ${(p.size || {}).width}x${(p.size || {}).height}`, 'p' + p.id, p.ads.length);
+      if (ui.closed['p' + p.id]) continue;
+      for (const a of p.ads) {
+        h += nodeRow(3, 'ad', a, a.name, `Ad ${a.id} · ${a.creatives.length} creative(s)`, 'a' + a.id, a.creatives.length);
+        if (ui.closed['a' + a.id]) continue;
+        for (const cr of a.creatives) h += nodeRow(4, 'creative', { ...cr, _parent: a.id }, cr.name, `Creative ${cr.id} · ${cr.type}`, '', false);
+      }
+    }
+  }
+  return `<div class="crumb"><a data-go="list">Campaigns</a> › <span class="mono trunc" title="${esc(c.name)}">${esc(c.name)}</span><span class="spacer"></span>
+    <button class="btn ${ui.view === 'payload' ? 'primary' : ''}" data-view="payload">Hierarchy payload</button></div>
+    <div class="grid"><div class="card tree">${h}</div><div class="card detail">${detail(T)}</div></div>`;
+}
+
+function findNode(T) {
+  if (!ui.node) return null;
+  const c = T.campaign, { kind, id, parent } = ui.node;
+  if (kind === 'campaign') return c;
+  for (const g of c.placementGroups) {
+    if (kind === 'group' && g.id === id) return g;
+    for (const p of g.placements) {
+      if (kind === 'placement' && p.id === id) return p;
+      for (const a of p.ads) {
+        if (kind === 'ad' && a.id === id) return a;
+        for (const cr of a.creatives) if (kind === 'creative' && cr.id === id && a.id === parent) return cr;
+      }
+    }
+  }
+  return null;
+}
+
+function detail(T) {
+  if (ui.view === 'payload') return `<p class="sub">Advertiser › Campaign › Placement groups › Placements › Ads › Creatives</p><pre>${esc(JSON.stringify(T, null, 2))}</pre>`;
+  const n = findNode(T);
+  if (!n) return '<div class="empty">Select an item in the hierarchy.</div>';
+  const rec = strip(n);
+  const kindLabel = { campaign: 'Campaign', group: 'Placement group', placement: 'Placement', ad: 'Ad', creative: 'Creative' }[ui.node.kind];
+  const head = `<div style="display:flex;align-items:center;gap:8px;margin-bottom:10px"><span class="sub" style="margin:0">${kindLabel}</span><span class="mono">${rec.id}</span><span class="spacer" style="flex:1"></span>
+    <span class="seg"><button class="${ui.view === 'fields' ? 'on' : ''}" data-view="fields">Fields</button><button class="${ui.view === 'json' ? 'on' : ''}" data-view="json">JSON</button></span></div>`;
+  if (ui.view === 'json') return head + `<pre>${esc(JSON.stringify(rec, null, 2))}</pre>`;
+  const rows = Object.entries(rec).filter(([k]) => !['createInfo', 'lastModifiedInfo'].includes(k));
+  return head + `<table class="kv">${rows.map(([k, v]) => `<tr><td>${esc(k)}</td><td class="mono">${typeof v === 'object' ? `<pre style="background:#f8f9fa;color:#202124;max-height:none;padding:8px">${esc(JSON.stringify(v, null, 1))}</pre>` : esc(v)}</td></tr>`).join('')}</table>`;
+}
+
+function logView() {
+  if (!LOG.length) return '<div class="card empty">No API calls yet.</div>';
+  return `<div class="card">${LOG.slice(0, 200).map((l, i) => `<div><table><tr class="logrow click" data-log="${i}"><td style="width:70px"><span class="m ${l.method}">${l.method}</span></td><td class="mono trunc" style="max-width:none">${esc(l.path)}</td><td style="width:60px" class="${l.status >= 400 ? 's4' : 's2'}">${l.status}</td><td style="width:70px" class="meta">${l.ms} ms</td><td style="width:100px" class="meta">${new Date(l.at).toLocaleTimeString()}</td></tr></table>
+    ${ui.logOpen === i ? `<div class="logbody"><div><p class="sub">Request body</p><pre>${esc(JSON.stringify(l.request ?? null, null, 2))}</pre></div><div><p class="sub">Response</p><pre>${esc(JSON.stringify(l.response ?? null, null, 2))}</pre></div></div>` : ''}</div>`).join('')}</div>`;
+}
+
+// ------------------------------------------------------------------ routing + events
+function route() {
+  const [, tab, id] = location.hash.split('/');
+  ui.tab = ['campaigns', 'creatives', 'sites', 'landing', 'log'].includes(tab) ? tab : tab === 'campaign' ? 'campaigns' : 'campaigns';
+  if (tab === 'campaign' && id) {
+    // a background refresh keeps what is selected; opening another campaign starts at its top
+    if (ui.campaign !== id) {
+      ui.campaign = id;
+      ui.node = { kind: 'campaign', id, parent: '' };
+      ui.view = 'fields';
+    }
+    const c = S && S.tables.campaigns[id];
+    if (c) ui.adv = c.advertiserId;
+  } else {
+    ui.campaign = '';
+  }
+  render();
+}
+window.addEventListener('hashchange', route);
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-campaign],[data-node],[data-toggle],[data-view],[data-go],[data-log]');
+  if (!t) return;
+  if (t.dataset.toggle) { ui.closed[t.dataset.toggle] = !ui.closed[t.dataset.toggle]; e.stopPropagation(); return render(); }
+  if (t.dataset.campaign) { location.hash = `#/campaign/${t.dataset.campaign}`; return; }
+  if (t.dataset.node) { const [kind, id, parent] = t.dataset.node.split('|'); ui.node = { kind, id, parent }; if (ui.view === 'payload') ui.view = 'fields'; return render(); }
+  if (t.dataset.view) { ui.view = t.dataset.view; return render(); }
+  if (t.dataset.go) { location.hash = '#/campaigns'; return; }
+  if (t.dataset.log !== undefined) { const i = Number(t.dataset.log); ui.logOpen = ui.logOpen === i ? -1 : i; return render(); }
+});
+$('#adv').addEventListener('change', e => { ui.adv = e.target.value; location.hash = '#/campaigns'; render(); });
+$('#reset').addEventListener('click', async () => {
+  if (!confirm('Remove everything from the mock CM360 account (advertisers, campaigns, placements, ads, creatives, API log)? This cannot be undone.')) return;
+  await fetch('/_mock/reset', { method: 'POST' });
+  location.hash = '#/campaigns';
+  refresh();
+});
+
+async function refresh() {
+  try {
+    const [s, l] = await Promise.all([fetch('/_mock/state').then(r => r.json()), fetch('/_mock/log').then(r => r.json())]);
+    const changed = JSON.stringify([s, l.log.length]) !== JSON.stringify([S, LOG.length]);
+    S = s; LOG = l.log;
+    $('#refreshed').textContent = `Updated ${new Date().toLocaleTimeString()}`;
+    if (changed) route();
+  } catch {
+    $('#refreshed').textContent = 'Server not reachable';
+  }
+}
+refresh();
+setInterval(refresh, 3000);
+</script>
+</body>
+</html>

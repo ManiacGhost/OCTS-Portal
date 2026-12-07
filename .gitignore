@@ -7,3 +7,6 @@ coverage/
 *.log
 .env*
 !.env.example
+
+# the CM360 mock's local data
+cm360-mock/data/

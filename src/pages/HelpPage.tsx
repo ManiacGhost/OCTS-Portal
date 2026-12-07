@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { LifeBuoy, BookOpen, HelpCircle, Mail, X, ChevronDown, Send, Copy, ArrowRight } from 'lucide-react';
+import { LifeBuoy, BookOpen, HelpCircle, Mail, X, ChevronDown, Send, Copy, ArrowRight, Server, ExternalLink } from 'lucide-react';
+import { CM360_UI_URL } from '../services/cm360/config';
 import { usePersona } from '../context/PersonaContext';
 import { useAuth } from '../auth/AuthContext';
 import { KBQ_ENABLED } from '../data/kbqKpiMap';
@@ -519,6 +520,29 @@ export const HelpPage: React.FC = () => {
           <ArrowRight className="w-4 h-4 transition group-hover:translate-x-1" />
         </div>
       </button>
+
+      {/* the CM360 mock is a separate application: this only opens it */}
+      <a
+        href={CM360_UI_URL}
+        target="_blank"
+        rel="noreferrer"
+        className="w-full flex items-center gap-4 text-left bg-white border border-[#c6dafc] rounded-2xl p-4 shadow-sm hover:shadow-md hover:border-[#1a73e8] transition group"
+      >
+        <div className="w-11 h-11 shrink-0 rounded-xl bg-[#e8f0fe] text-[#1a73e8] flex items-center justify-center">
+          <Server className="w-5 h-5" />
+        </div>
+        <div className="flex-1 min-w-0">
+          <div className="text-sm font-extrabold text-slate-900">Open CM360 (mock)</div>
+          <div className="text-xs text-slate-500 mt-0.5">
+            The stand-in for Campaign Manager 360, a separate application. See what &quot;Sync to CM360&quot; in the UTM Generator has sent: campaigns,
+            placement groups, placements, ads, creatives and the API log.
+          </div>
+        </div>
+        <div className="hidden sm:flex items-center gap-1.5 text-xs font-bold text-[#1a73e8] shrink-0">
+          Open
+          <ExternalLink className="w-4 h-4" />
+        </div>
+      </a>
 
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-5 items-start">
         <section className="lg:col-span-3 space-y-3">

@@ -5,37 +5,10 @@ import { usePersona } from '../../context/PersonaContext';
 import { CAMPAIGN_FORMULA } from '../../data/taxonomyFormulas';
 import { hasTactic, isApproved, tacticStatusOf, tacticCode, campaignIdOf, channelLabel } from '../../data/approvalStatus';
 import { CreationStepper } from './CreationStepper';
+import { Cm360SyncPanel } from './Cm360SyncPanel';
 import { usePlacementsAndCreatives, placementsOfTactic } from '../../data/placementCreativeStore';
 import { CampaignTaxonomy } from '../../types';
-
-const hashOf = (seed: string): number => {
-  let h = 2166136261;
-  for (let i = 0; i < seed.length; i++) h = Math.imul(h ^ seed.charCodeAt(i), 16777619);
-  return h >>> 0;
-};
-
-/**
- * The content ID for utm_content, system generated like the campaign ID: us (the market) + ct + year + month +
- * a number, e.g. usct202608201. The month is the tactic's; the number comes from its tactic ID, so it never changes.
- */
-const contentIdOf = (t: CampaignTaxonomy): string => {
-  const d = new Date(t.createdAt || t.tactic?.startDate || Date.now());
-  const when = isNaN(d.getTime()) ? new Date() : d;
-  const digits = (tacticCode(t).match(/\d+/g) || []).join('');
-  const n = digits ? Number(digits.slice(-3)) || 1 : (hashOf(t.id) % 999) + 1;
-  return `usct${when.getFullYear()}${String(when.getMonth() + 1).padStart(2, '0')}${String(n).padStart(3, '0')}`;
-};
-
-/** A sample user ID for utm_term (the sending platform puts each recipient's own ID here), e.g. u40718263. */
-const sampleUserIdOf = (t: CampaignTaxonomy): string => `u${String(hashOf(`user|${t.id}`) % 100000000).padStart(8, '0')}`;
-
-const slug = (v: string | undefined | null): string =>
-  String(v ?? '')
-    .trim()
-    .replace(/([a-z0-9])([A-Z])/g, '$1 $2') // split camelCase BEFORE lowercasing
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '_')
-    .replace(/^_+|_+$/g, '') || 'na';
+import { utmParamsOf, trackingUrlOf } from '../../data/utm';
 
 const Row: React.FC<{ label: string; children: React.ReactNode; mono?: boolean }> = ({ label, children, mono }) => (
   <div className="grid grid-cols-3 gap-3 py-2 border-b border-slate-100 last:border-0">
@@ -93,34 +66,9 @@ export const TaxonomyCodeGenerator: React.FC = () => {
   const campaign = tactic ? parentOf(tactic) : null;
   const brand = campaign ? brands.find(b => b.id === campaign.brandId) : undefined;
 
-  // Only four UTM parameters go into the link — more would make the URL too long (client's call).
-  const utmParams = useMemo(() => {
-    if (!tactic || !campaign) return [];
-    return [
-      { name: 'utm_medium', value: slug(channelLabel(tactic)), from: 'Channel' },
-      { name: 'utm_campaign', value: slug(campaignIdOf(campaign)), from: 'Campaign ID' },
-      // utm_term carries the user's ID (not their name); the sending platform puts each recipient's own ID here
-      { name: 'utm_term', value: sampleUserIdOf(tactic), from: 'User ID (sample, each recipient gets their own)' },
-      { name: 'utm_content', value: contentIdOf(tactic), from: 'Content ID (system generated)' },
-    ];
-  }, [tactic, campaign]);
-
-  const trackingUrl = useMemo(() => {
-    if (!tactic || !campaign) return '';
-    const brandCode = brand?.code || 'brand';
-    const pairs: [string, string][] = utmParams.map(p => [p.name, p.value]);
-    const landing = tactic.tactic?.landingPageUrl?.trim();
-    const base = landing && /^https?:\/\//i.test(landing) ? landing : `https://hcp.kitepharma.com/${slug(brandCode)}`;
-    const query = pairs.map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('&');
-    try {
-      const u = new URL(base);
-      const existing = u.search.replace(/^\?/, '');
-      u.search = '';
-      return `${u.toString()}?${[existing, query].filter(Boolean).join('&')}`;
-    } catch {
-      return `${base}${base.includes('?') ? '&' : '?'}${query}`;
-    }
-  }, [tactic, campaign, brand, utmParams]);
+  // the parameters and the link are shared with the CM360 sync (data/utm.ts)
+  const utmParams = useMemo(() => (tactic && campaign ? utmParamsOf(tactic, campaign) : []), [tactic, campaign]);
+  const trackingUrl = useMemo(() => (tactic && campaign ? trackingUrlOf(tactic, campaign, brand?.code) : ''), [tactic, campaign, brand]);
 
   const copy = () => {
     navigator.clipboard?.writeText(trackingUrl);
@@ -242,6 +190,9 @@ export const TaxonomyCodeGenerator: React.FC = () => {
               {trackingUrl}
             </div>
           </div>
+
+          {/* send the campaign (and this tactic) to CM360 through its API */}
+          <Cm360SyncPanel campaign={campaign} />
         </>
       )}
     </div>

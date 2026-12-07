@@ -1,0 +1,13 @@
+{
+  "name": "cm360-mock",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Standalone mock of the Google Campaign Manager 360 REST API (dfareporting v4) and UI, used by Tagging360 until real CM360 access is available.",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
