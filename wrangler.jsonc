@@ -1,11 +1,21 @@
-// Cloudflare deploy settings: a static-assets Worker serving the built SPA.
-// Every unknown path (e.g. /campaigns/new on a refresh) falls back to index.html, which replaces the old
-// public/_redirects rule "/* /index.html 200" (Workers reject it as an infinite redirect loop).
+// Cloudflare deploy settings: one Worker serving Tagging360 and the CM360 mock together (one build, one deploy).
+//
+// - Tagging360: the built SPA in ./dist. Every unknown path (e.g. /campaigns/new on a refresh) falls back to
+//   index.html (this replaces the old public/_redirects rule, which Workers reject as an infinite redirect loop).
+// - CM360 mock under /cm360: only those paths run the Worker (cm360-mock/worker.js); its page is dist/cm360/index.html
+//   and its data lives in a Durable Object (Cm360MockStore), shared by every user and kept across deploys.
 {
   "name": "octs-portal",
+  "main": "cm360-mock/worker.js",
   "compatibility_date": "2025-09-01",
   "assets": {
     "directory": "./dist",
-    "not_found_handling": "single-page-application"
-  }
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/cm360", "/cm360/*"]
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "CM360_STORE", "class_name": "Cm360MockStore" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Cm360MockStore"] }]
 }

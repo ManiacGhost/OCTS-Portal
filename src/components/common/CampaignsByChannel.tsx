@@ -4,6 +4,8 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../auth/AuthContext';
 import { canAuthor, selfApproves } from '../../auth/permissions';
 import { usePlacementsAndCreatives, rootCampaignId, deletePlacement, placementsOfTactic, Placement } from '../../data/placementCreativeStore';
+import { Cm360StateBadge, useExportData } from './Cm360BulkExport';
+import { useCm360ExportStates } from '../../services/cm360/exportStatus';
 import { usePersona } from '../../context/PersonaContext';
 import { CampaignTaxonomy } from '../../types';
 import { CAMPAIGN_FORMULA, PLACEMENT_FORMULA } from '../../data/taxonomyFormulas';
@@ -585,6 +587,8 @@ export const CampaignList: React.FC<Props> = ({ campaigns: allRecords, statusFil
   const isAgency = canAuthor(user?.role);
   const [detail, setDetail] = useState<CampaignTaxonomy | null>(null);
   const [query, setQuery] = useState('');
+  // where each campaign stands with CM360 (exported, changed since, …)
+  const cm360States = useCm360ExportStates(useExportData());
 
   const brandName = (id: string) => brands.find(b => b.id === id)?.name?.split(' ')[0] || id || '-';
   // most recently created or changed first, so an edited campaign jumps to the top
@@ -677,6 +681,7 @@ export const CampaignList: React.FC<Props> = ({ campaigns: allRecords, statusFil
                   </div>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
+                  <Cm360StateBadge state={cm360States[c.id]?.state} />
                   <CampaignFlag status={c.status} plain />
                   {isApproved(c.status) && <span
                     title={tacticsOf(c).map(tacticCode).join(', ') || 'Tactics created for this campaign'}

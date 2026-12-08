@@ -10,3 +10,6 @@ coverage/
 
 # the CM360 mock's local data
 cm360-mock/data/
+
+# Wrangler local state (wrangler dev)
+.wrangler/

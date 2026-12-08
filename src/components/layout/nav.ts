@@ -17,6 +17,7 @@ import {
   Image,
   LayoutGrid,
   Layers,
+  Braces,
   LucideIcon,
 } from 'lucide-react';
 import { UserRole } from '../../types';
@@ -50,6 +51,7 @@ export const NAV_ITEMS: NavItem[] = [
       { to: '/placements', label: 'Placement Creation', icon: LayoutGrid, roles: ['agency', 'marketer'], description: 'Placements of a campaign\'s tactics' },
       { to: '/creatives', label: 'Creatives', icon: Image, roles: LAUNCHER_ROLES, description: 'Creatives to add to tactics' },
       { to: '/utm', label: 'UTM Generator', icon: Link, roles: LAUNCHER_ROLES, description: 'Tracking link for a saved tactic' },
+      { to: '/payload-builder', label: 'Payload Builder', icon: Braces, roles: LAUNCHER_ROLES, description: 'Campaign payloads for any system' },
     ],
   },
   // dropdown: the parts of content tagging / mapping

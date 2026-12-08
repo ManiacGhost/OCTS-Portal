@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { RefreshCw, Activity, Plus, ListChecks } from 'lucide-react';
+import { RefreshCw, Activity, Plus, ListChecks, CloudUpload, AlertTriangle } from 'lucide-react';
+import { Cm360BulkExportDialog, useExportData } from '../components/common/Cm360BulkExport';
+import { useCm360ExportStates } from '../services/cm360/exportStatus';
 import { useAuth } from '../auth/AuthContext';
 import { canAuthor } from '../auth/permissions';
 import { usePersona } from '../context/PersonaContext';
@@ -30,6 +32,9 @@ const STAT_COLOR: Record<string, string> = {
 
 export const OverviewPage: React.FC = () => {
   const { user } = useAuth();
+  const [exportOpen, setExportOpen] = useState(false);
+  const exportStates = useCm360ExportStates(useExportData());
+  const changedSinceExport = Object.entries(exportStates).filter(([, v]) => v.state === 'changed').map(([id]) => id);
   const navigate = useNavigate();
   const { isLoading, campaigns, analytics, agencies, personas, keyMessages, auditLogs } = usePersona();
 
@@ -101,16 +106,43 @@ export const OverviewPage: React.FC = () => {
           <p className="text-sm text-slate-500 mt-1">Campaigns with their approval status, and their tactics.</p>
         </div>
         {canAuthor(user.role) && (
-          <button
-            type="button"
-            onClick={() => navigate('/campaigns/new')}
-            className="shrink-0 flex items-center gap-2 text-sm font-bold text-white bg-navy-600 hover:bg-navy-700 rounded-xl px-4 py-2.5 shadow-sm transition"
-          >
-            <Plus className="w-4 h-4" />
-            Create campaign
-          </button>
+          <div className="flex flex-wrap gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => setExportOpen(true)}
+              className="flex items-center gap-2 text-sm font-bold text-[#1a73e8] bg-white border border-[#c6dafc] hover:bg-[#e8f0fe] rounded-xl px-4 py-2.5 shadow-sm transition"
+            >
+              <CloudUpload className="w-4 h-4" />
+              Export to CM360
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate('/campaigns/new')}
+              className="flex items-center gap-2 text-sm font-bold text-white bg-navy-600 hover:bg-navy-700 rounded-xl px-4 py-2.5 shadow-sm transition"
+            >
+              <Plus className="w-4 h-4" />
+              Create campaign
+            </button>
+          </div>
         )}
       </div>
+
+      {/* campaigns changed after their last CM360 export */}
+      {canAuthor(user.role) && changedSinceExport.length > 0 && (
+        <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-amber-900">
+          <AlertTriangle className="w-5 h-5 shrink-0" />
+          <div className="flex-1 min-w-0 text-sm">
+            <span className="font-bold">
+              {changedSinceExport.length} campaign{changedSinceExport.length === 1 ? ' has' : 's have'} changed since the last CM360 export.
+            </span>{' '}
+            <span className="text-amber-800">CM360 does not have these changes yet.</span>
+          </div>
+          <button type="button" onClick={() => setExportOpen(true)} className="shrink-0 inline-flex items-center gap-1.5 text-xs font-bold text-white bg-amber-600 hover:bg-amber-700 rounded-lg px-3 py-2">
+            <CloudUpload className="w-3.5 h-3.5" /> Export changes
+          </button>
+        </div>
+      )}
+      {exportOpen && <Cm360BulkExportDialog onClose={() => setExportOpen(false)} />}
 
       {/* Headline stats — clickable ones filter the list below */}
       <div className={`grid grid-cols-2 gap-4 ${stats.length > 5 ? 'lg:grid-cols-6' : stats.length > 4 ? 'lg:grid-cols-5' : 'lg:grid-cols-4'}`}>

@@ -5,6 +5,8 @@ import { usePlacementsAndCreatives } from '../../data/placementCreativeStore';
 import { campaignIdOf } from '../../data/approvalStatus';
 import { useCm360Sync, syncCampaignToCm360, cm360CampaignIdOf } from '../../services/cm360/sync';
 import { cm360CampaignUrl, CM360_API_BASE } from '../../services/cm360/config';
+import { recordExport, useCm360ExportStates } from '../../services/cm360/exportStatus';
+import { usePersona } from '../../context/PersonaContext';
 
 /**
  * "Sync to CM360" (bottom of the UTM Generator): sends the tactic's campaign, with all its tactics (placement groups),
@@ -13,6 +15,10 @@ import { cm360CampaignUrl, CM360_API_BASE } from '../../services/cm360/config';
 export const Cm360SyncPanel: React.FC<{ campaign: CampaignTaxonomy }> = ({ campaign }) => {
   const sync = useCm360Sync();
   const { placements, creatives } = usePlacementsAndCreatives();
+  const { campaigns, brands } = usePersona();
+  const exportData = { campaigns, brands, placements, creatives };
+  const states = useCm360ExportStates(exportData);
+  const changedSinceExport = states[campaign.id]?.state === 'changed';
   const [busy, setBusy] = useState(false);
   const last = sync.last[campaign.id];
   const cmId = last?.cm360CampaignId || cm360CampaignIdOf(campaign.id);
@@ -20,7 +26,9 @@ export const Cm360SyncPanel: React.FC<{ campaign: CampaignTaxonomy }> = ({ campa
   const run = async () => {
     setBusy(true);
     try {
-      await syncCampaignToCm360(campaign.id, placements, creatives);
+      const result = await syncCampaignToCm360(campaign.id, placements, creatives);
+      // remember what was sent, so a later change to the campaign shows as "changed since export"
+      recordExport(campaign.id, exportData, result);
     } finally {
       setBusy(false);
     }
@@ -61,6 +69,14 @@ export const Cm360SyncPanel: React.FC<{ campaign: CampaignTaxonomy }> = ({ campa
         </div>
       </div>
 
+      {changedSinceExport && !busy && (
+        <div className="flex items-center gap-2 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+          <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+          <span>
+            <span className="font-bold">Changed since its last CM360 export.</span> Sync again to send the changes.
+          </span>
+        </div>
+      )}
       {last && !busy && (
         <div className={`rounded-lg border px-3 py-2 text-xs ${last.errors.length ? 'bg-red-50 border-red-200 text-red-900' : 'bg-emerald-50 border-emerald-200 text-emerald-900'}`}>
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">

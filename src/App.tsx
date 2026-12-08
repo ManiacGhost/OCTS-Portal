@@ -24,6 +24,7 @@ import { JourneyMetadataPage } from './pages/JourneyMetadataPage';
 import { IvaPage, HvaPage } from './pages/IvaPage';
 import { PlacementPage } from './pages/PlacementPage';
 import { TacticStartPage } from './pages/TacticStartPage';
+import { PayloadBuilderPage } from './pages/PayloadBuilderPage';
 import { CreativesPage } from './pages/CreativesPage';
 
 const RoleRoute: React.FC<{ roles: UserRole[]; children: React.ReactNode }> = ({ roles, children }) => (
@@ -98,6 +99,7 @@ export default function App() {
           <Route path="/campaigns/:id/tactic" element={<RoleRoute roles={['agency', 'marketer']}><TacticPage /></RoleRoute>} />
           <Route path="/campaigns/:id/placement" element={<RoleRoute roles={['agency', 'marketer']}><PlacementPage /></RoleRoute>} />
           <Route path="/placements" element={<RoleRoute roles={['agency', 'marketer']}><PlacementPage /></RoleRoute>} />
+          <Route path="/payload-builder" element={<RoleRoute roles={['agency', 'marketer', 'analytics']}><PayloadBuilderPage /></RoleRoute>} />
           <Route path="/tactics/new" element={<RoleRoute roles={['agency', 'marketer']}><TacticStartPage /></RoleRoute>} />
           <Route path="/creatives" element={<RoleRoute roles={['agency', 'marketer', 'analytics']}><CreativesPage /></RoleRoute>} />
           <Route path="/campaigns" element={<Navigate to="/overview" replace />} />

@@ -248,14 +248,14 @@ document.addEventListener('click', e => {
 $('#adv').addEventListener('change', e => { ui.adv = e.target.value; location.hash = '#/campaigns'; render(); });
 $('#reset').addEventListener('click', async () => {
   if (!confirm('Remove everything from the mock CM360 account (advertisers, campaigns, placements, ads, creatives, API log)? This cannot be undone.')) return;
-  await fetch('/_mock/reset', { method: 'POST' });
+  await fetch('_mock/reset', { method: 'POST' });
   location.hash = '#/campaigns';
   refresh();
 });
 
 async function refresh() {
   try {
-    const [s, l] = await Promise.all([fetch('/_mock/state').then(r => r.json()), fetch('/_mock/log').then(r => r.json())]);
+    const [s, l] = await Promise.all([fetch('_mock/state').then(r => r.json()), fetch('_mock/log').then(r => r.json())]);
     const changed = JSON.stringify([s, l.log.length]) !== JSON.stringify([S, LOG.length]);
     S = s; LOG = l.log;
     $('#refreshed').textContent = `Updated ${new Date().toLocaleTimeString()}`;
