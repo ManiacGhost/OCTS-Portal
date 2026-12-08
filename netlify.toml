@@ -2,6 +2,18 @@
   command = "npm run build"
   publish = "dist"
 
+# The CM360 mock is deployed with Tagging360: its page is dist/cm360/index.html (copied by npm run build) and its
+# API is the function netlify/functions/cm360.mjs (paths /cm360/dfareporting/* and /cm360/_mock/*, data in Netlify Blobs).
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+
+# the mock's page needs the trailing slash (its links are relative)
+[[redirects]]
+  from = "/cm360"
+  to = "/cm360/"
+  status = 301
+
 # Client-side routing (react-router BrowserRouter) — send every path to index.html so
 # direct links / refreshes on e.g. /overview or /tagging-strategy don't 404 on Netlify.
 # (public/_redirects carries the same rule; both are harmless together.)

@@ -26,6 +26,13 @@ Set `CM360_PORT` to use another port.
 
 ## Deployed (with Tagging360)
 
+**Netlify** (the live site): `npm run build` copies this page to `dist/cm360/index.html`, and Netlify builds the
+function `netlify/functions/cm360.mjs` in the same deploy (see netlify.toml). It answers `/cm360/dfareporting/*` and
+`/cm360/_mock/*`; the account is one JSON blob in Netlify Blobs (store `cm360-mock`), written with ETag checks so
+parallel calls never overwrite each other.
+
+**Cloudflare** (alternative):
+
 The mock is deployed in the same Cloudflare pipeline as Tagging360: `npm run build` also copies this page to
 `dist/cm360/index.html`, and `wrangler deploy` (wrangler.jsonc) bundles `worker.js` as the site's Worker.
 
