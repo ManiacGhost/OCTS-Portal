@@ -9,8 +9,11 @@ import { CreationStepper } from '../components/common/CreationStepper';
 import { useDictValues, channelTypeOf, channelFromType } from '../data/kiteDictionary';
 import { hasTactic, isApproved, tacticStatusOf, tacticCode, campaignIdOf, campaignDates } from '../data/approvalStatus';
 import { StatusFlags } from '../components/common/StatusFlags';
-import type { MediaChannelType } from '../types';
+import type { MediaChannelType, EmailAudience } from '../types';
+import { EmailAudiencePicker } from '../components/common/EmailAudiencePicker';
+import { isEmailTactic } from '../services/brevo/client';
 import { publishersFor, subChannelsFor } from '../data/channelPublishers';
+import { fieldClass } from '../components/ui';
 
 const CHANNEL_ID: Record<MediaChannelType, string> = {
   Digital: 'chan-digital',
@@ -21,8 +24,7 @@ const CHANNEL_ID: Record<MediaChannelType, string> = {
   Website: 'chan-website',
 };
 
-const FIELD_CLS =
-  'w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:border-navy-500 font-medium';
+const FIELD_CLS = fieldClass();
 
 /** Dropdown options: the dictionary's values, plus a value an older tactic already holds so it isn't lost. */
 const withCurrent = (list: string[], current: string) => (current && !list.includes(current) ? [...list, current] : list);
@@ -84,6 +86,8 @@ const TacticForm: React.FC = () => {
   const creativeAsset = creativeIds.map(cid => allCreatives.find(c => c.id === cid)?.fields.assetId).find(Boolean) || '';
   const assetId = creativeAsset || (campaign && !isNew ? campaign.assetId || '' : '');
   const [targetAudience, setTargetAudience] = useState('');
+  // email tactics: the Brevo contact list the email goes to
+  const [emailAudience, setEmailAudience] = useState<EmailAudience | undefined>(undefined);
   const [landingPageUrl, setLandingPageUrl] = useState('');
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
@@ -96,7 +100,7 @@ const TacticForm: React.FC = () => {
   const draftKey = `tagging360.tacticDraft.${id}${isNew ? '.new' : ''}`;
   const saveDraft = () => {
     try {
-      sessionStorage.setItem(draftKey, JSON.stringify({ channel, subChannel, publisher, landingPageUrl, startDate, endDate, creativeIds }));
+      sessionStorage.setItem(draftKey, JSON.stringify({ channel, subChannel, publisher, landingPageUrl, startDate, endDate, creativeIds, emailAudience }));
     } catch {
       /* storage unavailable: the form starts over */
     }
@@ -124,6 +128,7 @@ const TacticForm: React.FC = () => {
     setPublisher(t?.publisher || '');
     setLandingPageUrl(t?.landingPageUrl || campaign.contentAssetUrl || '');
     setCreativeIds(t?.creativeIds || []);
+    setEmailAudience(t?.emailAudience);
     // back from creating a placement / creative: restore what was being filled in, then pick the new one
     // read once (the effect can run twice in development), then applied on every run
     if (draftRef.current === undefined) {
@@ -145,6 +150,7 @@ const TacticForm: React.FC = () => {
         if (d.startDate) setStartDate(d.startDate);
         if (d.endDate) setEndDate(d.endDate);
         setCreativeIds(Array.isArray(d.creativeIds) ? d.creativeIds : []);
+        if (d.emailAudience) setEmailAudience(d.emailAudience);
       }
     }
     const qc = searchParams.get('creative');
@@ -212,6 +218,7 @@ const TacticForm: React.FC = () => {
     publisher.trim() !== saved.publisher ||
     creativeIds.join('|') !== (saved.creativeIds || []).join('|') ||
     targetAudience !== saved.targetAudience ||
+    (isEmailTactic(channel) ? emailAudience?.audienceId : undefined) !== saved.emailAudience?.audienceId ||
     landingPageUrl.trim() !== saved.landingPageUrl ||
     startDate !== saved.startDate ||
     endDate !== saved.endDate;
@@ -237,6 +244,7 @@ const TacticForm: React.FC = () => {
         placement: '',
         creativeIds,
         targetAudience,
+        emailAudience: isEmailTactic(channel) ? emailAudience : undefined,
         landingPageUrl: landingPageUrl.trim(),
         startDate,
         endDate,
@@ -283,16 +291,16 @@ const TacticForm: React.FC = () => {
     }
   };
 
-  const fieldErr = (k: string) => (showErrors && problems[k] ? 'border-red-400 ring-1 ring-red-100' : '');
+  const fieldErr = (k: string) => (showErrors && problems[k] ? '!border-red-400 ring-1 ring-red-100' : '');
   const errMsg = (k: string) =>
-    showErrors && problems[k] ? <p className="text-[11px] font-bold text-red-600 mt-1">{problems[k]}</p> : null;
+    showErrors && problems[k] ? <p className="text-2xs font-bold text-red-600 mt-1">{problems[k]}</p> : null;
   const req = <span className="text-navy-500"> *</span>;
 
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="text-xl font-extrabold text-slate-900 tracking-tight">
+          <h1 className="text-xl font-semibold text-slate-900 tracking-tight">
             <Layers />
             Tactic Creation
           </h1>
@@ -300,13 +308,13 @@ const TacticForm: React.FC = () => {
             {brand?.name.split(/[ (]/)[0]} &middot; {campaign.campaignName}
           </p>
           {hasTactic(campaign) && !isNew && (
-            <p className="text-[11px] font-mono font-bold text-navy-700 mt-0.5">Campaign ID: {campaignIdOf(campaign)} · Tactic ID: {tacticCode(campaign)}</p>
+            <p className="text-2xs font-mono text-slate-500 mt-1 sm:pl-12">Campaign ID: {campaignIdOf(campaign)} · Tactic ID: {tacticCode(campaign)}</p>
           )}
         </div>
         <button
           type="button"
           onClick={() => navigate('/overview')}
-          className="shrink-0 flex items-center gap-1.5 text-xs font-bold text-slate-600 bg-white border border-slate-200 rounded-xl px-3 py-2 hover:border-navy-300 transition"
+          className="shrink-0 flex items-center gap-1.5 text-xs font-semibold text-slate-600 bg-white border border-slate-300 rounded-lg hover:border-navy-300 transition-colors h-8 px-3 shadow-sm whitespace-nowrap"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           Campaign listing
@@ -317,31 +325,31 @@ const TacticForm: React.FC = () => {
       <ApprovedCampaignPicker value={rootCampaignId(campaign)} onChange={openCampaign} />
 
       <div className="flex flex-wrap items-center gap-2 bg-white border border-slate-200 rounded-2xl px-4 py-3 shadow-sm">
-        <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider mr-1">Status</span>
+        <span className="text-2xs font-semibold text-slate-500 uppercase tracking-wider mr-1">Status</span>
         <StatusFlags campaign={campaign} />
-        <span className="text-[11px] text-slate-500">Tactics need no approval: a saved tactic is ready for UTMs.</span>
+        <span className="text-2xs text-slate-500">Tactics need no approval: a saved tactic is ready for UTMs.</span>
       </div>
 
       <div className="bg-white border border-slate-200 rounded-2xl p-5 md:p-6 space-y-6 shadow-sm text-slate-900">
         <div className="border-b border-slate-100 pb-5 space-y-4">
           <div>
-            <h3 className="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+            <h3 className="text-base font-semibold text-slate-900 flex items-center gap-2">
               <Layers className="w-5 h-5 text-navy-600" />
               Tactic details
             </h3>
-            <code className="block mt-1 text-[11px] font-mono text-slate-500 break-all">{campaign.taxonomyString}</code>
+            <code className="block mt-1 text-2xs font-mono text-slate-500 break-all">{campaign.taxonomyString}</code>
           </div>
           <CreationStepper current={2} campaignId={campaign.id} />
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label htmlFor="t-channel" className="block text-xs font-bold text-slate-700 mb-1">Channel{req}</label>
+            <label htmlFor="t-channel" className="block text-xs font-semibold text-slate-700 mb-1">Channel{req}</label>
             <select
               id="t-channel"
               value={channel}
               onChange={e => chooseChannel(e.target.value)}
-              className={`${FIELD_CLS} ${fieldErr('channel')}`}
+              className={`${FIELD_CLS}  ${fieldErr('channel')}`}
             >
               <option value="">Select…</option>
               {withCurrent(channels, channel).map(v => (
@@ -352,13 +360,13 @@ const TacticForm: React.FC = () => {
           </div>
 
           <div>
-            <label htmlFor="t-subchannel" className="block text-xs font-bold text-slate-700 mb-1">Sub-channel{needsSub && req}</label>
+            <label htmlFor="t-subchannel" className="block text-xs font-semibold text-slate-700 mb-1">Sub-channel{needsSub && req}</label>
             <select
               id="t-subchannel"
               value={subChannel}
               onChange={e => chooseSubChannel(e.target.value)}
               disabled={!channel || !needsSub}
-              className={`${FIELD_CLS} ${fieldErr('subChannel')} disabled:bg-slate-50 disabled:text-slate-400`}
+              className={`${FIELD_CLS}  ${fieldErr('subChannel')} disabled:bg-slate-50 disabled:text-slate-400`}
             >
               <option value="">{!channel ? 'Choose the channel first' : needsSub ? 'Select…' : `No sub-channel for ${channel}`}</option>
               {withCurrent(subsForChannel.mapped ? subsForChannel.available : subChannels, subChannel).map(v => (
@@ -369,13 +377,13 @@ const TacticForm: React.FC = () => {
           </div>
 
           <div>
-            <label htmlFor="t-publisher" className="block text-xs font-bold text-slate-700 mb-1">Publisher / Platform{req}</label>
+            <label htmlFor="t-publisher" className="block text-xs font-semibold text-slate-700 mb-1">Publisher / Platform{req}</label>
             <select
               id="t-publisher"
               value={publisher}
               onChange={e => setPublisher(e.target.value)}
               disabled={!channel || forChannel.auto}
-              className={`${FIELD_CLS} ${fieldErr('publisher')} disabled:bg-slate-50 disabled:text-slate-600`}
+              className={`${FIELD_CLS}  ${fieldErr('publisher')} disabled:bg-slate-50 disabled:text-slate-600`}
             >
               <option value="">{channel ? 'Select…' : 'Choose the channel first'}</option>
               {withCurrent(forChannel.mapped ? forChannel.available : publishers, publisher).map(v => (
@@ -383,26 +391,35 @@ const TacticForm: React.FC = () => {
               ))}
             </select>
             {channel && forChannel.auto && (
-              <p className="text-[11px] text-slate-500 mt-1">Set by the channel ({forChannel.channelType.toLowerCase()}).</p>
+              <p className="text-2xs text-slate-500 mt-1">Set by the channel ({forChannel.channelType.toLowerCase()}).</p>
             )}
             {channel && !forChannel.mapped && (
-              <p className="text-[11px] text-amber-700 mt-1">No publishers are mapped to {channel} yet.</p>
+              <p className="text-2xs text-amber-700 mt-1">No publishers are mapped to {channel} yet.</p>
             )}
             {errMsg('publisher')}
           </div>
 
           {linkedPlacements.length > 0 && (
             <div className="sm:col-span-2">
-              <span className="block text-xs font-bold text-slate-700 mb-1">
+              <span className="block text-xs font-semibold text-slate-700 mb-1">
                 Placements <span className="font-normal text-slate-400">(linked in Placement Creation)</span>
               </span>
               <div className="flex flex-wrap gap-1.5">
                 {linkedPlacements.map(pl => (
-                  <span key={pl.id} title={pl.name} className="inline-flex items-center rounded-lg bg-slate-50 border border-slate-200 px-2 py-1 font-mono text-[11px] font-bold text-navy-700">
+                  <span key={pl.id} title={pl.name} className="inline-flex items-center rounded-lg bg-slate-50 border border-slate-200 px-2 py-1 font-mono text-2xs font-bold text-navy-700">
                     {pl.placementId}
                   </span>
                 ))}
               </div>
+            </div>
+          )}
+
+          {isEmailTactic(channel) && (
+            <div className="sm:col-span-2">
+              <label htmlFor="t-email-audience" className="block text-xs font-semibold text-slate-700 mb-1">
+                Email audience <span className="font-normal text-slate-400">(the brand's contact lists)</span>
+              </label>
+              <EmailAudiencePicker id="t-email-audience" brandId={campaign.brandId} value={emailAudience} onChange={setEmailAudience} />
             </div>
           )}
 
@@ -411,7 +428,7 @@ const TacticForm: React.FC = () => {
               <span className="block text-xs font-bold text-slate-700">
                 Creatives <span className="font-normal text-slate-400">(select as many as you need)</span>
               </span>
-              <button type="button" onClick={goCreateCreative} className="inline-flex items-center gap-1 text-[11px] font-bold text-navy-600 hover:text-navy-800">
+              <button type="button" onClick={goCreateCreative} className="inline-flex items-center gap-1 text-2xs font-bold text-navy-600 hover:text-navy-800">
                 <Plus className="w-3 h-3" /> Create creative
               </button>
             </div>
@@ -429,53 +446,53 @@ const TacticForm: React.FC = () => {
               />
             )}
             {assetId && (
-              <p className="text-[11px] text-slate-500 mt-1">
+              <p className="text-2xs text-slate-500 mt-1">
                 Asset ID: <span className="font-mono font-semibold text-slate-700">{assetId}</span>{creativeAsset ? ' (from the first creative)' : ''}
               </p>
             )}
           </div>
 
           <div className="sm:col-span-2">
-            <label htmlFor="t-url" className="block text-xs font-bold text-slate-700 mb-1">Landing page URL{req}</label>
+            <label htmlFor="t-url" className="block text-xs font-semibold text-slate-700 mb-1">Landing page URL{req}</label>
             <input
               id="t-url"
               type="url"
               value={landingPageUrl}
               onChange={e => setLandingPageUrl(e.target.value)}
               placeholder="https://www.yescarta.com/…"
-              className={`${FIELD_CLS} ${fieldErr('landingPageUrl')}`}
+              className={`${FIELD_CLS}  ${fieldErr('landingPageUrl')}`}
             />
             {errMsg('landingPageUrl')}
           </div>
 
           <div>
-            <label htmlFor="t-start" className="block text-xs font-bold text-slate-700 mb-1">Start date{req}</label>
+            <label htmlFor="t-start" className="block text-xs font-semibold text-slate-700 mb-1">Start date{req}</label>
             <input
               id="t-start"
               type="date"
               value={startDate}
               max={endDate || undefined}
               onChange={e => setStartDate(e.target.value)}
-              className={`${FIELD_CLS} ${fieldErr('startDate')}`}
+              className={`${FIELD_CLS}  ${fieldErr('startDate')}`}
             />
             {errMsg('startDate')}
           </div>
           <div>
-            <label htmlFor="t-end" className="block text-xs font-bold text-slate-700 mb-1">End date{req}</label>
+            <label htmlFor="t-end" className="block text-xs font-semibold text-slate-700 mb-1">End date{req}</label>
             <input
               id="t-end"
               type="date"
               value={endDate}
               min={startDate || undefined}
               onChange={e => setEndDate(e.target.value)}
-              className={`${FIELD_CLS} ${fieldErr('endDate')}`}
+              className={`${FIELD_CLS}  ${fieldErr('endDate')}`}
             />
             {errMsg('endDate')}
           </div>
         </div>
 
         <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-3 pt-4 border-t border-slate-100">
-          <p className="text-[11px] text-slate-400 max-w-sm">
+          <p className="text-2xs text-slate-400 max-w-sm">
             Tactics need no approval. Next step: add the tactic's placements, then generate its UTMs.
           </p>
           <div className="flex flex-col sm:flex-row gap-2">
@@ -483,7 +500,7 @@ const TacticForm: React.FC = () => {
               type="button"
               onClick={() => guard('placement')}
               disabled={busy}
-              className="bg-white hover:bg-navy-50 disabled:opacity-60 text-navy-700 font-bold text-xs px-5 py-2.5 rounded-xl border border-navy-200 transition flex items-center justify-center gap-2"
+              className="bg-white hover:bg-navy-50 disabled:opacity-60 text-navy-700 font-semibold text-[13px] rounded-xl border border-navy-200 transition-colors flex items-center justify-center gap-2 h-9 px-4 whitespace-nowrap shadow-sm"
             >
               <LayoutGrid className="w-4 h-4" />
               Save &amp; add placement
@@ -492,7 +509,7 @@ const TacticForm: React.FC = () => {
               type="button"
               onClick={() => guard('submit')}
               disabled={busy}
-              className="bg-navy-600 hover:bg-navy-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-bold text-xs px-6 py-2.5 rounded-xl transition flex items-center justify-center gap-2 shadow-sm"
+              className="bg-navy-700 hover:bg-navy-800 disabled:opacity-50 text-white font-semibold text-[13px] rounded-xl transition-colors flex items-center justify-center gap-2 shadow-sm h-9 px-4 whitespace-nowrap"
             >
               <Send className="w-4 h-4" />
               {tacticApproved ? 'Save changes' : 'Save tactic'}

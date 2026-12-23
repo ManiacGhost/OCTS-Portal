@@ -64,17 +64,17 @@ const fmtDate = (iso: string) =>
 const fmtDateTime = (iso: string) =>
   new Date(iso).toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 
-const TH = 'text-left text-[10px] font-bold text-navy-800 uppercase tracking-wider px-3 py-2 whitespace-nowrap';
-const TD = 'px-3 py-2 text-xs text-slate-700 align-top';
-const ATH = 'text-left text-[10px] font-semibold text-navy-800 uppercase tracking-wider px-3 py-2 whitespace-nowrap';
+const TH = 'text-left text-2xs font-bold text-slate-500 uppercase tracking-wider px-3 py-2 whitespace-nowrap';
+const TD = 'px-3 py-2 text-[13px] text-slate-700 align-top';
+const ATH = 'text-left text-2xs font-semibold text-slate-500 uppercase tracking-wider px-3 py-2 whitespace-nowrap';
 
 // owners and teams share the one theme tint: quiet, and the text does the work
 const OwnerChip: React.FC<{ name: string }> = ({ name }) => (
-  <span className="inline-block text-[11px] font-medium px-2 py-0.5 rounded-md bg-navy-50 text-navy-700 whitespace-nowrap">{name}</span>
+  <span className="inline-block text-2xs font-medium px-2 py-0.5 rounded-md bg-navy-50 text-navy-700 whitespace-nowrap">{name}</span>
 );
 const UpdaterCell: React.FC<{ name: string }> = ({ name }) => <span className="whitespace-nowrap">{name}</span>;
 const INPUT =
-  'w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-navy-500 font-medium';
+  'w-full bg-white border border-slate-300 hover:border-slate-400 rounded-xl px-3 py-2 text-[13px] text-slate-900 transition-colors';
 
 // ---- notifications: what kind of notice it is, and the short version of it ----------------------
 type NoteKindId = 'pending' | 'approved' | 'rejected' | 'added';
@@ -248,8 +248,10 @@ export const DictionaryView: React.FC<{ initialTab?: Tab; embedded?: boolean; hi
     <button
       type="button"
       onClick={() => setTab(t)}
-      className={`px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 whitespace-nowrap ${
-        tab === t ? 'bg-navy-600 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
+      role="tab"
+      aria-selected={tab === t}
+      className={`h-8 px-3 rounded-lg text-xs font-semibold transition-colors flex items-center gap-1.5 whitespace-nowrap ${
+        tab === t ? 'bg-white text-navy-900 shadow-sm ring-1 ring-slate-200' : 'text-slate-600 hover:text-slate-900'
       }`}
     >
       {icon}
@@ -261,7 +263,7 @@ export const DictionaryView: React.FC<{ initialTab?: Tab; embedded?: boolean; hi
     <div className="space-y-5 text-slate-900">
       {!embedded && !hideHeader && (
         <div>
-          <h1 className="text-xl font-extrabold text-slate-900 tracking-tight">
+          <h1 className="text-xl font-semibold text-slate-900 tracking-tight">
             <BookOpen />
             Dictionary and Templates
           </h1>
@@ -271,7 +273,7 @@ export const DictionaryView: React.FC<{ initialTab?: Tab; embedded?: boolean; hi
         </div>
       )}
 
-      <div className="flex items-center gap-2 bg-slate-200/80 p-1.5 rounded-2xl border border-slate-200 overflow-x-auto">
+      <div role="tablist" aria-label="Dictionary" className="inline-flex max-w-full items-center gap-0.5 bg-slate-100 p-0.5 rounded-xl border border-slate-200 overflow-x-auto">
         {tabBtn('dictionary', <BookOpen className="w-4 h-4" />, `Dictionary (${dict.fields.length} fields)`)}
         {tabBtn('pending', <ShieldCheck className="w-4 h-4" />, `Pending changes (${pending.length})`)}
         {tabBtn('notifications', <Bell className="w-4 h-4" />, unread > 0 ? `Notifications (${unread} new)` : 'Notifications')}
@@ -280,8 +282,8 @@ export const DictionaryView: React.FC<{ initialTab?: Tab; embedded?: boolean; hi
       {/* ======================= DICTIONARY ======================= */}
       {tab === 'dictionary' && (
         <div className="space-y-3">
-          <div className="flex flex-col lg:flex-row lg:items-center gap-3">
-            <div className="relative lg:w-80">
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="relative w-full sm:w-80">
               <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
               <input
                 type="search"
@@ -289,18 +291,18 @@ export const DictionaryView: React.FC<{ initialTab?: Tab; embedded?: boolean; hi
                 onChange={e => setQuery(e.target.value)}
                 placeholder="Search fields, abbreviations, values, owners…"
                 aria-label="Search the dictionary"
-                className="w-full bg-white border border-slate-300 rounded-xl pl-9 pr-3 py-2 text-xs font-medium text-slate-900 focus:outline-none focus:border-navy-500 shadow-sm"
+                className="w-full bg-white border border-slate-300 hover:border-slate-400 rounded-xl pl-9 pr-3 py-2 text-[13px] text-slate-900 transition-colors"
               />
             </div>
-            <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filter by where a field is used">
+            <div className="order-last w-full flex flex-wrap items-center gap-2" role="group" aria-label="Filter by where a field is used">
               {(['all', 'campaign', 'placement', 'tactic', 'creative', 'utm'] as const).map(u => (
                 <button
                   key={u}
                   type="button"
                   onClick={() => setUsedFilter(u)}
                   aria-pressed={usedFilter === u}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition ${
-                    usedFilter === u ? 'bg-navy-600 text-white border-navy-600' : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300'
+                  className={`inline-flex items-center h-8 px-3 rounded-full text-xs font-semibold border transition-colors ${
+                    usedFilter === u ? 'bg-navy-50 text-navy-900 border-navy-300' : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300 hover:text-slate-900'
                   }`}
                 >
                   {u === 'all' ? 'All fields' : `Used in ${USE_LABEL[u]}s`}
@@ -310,13 +312,13 @@ export const DictionaryView: React.FC<{ initialTab?: Tab; embedded?: boolean; hi
             <button
               type="button"
               onClick={() => setAddingField(true)}
-              className="lg:ml-auto flex items-center gap-1.5 text-xs font-bold text-white bg-navy-600 hover:bg-navy-700 rounded-xl px-4 py-2 transition shadow-sm"
+              className="ml-auto shrink-0 inline-flex items-center gap-1.5 text-[13px] font-semibold text-white bg-navy-700 hover:bg-navy-800 rounded-xl h-9 px-4 whitespace-nowrap transition-colors shadow-sm"
             >
               <PlusCircle className="w-4 h-4" /> Add field
             </button>
           </div>
 
-          <div ref={fieldListRef} className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-x-auto">
+          <div ref={fieldListRef} className="relative bg-white border border-slate-200 rounded-2xl shadow-sm overflow-x-auto">
             <table className="w-full min-w-[56rem] border-collapse">
               <thead className="bg-navy-100 border-b border-navy-200">
                 <tr>
@@ -363,18 +365,18 @@ export const DictionaryView: React.FC<{ initialTab?: Tab; embedded?: boolean; hi
                         <td className={`${TD} font-semibold text-slate-800`}>
                           {f.label}
                           {pend.length > 0 && (
-                            <span className="ml-2 text-[9px] font-bold uppercase px-1.5 py-px rounded-full border bg-amber-100 text-amber-800 border-amber-200">
+                            <span className="ml-2 text-2xs font-semibold uppercase px-1.5 py-px rounded-full border bg-amber-100 text-amber-800 border-amber-200">
                               {pend.length} pending
                             </span>
                           )}
-                          <div className="text-[10px] font-normal text-slate-400">{KIND_LABEL[f.kind]}</div>
+                          <div className="text-2xs font-normal text-slate-400">{KIND_LABEL[f.kind]}</div>
                         </td>
                         <td className={`${TD} font-mono font-medium text-navy-600`}>{f.abbreviation}</td>
                         <td className={TD}>
                           {f.kind === 'dictionary' ? (
                             <span className="inline-flex items-center gap-2">
                               {f.attributes.length}
-                              <span className="text-[11px] font-semibold text-navy-600 hover:underline">View all</span>
+                              <span className="text-2xs font-semibold text-navy-600 hover:underline">View all</span>
                             </span>
                           ) : (
                             <span className="text-slate-300">-</span>
@@ -383,10 +385,10 @@ export const DictionaryView: React.FC<{ initialTab?: Tab; embedded?: boolean; hi
                         <td className={TD}>
                           <div className="flex flex-wrap gap-1">
                             {f.usedIn.length === 0 ? (
-                              <span className="text-[10px] text-slate-400">Reference only</span>
+                              <span className="text-2xs text-slate-400">Reference only</span>
                             ) : (
                               f.usedIn.map(u => (
-                                <span key={u} className={`text-[9px] font-bold uppercase px-1.5 py-px rounded-full border ${USE_CLS[u]}`}>
+                                <span key={u} className={`text-2xs font-semibold uppercase px-1.5 py-px rounded-full border ${USE_CLS[u]}`}>
                                   {USE_LABEL[u]}
                                 </span>
                               ))
@@ -430,7 +432,7 @@ export const DictionaryView: React.FC<{ initialTab?: Tab; embedded?: boolean; hi
               <ClipboardList className="w-4 h-4 text-navy-600" /> Waiting for approval · {pending.length}
             </h3>
             {!approver && (
-              <p className="text-[11px] text-slate-500">
+              <p className="text-2xs text-slate-500">
                 Changes to the dictionary are approved by a marketer or an administrator. You can follow your requests here.
               </p>
             )}
@@ -446,7 +448,7 @@ export const DictionaryView: React.FC<{ initialTab?: Tab; embedded?: boolean; hi
                       </div>
                       <div className="text-xs text-slate-700 mt-0.5">{describeChange(c)}</div>
                       {c.field && (
-                        <div className="text-[11px] text-slate-500 mt-1 space-y-1">
+                        <div className="text-2xs text-slate-500 mt-1 space-y-1">
                           <div>Business owner: <span className="font-semibold text-slate-700">{c.field.owner}</span>{c.field.usedIn.length > 0 && <> · Used in {c.field.usedIn.map(u => USE_LABEL[u]).join(', ')}</>}</div>
                           {c.field.attributes.length > 0 && (
                             <div className="bg-white border border-slate-200 rounded-lg overflow-hidden">
@@ -460,8 +462,8 @@ export const DictionaryView: React.FC<{ initialTab?: Tab; embedded?: boolean; hi
                                 <tbody>
                                   {c.field.attributes.map(a => (
                                     <tr key={a.value} className="border-b border-slate-100 last:border-0">
-                                      <td className="px-3 py-1 text-[11px] font-semibold text-slate-800">{a.value}</td>
-                                      <td className="px-3 py-1 text-[11px] text-slate-600">{a.owner || c.field!.owner}</td>
+                                      <td className="px-3 py-1 text-2xs font-semibold text-slate-800">{a.value}</td>
+                                      <td className="px-3 py-1 text-2xs text-slate-600">{a.owner || c.field!.owner}</td>
                                     </tr>
                                   ))}
                                 </tbody>
@@ -470,9 +472,9 @@ export const DictionaryView: React.FC<{ initialTab?: Tab; embedded?: boolean; hi
                           )}
                         </div>
                       )}
-                      {c.reason && <div className="text-[11px] text-slate-500 mt-1">Reason: {c.reason}</div>}
+                      {c.reason && <div className="text-2xs text-slate-500 mt-1">Reason: {c.reason}</div>}
                     </div>
-                    <div className="text-[11px] text-slate-500 text-right">
+                    <div className="text-2xs text-slate-500 text-right">
                       Requested by <span className="font-bold text-slate-700">{c.requestedBy}</span>
                       <div>{fmtDateTime(c.requestedAt)}</div>
                     </div>
@@ -489,7 +491,7 @@ export const DictionaryView: React.FC<{ initialTab?: Tab; embedded?: boolean; hi
                         placeholder="Reviewer comment (required to reject)…"
                         aria-label="Reviewer comment"
                         aria-invalid={!!needsNote[c.id]}
-                        className={`${INPUT} ${needsNote[c.id] ? 'border-red-400 ring-1 ring-red-200' : ''}`}
+                        className={`${INPUT}  ${needsNote[c.id] ? 'border-red-400 ring-1 ring-red-200' : ''}`}
                       />
                       <div className="flex justify-end gap-2">
                         <button
@@ -502,21 +504,21 @@ export const DictionaryView: React.FC<{ initialTab?: Tab; embedded?: boolean; hi
                         <button
                           type="button"
                           onClick={() => decide(c, 'approved')}
-                          className="flex items-center gap-1.5 text-xs font-bold text-white bg-navy-600 hover:bg-navy-700 rounded-xl px-4 py-1.5 transition"
+                          className="flex items-center gap-1.5 text-xs font-bold text-white bg-navy-700 hover:bg-navy-800 rounded-xl px-4 py-1.5 transition"
                         >
                           <Check className="w-4 h-4" /> Approve
                         </button>
                       </div>
                     </div>
                   )}
-                  {approver && own && <p className="text-[11px] text-slate-500">You requested this change, so someone else has to approve it.</p>}
+                  {approver && own && <p className="text-2xs text-slate-500">You requested this change, so someone else has to approve it.</p>}
                 </div>
               );
             })}
           </div>
 
           {decided.length > 0 && (
-            <div className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-x-auto">
+            <div className="relative bg-white border border-slate-200 rounded-2xl shadow-sm overflow-x-auto">
               <h3 className="text-sm font-bold text-slate-900 px-4 pt-4">Decided</h3>
               <table className="w-full min-w-[44rem] border-collapse mt-2">
                 <thead className="bg-slate-50 border-y border-slate-200">
@@ -535,14 +537,14 @@ export const DictionaryView: React.FC<{ initialTab?: Tab; embedded?: boolean; hi
                       <td className={TD}>{describeChange(c)}</td>
                       <td className={TD}>{c.requestedBy}</td>
                       <td className={TD}>
-                        <span className={`text-[9px] font-bold uppercase px-1.5 py-px rounded-full border ${c.status === 'approved' ? 'bg-emerald-100 text-emerald-800 border-emerald-200' : 'bg-red-100 text-red-800 border-red-300'}`}>
+                        <span className={`text-2xs font-semibold uppercase px-1.5 py-px rounded-full border ${c.status === 'approved' ? 'bg-emerald-100 text-emerald-800 border-emerald-200' : 'bg-red-100 text-red-800 border-red-300'}`}>
                           {c.status}
                         </span>
-                        {c.comment && <div className="text-[11px] text-slate-500 mt-1">“{c.comment}”</div>}
+                        {c.comment && <div className="text-2xs text-slate-500 mt-1">“{c.comment}”</div>}
                       </td>
                       <td className={TD}>
                         {c.reviewedBy}
-                        {c.reviewedAt && <div className="text-[11px] text-slate-400">{fmtDateTime(c.reviewedAt)}</div>}
+                        {c.reviewedAt && <div className="text-2xs text-slate-400">{fmtDateTime(c.reviewedAt)}</div>}
                       </td>
                     </tr>
                   ))}
@@ -557,7 +559,7 @@ export const DictionaryView: React.FC<{ initialTab?: Tab; embedded?: boolean; hi
       {tab === 'notifications' && (
         <div className="bg-white border border-slate-200 rounded-2xl shadow-sm">
           <div className="flex flex-wrap items-center gap-3 px-5 py-4 border-b border-slate-100">
-            <h3 className="text-sm font-extrabold text-slate-900 flex items-center gap-2">
+            <h3 className="text-sm font-semibold text-slate-900 flex items-center gap-2">
               <Bell className="w-4 h-4 text-navy-600" /> Notifications
               <span
                 className="text-slate-300 hover:text-slate-500 cursor-help"
@@ -567,7 +569,7 @@ export const DictionaryView: React.FC<{ initialTab?: Tab; embedded?: boolean; hi
               </span>
             </h3>
             {freshIds.size > 0 && (
-              <span className="text-[11px] font-bold text-white bg-navy-600 rounded-full px-2 py-0.5">{freshIds.size} new</span>
+              <span className="text-2xs font-bold text-white bg-navy-600 rounded-full px-2 py-0.5">{freshIds.size} new</span>
             )}
             <div className="ml-auto flex flex-wrap items-center gap-1.5">
               {NOTE_FILTERS.map(f => {
@@ -577,7 +579,7 @@ export const DictionaryView: React.FC<{ initialTab?: Tab; embedded?: boolean; hi
                     key={f.id}
                     type="button"
                     onClick={() => setNoteFilter(f.id)}
-                    className={`text-[11px] font-semibold px-3 py-1 rounded-full border transition ${
+                    className={`text-2xs font-semibold px-3 py-1 rounded-full border transition ${
                       noteFilter === f.id ? 'bg-navy-600 text-white border-navy-600' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
                     }`}
                   >
@@ -597,7 +599,7 @@ export const DictionaryView: React.FC<{ initialTab?: Tab; embedded?: boolean; hi
 
           {noteGroups.map(g => (
             <div key={g.label}>
-              <div className="px-5 py-2 bg-slate-50/80 border-b border-slate-100 text-[10px] font-bold text-slate-400 uppercase tracking-wider">{g.label}</div>
+              <div className="px-5 py-2 bg-slate-50/80 border-b border-slate-100 text-2xs font-semibold text-slate-500 uppercase tracking-wider">{g.label}</div>
               <ul>
                 {g.items.map(n => {
                   const k = noteKind(n);
@@ -624,7 +626,7 @@ export const DictionaryView: React.FC<{ initialTab?: Tab; embedded?: boolean; hi
                           <span className={`block text-xs text-slate-500 mt-1 ${isOpen ? '' : 'truncate'}`}>{emphasise(noteSummary(n))}</span>
                         </span>
                         <span className="flex items-center gap-2 shrink-0">
-                          <span className="text-[11px] text-slate-400 whitespace-nowrap" title={fmtDateTime(n.ts)}>
+                          <span className="text-2xs text-slate-400 whitespace-nowrap" title={fmtDateTime(n.ts)}>
                             {relTime(n.ts)}
                           </span>
                           <ChevronDown className={`w-4 h-4 text-slate-300 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
@@ -634,13 +636,13 @@ export const DictionaryView: React.FC<{ initialTab?: Tab; embedded?: boolean; hi
                         <div className="pl-16 pr-5 pb-4 -mt-1 space-y-2">
                           <p className="text-xs text-slate-700 leading-relaxed">{emphasise(n.message)}</p>
                           <div className="flex flex-wrap items-center gap-1.5">
-                            <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Sent to</span>
+                            <span className="text-2xs font-semibold text-slate-500 uppercase tracking-wider">Sent to</span>
                             {n.recipients.map(rc => (
-                              <span key={rc.label} className="text-[10px] font-medium px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">
+                              <span key={rc.label} className="text-2xs font-medium px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">
                                 {rc.label}
                               </span>
                             ))}
-                            <span className="text-[10px] text-slate-400 ml-1">· {fmtDateTime(n.ts)}</span>
+                            <span className="text-2xs text-slate-400 ml-1">· {fmtDateTime(n.ts)}</span>
                           </div>
                         </div>
                       )}
@@ -661,29 +663,29 @@ export const DictionaryView: React.FC<{ initialTab?: Tab; embedded?: boolean; hi
           aria-label={`${vf.label} values`}
           onClick={() => setViewing(null)}
         >
-          <div className="bg-white border border-slate-200 rounded-2xl w-full max-w-6xl h-[85vh] flex flex-col shadow-2xl overflow-hidden" onClick={e => e.stopPropagation()}>
+          <div className="bg-white border border-slate-200 rounded-2xl w-full max-w-6xl h-[85vh] flex flex-col shadow-xl overflow-hidden" onClick={e => e.stopPropagation()}>
             <div className="flex items-start justify-between gap-4 px-6 pt-5 pb-4 border-b border-slate-100">
               <div className="min-w-0 flex-1">
                 {/* name, with its code and type beside it */}
                 <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                  <h3 className="text-xl font-extrabold text-slate-900 tracking-tight">{vf.label}</h3>
+                  <h3 className="text-xl font-semibold text-slate-900 tracking-tight">{vf.label}</h3>
                   <span className="font-mono text-sm font-medium text-navy-600">{vf.abbreviation}</span>
-                  <span className="text-[11px] font-medium text-slate-400">{KIND_LABEL[vf.kind]} field</span>
+                  <span className="text-2xs font-medium text-slate-400">{KIND_LABEL[vf.kind]} field</span>
                   {vPend.length > 0 && (
-                    <span className="self-center text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">{vPend.length} pending</span>
+                    <span className="self-center text-2xs font-semibold uppercase px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">{vPend.length} pending</span>
                   )}
                 </div>
 
                 {/* the facts about the field, each under its own small label */}
                 <dl className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-px bg-slate-100 rounded-xl overflow-hidden border border-slate-100">
                   <div className="bg-slate-50/70 px-4 py-2.5">
-                    <dt className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Used in</dt>
+                    <dt className="text-2xs font-semibold text-slate-500 uppercase tracking-wider">Used in</dt>
                     <dd className="mt-1 flex flex-wrap gap-1.5">
                       {vf.usedIn.length === 0 ? (
                         <span className="text-sm text-slate-500">Reference only</span>
                       ) : (
                         vf.usedIn.map(u => (
-                          <span key={u} className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-full border ${USE_CLS[u]}`}>
+                          <span key={u} className={`text-2xs font-semibold uppercase px-2 py-0.5 rounded-full border ${USE_CLS[u]}`}>
                             {USE_LABEL[u]}
                           </span>
                         ))
@@ -691,18 +693,18 @@ export const DictionaryView: React.FC<{ initialTab?: Tab; embedded?: boolean; hi
                     </dd>
                   </div>
                   <div className="bg-slate-50/70 px-4 py-2.5">
-                    <dt className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Business owner</dt>
+                    <dt className="text-2xs font-semibold text-slate-500 uppercase tracking-wider">Business owner</dt>
                     <dd className="mt-1 text-sm font-semibold text-slate-800">{vf.owner}</dd>
                   </div>
                   <div className="bg-slate-50/70 px-4 py-2.5">
-                    <dt className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Last updated</dt>
+                    <dt className="text-2xs font-semibold text-slate-500 uppercase tracking-wider">Last updated</dt>
                     <dd className="mt-1 text-sm text-slate-800">
                       <span className="font-semibold">{vf.updatedBy}</span>
                       <span className="text-slate-400"> · {fmtDate(vf.updatedAt)}</span>
                     </dd>
                   </div>
                 </dl>
-                {vf.note && <p className="text-[11px] text-slate-500 mt-2.5">{vf.note}</p>}
+                {vf.note && <p className="text-2xs text-slate-500 mt-2.5">{vf.note}</p>}
               </div>
               <button type="button" onClick={() => setViewing(null)} aria-label="Close" className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 shrink-0">
                 <X className="w-5 h-5" />
@@ -725,7 +727,7 @@ export const DictionaryView: React.FC<{ initialTab?: Tab; embedded?: boolean; hi
                 </div>
               )}
               {vf.kind === 'dictionary' && (
-                <span className="text-[11px] font-semibold text-navy-700">
+                <span className="text-2xs font-semibold text-navy-700">
                   {vAttrs.length === vf.attributes.length ? `${vAttrs.length} values` : `${vAttrs.length} of ${vf.attributes.length} values`}
                 </span>
               )}
@@ -734,7 +736,7 @@ export const DictionaryView: React.FC<{ initialTab?: Tab; embedded?: boolean; hi
                   <button
                     type="button"
                     onClick={() => setProposal({ fieldKey: vf.key, type: 'add_value' })}
-                    className="flex items-center gap-1.5 text-[11px] font-bold text-white bg-navy-600 hover:bg-navy-700 rounded-lg px-3 py-1.5 transition"
+                    className="flex items-center gap-1.5 text-2xs font-bold text-white bg-navy-700 hover:bg-navy-800 rounded-lg px-3 py-1.5 transition"
                   >
                     <Plus className="w-3.5 h-3.5" /> Add value
                   </button>
@@ -742,14 +744,14 @@ export const DictionaryView: React.FC<{ initialTab?: Tab; embedded?: boolean; hi
                 <button
                   type="button"
                   onClick={() => setProposal({ fieldKey: vf.key, type: 'update_owner' })}
-                  className="flex items-center gap-1.5 text-[11px] font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 transition"
+                  className="flex items-center gap-1.5 text-2xs font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 transition"
                 >
                   <UserCog className="w-3.5 h-3.5" /> Change business owner
                 </button>
                 <button
                   type="button"
                   onClick={() => setHistoryFor(vf.key)}
-                  className="flex items-center gap-1.5 text-[11px] font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 transition"
+                  className="flex items-center gap-1.5 text-2xs font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 transition"
                 >
                   <History className="w-3.5 h-3.5" /> View history
                 </button>
@@ -786,7 +788,7 @@ export const DictionaryView: React.FC<{ initialTab?: Tab; embedded?: boolean; hi
                           <td className={`${TD} font-medium text-slate-800 break-words`}>
                             {a.value}
                             {aPend.length > 0 && (
-                              <span className="ml-2 text-[9px] font-bold uppercase px-1.5 py-px rounded-full bg-amber-100 text-amber-800">change pending</span>
+                              <span className="ml-2 text-2xs font-semibold uppercase px-1.5 py-px rounded-full bg-amber-100 text-amber-800">change pending</span>
                             )}
                           </td>
                           {vf.attributes.some(x => x.definition) && <td className={`${TD} max-w-md`}>{a.definition || <span className="text-slate-300">-</span>}</td>}
@@ -917,22 +919,22 @@ const ProposalDialog: React.FC<{
       <form
         onSubmit={submit}
         onClick={e => e.stopPropagation()}
-        className="bg-white border border-slate-200 rounded-2xl w-full max-w-md shadow-2xl p-6 space-y-4"
+        className="bg-white border border-slate-200 rounded-2xl w-full max-w-md shadow-xl p-6 space-y-4"
       >
         <div>
-          <h3 className="text-base font-extrabold text-slate-900">{title}</h3>
-          <p className="text-[11px] text-slate-500 mt-1">This is a request. It is applied once a Marketer/Admin or administrator approves it.</p>
+          <h3 className="text-base font-semibold text-slate-900">{title}</h3>
+          <p className="text-2xs text-slate-500 mt-1">This is a request. It is applied once a Marketer/Admin or administrator approves it.</p>
         </div>
 
         {proposal.type === 'add_value' && (
           <div>
-            <label htmlFor="dp-value" className="block text-xs font-bold text-slate-700 mb-1">New value *</label>
+            <label htmlFor="dp-value" className="block text-xs font-semibold text-slate-700 mb-1">New value *</label>
             <input id="dp-value" autoFocus value={value} onChange={e => setValue(e.target.value)} className={INPUT} placeholder="e.g. Webinar" />
           </div>
         )}
         {proposal.type === 'update_value' && (
           <div>
-            <label htmlFor="dp-new" className="block text-xs font-bold text-slate-700 mb-1">Value *</label>
+            <label htmlFor="dp-new" className="block text-xs font-semibold text-slate-700 mb-1">Value *</label>
             <input id="dp-new" autoFocus value={newValue} onChange={e => setNewValue(e.target.value)} className={INPUT} />
           </div>
         )}
@@ -940,14 +942,14 @@ const ProposalDialog: React.FC<{
         {(proposal.type === 'add_value' || proposal.type === 'update_value') && (
           <div>
             <div>
-              <label htmlFor="dp-attr-owner" className="block text-xs font-bold text-slate-700 mb-1">Business owner <span className="font-normal text-slate-400">(optional)</span></label>
+              <label htmlFor="dp-attr-owner" className="block text-xs font-semibold text-slate-700 mb-1">Business owner <span className="font-normal text-slate-400">(optional)</span></label>
               <input id="dp-attr-owner" value={attrOwner} onChange={e => setAttrOwner(e.target.value)} className={INPUT} placeholder={`Same as the field (${field.owner})`} />
             </div>
           </div>
         )}
         {proposal.type === 'update_owner' && (
           <div>
-            <label htmlFor="dp-owner" className="block text-xs font-bold text-slate-700 mb-1">Business owner *</label>
+            <label htmlFor="dp-owner" className="block text-xs font-semibold text-slate-700 mb-1">Business owner *</label>
             <input id="dp-owner" autoFocus value={owner} onChange={e => setOwner(e.target.value)} className={INPUT} />
           </div>
         )}
@@ -958,17 +960,17 @@ const ProposalDialog: React.FC<{
         )}
 
         <div>
-          <label htmlFor="dp-reason" className="block text-xs font-bold text-slate-700 mb-1">Reason <span className="font-normal text-slate-400">(optional)</span></label>
+          <label htmlFor="dp-reason" className="block text-xs font-semibold text-slate-700 mb-1">Reason <span className="font-normal text-slate-400">(optional)</span></label>
           <input id="dp-reason" value={reason} onChange={e => setReason(e.target.value)} className={INPUT} placeholder="Why is this needed?" />
         </div>
 
-        {error && <p className="text-[11px] font-bold text-red-600" role="alert">{error}</p>}
+        {error && <p className="text-2xs font-bold text-red-600" role="alert">{error}</p>}
 
         <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2">
-          <button type="button" onClick={onClose} className="bg-white hover:bg-slate-50 text-slate-800 text-xs font-bold px-4 py-2.5 rounded-xl border border-slate-200 transition">
+          <button type="button" onClick={onClose} className="bg-white hover:bg-slate-50 text-slate-800 text-[13px] font-semibold rounded-xl border border-slate-300 transition-colors h-9 px-4 whitespace-nowrap shadow-sm inline-flex items-center justify-center gap-1.5">
             Cancel
           </button>
-          <button type="submit" className="bg-navy-600 hover:bg-navy-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition shadow-sm">
+          <button type="submit" className="bg-navy-700 hover:bg-navy-800 text-white text-[13px] font-semibold rounded-xl transition-colors shadow-sm h-9 px-4 whitespace-nowrap inline-flex items-center justify-center gap-1.5">
             Submit for approval
           </button>
         </div>
@@ -1010,10 +1012,10 @@ const AddFieldDialog: React.FC<{
       aria-label="Add a field"
       onClick={onClose}
     >
-      <form onSubmit={submit} onClick={e => e.stopPropagation()} className="bg-white border border-slate-200 rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-2xl p-6 space-y-4">
+      <form onSubmit={submit} onClick={e => e.stopPropagation()} className="bg-white border border-slate-200 rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-xl p-6 space-y-4">
         <div>
-          <h3 className="text-base font-extrabold text-slate-900">Add a field</h3>
-          <p className={`text-[11px] mt-1 rounded-lg px-2.5 py-1.5 border ${direct ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-amber-50 border-amber-200 text-amber-900'}`}>
+          <h3 className="text-base font-semibold text-slate-900">Add a field</h3>
+          <p className={`text-2xs mt-1 rounded-lg px-2.5 py-1.5 border ${direct ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-amber-50 border-amber-200 text-amber-900'}`}>
             {direct
               ? 'You can add this directly: no approval needed. The agency and the field’s business owner will be notified.'
               : 'This needs the brand’s approval. Once it is approved or rejected, the field’s business owner and you are notified.'}
@@ -1022,17 +1024,17 @@ const AddFieldDialog: React.FC<{
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label htmlFor="af-label" className="block text-xs font-bold text-slate-700 mb-1">Field name *</label>
+            <label htmlFor="af-label" className="block text-xs font-semibold text-slate-700 mb-1">Field name *</label>
             <input id="af-label" autoFocus value={label} onChange={e => setLabel(e.target.value)} className={INPUT} placeholder="e.g. Event type" />
           </div>
           <div>
-            <label htmlFor="af-abbr" className="block text-xs font-bold text-slate-700 mb-1">Abbreviation *</label>
+            <label htmlFor="af-abbr" className="block text-xs font-semibold text-slate-700 mb-1">Abbreviation *</label>
             <input id="af-abbr" value={abbreviation} onChange={e => setAbbreviation(e.target.value)} className={`${INPUT} font-mono`} placeholder="e.g. evnt_typ" />
           </div>
         </div>
 
         <div>
-          <label htmlFor="af-owner" className="block text-xs font-bold text-slate-700 mb-1">Business owner *</label>
+          <label htmlFor="af-owner" className="block text-xs font-semibold text-slate-700 mb-1">Business owner *</label>
           <input id="af-owner" list="af-owners" value={owner} onChange={e => setOwner(e.target.value)} className={INPUT} placeholder="Choose or type an owner" />
           <datalist id="af-owners">
             {owners.map(o => (
@@ -1042,7 +1044,7 @@ const AddFieldDialog: React.FC<{
         </div>
 
         <fieldset>
-          <legend className="block text-xs font-bold text-slate-700 mb-1">Used in <span className="font-normal text-slate-400">(optional)</span></legend>
+          <legend className="block text-xs font-semibold text-slate-700 mb-1">Used in <span className="font-normal text-slate-400">(optional)</span></legend>
           <div className="flex flex-wrap gap-3">
             {(['campaign', 'placement', 'tactic', 'creative', 'utm'] as DictUse[]).map(u => (
               <label key={u} className="flex items-center gap-1.5 text-xs font-semibold text-slate-700">
@@ -1058,13 +1060,13 @@ const AddFieldDialog: React.FC<{
             <button
               type="button"
               onClick={() => setRows(r => [...r, { value: '', abbreviation: '', owner: '' }])}
-              className="flex items-center gap-1 text-[11px] font-bold text-navy-700 hover:text-navy-900"
+              className="flex items-center gap-1 text-2xs font-bold text-navy-700 hover:text-navy-900"
             >
               <Plus className="w-3.5 h-3.5" /> Add value
             </button>
           </div>
           <div className="border border-slate-200 rounded-xl overflow-hidden">
-            <div className="grid grid-cols-[1.4fr_1.2fr_2rem] gap-2 bg-slate-50 border-b border-slate-200 px-2.5 py-1.5 text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+            <div className="grid grid-cols-[1.4fr_1.2fr_2rem] gap-2 bg-slate-50 border-b border-slate-200 px-2.5 py-1.5 text-2xs font-semibold text-slate-500 uppercase tracking-wider">
               <span>Value</span>
               <span>Business owner</span>
               <span />
@@ -1099,23 +1101,23 @@ const AddFieldDialog: React.FC<{
               ))}
             </div>
           </div>
-          <p className="text-[10px] text-slate-400 mt-1">Leave the owner blank to use the field's. The last updater and date are filled in when the change is made.</p>
+          <p className="text-2xs text-slate-400 mt-1">Leave the owner blank to use the field's. The last updater and date are filled in when the change is made.</p>
         </div>
 
         {!direct && (
           <div>
-            <label htmlFor="af-reason" className="block text-xs font-bold text-slate-700 mb-1">Reason <span className="font-normal text-slate-400">(optional)</span></label>
+            <label htmlFor="af-reason" className="block text-xs font-semibold text-slate-700 mb-1">Reason <span className="font-normal text-slate-400">(optional)</span></label>
             <input id="af-reason" value={reason} onChange={e => setReason(e.target.value)} className={INPUT} placeholder="Why is this field needed?" />
           </div>
         )}
 
-        {error && <p className="text-[11px] font-bold text-red-600" role="alert">{error}</p>}
+        {error && <p className="text-2xs font-bold text-red-600" role="alert">{error}</p>}
 
         <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2">
-          <button type="button" onClick={onClose} className="bg-white hover:bg-slate-50 text-slate-800 text-xs font-bold px-4 py-2.5 rounded-xl border border-slate-200 transition">
+          <button type="button" onClick={onClose} className="bg-white hover:bg-slate-50 text-slate-800 text-[13px] font-semibold rounded-xl border border-slate-300 transition-colors h-9 px-4 whitespace-nowrap shadow-sm inline-flex items-center justify-center gap-1.5">
             Cancel
           </button>
-          <button type="submit" className="bg-navy-600 hover:bg-navy-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition shadow-sm">
+          <button type="submit" className="bg-navy-700 hover:bg-navy-800 text-white text-[13px] font-semibold rounded-xl transition-colors shadow-sm h-9 px-4 whitespace-nowrap inline-flex items-center justify-center gap-1.5">
             {direct ? 'Add field' : 'Submit for approval'}
           </button>
         </div>
@@ -1156,17 +1158,17 @@ const HistoryDialog: React.FC<{ field?: DictField; entries: DictLogEntry[]; onCl
       aria-label={`History of ${field?.label || 'field'}`}
       onClick={onClose}
     >
-      <div className="bg-white border border-slate-200 rounded-2xl w-full max-w-5xl max-h-[80vh] flex flex-col shadow-2xl" onClick={e => e.stopPropagation()}>
+      <div className="bg-white border border-slate-200 rounded-2xl w-full max-w-5xl max-h-[80vh] flex flex-col shadow-xl" onClick={e => e.stopPropagation()}>
         <div className="flex items-start justify-between gap-3 p-4 border-b border-slate-100">
           <div className="min-w-0">
-            <h3 className="text-sm font-extrabold text-slate-900 flex items-center gap-2">
+            <h3 className="text-sm font-semibold text-slate-900 flex items-center gap-2">
               <History className="w-4 h-4 text-navy-600" /> History
             </h3>
             <p className="text-xs text-slate-600 mt-0.5 truncate">
               {field?.label} <span className="font-mono text-navy-700 font-semibold">({field?.abbreviation})</span>
             </p>
             {field && (
-              <p className="text-[11px] text-slate-400 mt-0.5">
+              <p className="text-2xs text-slate-400 mt-0.5">
                 Last updated by <span className="font-semibold text-slate-600">{field.updatedBy}</span> · {fmtDate(field.updatedAt)}
               </p>
             )}
@@ -1198,9 +1200,9 @@ const HistoryDialog: React.FC<{ field?: DictField; entries: DictLogEntry[]; onCl
                     <tr key={l.id} className="border-b border-slate-100 last:border-0 align-top hover:bg-navy-50/30">
                       <td className={`${TD} whitespace-nowrap text-slate-500`}>{fmtDateTime(l.ts)}</td>
                       <td className={`${TD} font-semibold text-slate-800 whitespace-nowrap`}>{l.action}</td>
-                      <td className={`${TD} text-[11px] leading-snug text-slate-600 min-w-[16rem]`}>{historyDetail(l)}</td>
+                      <td className={`${TD} text-2xs leading-snug text-slate-600 min-w-[16rem]`}>{historyDetail(l)}</td>
                       <td className={TD}>
-                        <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full whitespace-nowrap ${st.cls}`}>{st.label}</span>
+                        <span className={`text-2xs font-semibold px-2 py-0.5 rounded-full whitespace-nowrap ${st.cls}`}>{st.label}</span>
                       </td>
                       <td className={`${TD} whitespace-nowrap`}>{l.by}</td>
                       <td className={`${TD} whitespace-nowrap`}>{l.approvedBy && l.approvedBy !== 'Not required' ? l.approvedBy : <span className="text-slate-300">-</span>}</td>

@@ -1,0 +1,16 @@
+{
+  "assetId": "US-BIZ-00001",
+  "name": "BizInsights: Tagging360 demo invite",
+  "type": "email",
+  "brand": "BizInsights",
+  "version": "1.0",
+  "status": "Approved",
+  "approvedOn": "2026-12-20",
+  "subject": "See your campaigns tagged, tracked and activated in one place",
+  "previewText": "A 20-minute walkthrough of Tagging360",
+  "heading": "Every campaign, tagged and tracked from day one",
+  "message": "Tagging360 builds your campaigns, tactics, placements and creatives from one approved taxonomy, so every link and every report uses the same names.\n\nIn a short walkthrough we will show how a campaign goes from planning to a live email or ad, and how its results come back under the same IDs.",
+  "buttonText": "Book a walkthrough",
+  "safetyText": "",
+  "postalAddress": "BizInsights Inc. (sample address, replace before a real send)\n100 Sample Street, Suite 200\nPrinceton, NJ 08540, USA"
+}

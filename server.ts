@@ -1,4 +1,8 @@
+import 'dotenv/config';
 import express, { Request, Response } from 'express';
+import { brevoProxy } from './brevo/proxy';
+import { handleAssets } from './assets/library';
+import { fsAssetStore } from './assets/fsStore';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import {
@@ -19,7 +23,25 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const app = express();
+// the asset library takes uploads up to 4 MB (sent base64 in JSON): its own, larger body limit, set before the default one
+app.use('/api/assets', express.json({ limit: '6mb' }));
 app.use(express.json());
+
+// Asset library: files on disk locally (.data/assets), Netlify Blobs when deployed; same logic (assets/library.ts)
+const assetStore = fsAssetStore();
+app.all(['/api/assets', '/api/assets/*'], async (req: Request, res: Response) => {
+  try {
+    const out = await handleAssets(
+      { method: req.method, path: req.path.slice('/api/assets'.length), bodyText: req.method === 'GET' ? '' : JSON.stringify(req.body ?? {}) },
+      assetStore
+    );
+    if ('file' in out) {
+      res.status(out.status).set({ 'Content-Type': out.contentType, ...out.headers }).send(Buffer.from(out.file as ArrayBuffer));
+    } else res.status(out.status).set('Cache-Control', 'no-store').json(out.json);
+  } catch (e: any) {
+    res.status(500).json({ error: e?.message || 'Asset library error.' });
+  }
+});
 
 // On Vercel, the catch-all function at api/[...path].ts may receive the request
 // path with the leading `/api` already stripped. Re-add it so the routes below
@@ -32,6 +54,18 @@ if (process.env.VERCEL) {
     next();
   });
 }
+
+// Brevo email sending: the API key stays here (BREVO_API_KEY in .env), the browser only calls /api/brevo/...
+app.all('/api/brevo/*', async (req: Request, res: Response) => {
+  const out = await brevoProxy({
+    method: req.method,
+    path: req.path.slice('/api/brevo'.length),
+    search: req.originalUrl.includes('?') ? req.originalUrl.slice(req.originalUrl.indexOf('?')) : '',
+    bodyText: req.method === 'GET' ? '' : JSON.stringify(req.body ?? {}),
+    apiKey: process.env.BREVO_API_KEY,
+  });
+  res.status(out.status).json(out.body);
+});
 
 // In-memory Database State initialized with mockData
 let personas: UserPersona[] = [...INITIAL_PERSONAS];

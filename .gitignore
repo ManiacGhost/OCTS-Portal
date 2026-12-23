@@ -13,3 +13,6 @@ cm360-mock/data/
 
 # Wrangler local state (wrangler dev)
 .wrangler/
+
+# the asset library's local files (npm run dev); deployed, they live in Netlify Blobs
+.data/

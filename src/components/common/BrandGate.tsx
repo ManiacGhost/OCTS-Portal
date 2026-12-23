@@ -97,10 +97,10 @@ export const BrandGate: React.FC = () => {
                     <BrandLogo brand={b} size="lg" />
                   </div>
                   {b.indication && (
-                    <div className="text-center text-[10px] text-slate-400 line-clamp-2">{b.indication}</div>
+                    <div className="text-center text-2xs text-slate-400 line-clamp-2">{b.indication}</div>
                   )}
                   <span
-                    className={`text-[11px] font-bold px-3 py-1 rounded-full ${
+                    className={`text-2xs font-bold px-3 py-1 rounded-full ${
                       current ? 'bg-navy-600 text-white' : 'bg-slate-100 text-slate-600 group-hover:bg-navy-600 group-hover:text-white'
                     }`}
                   >

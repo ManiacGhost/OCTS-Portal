@@ -195,7 +195,7 @@ export const LoginPage: React.FC = () => {
             <span className="logo-sheen absolute inset-0" aria-hidden="true" />
           </span>
           <div>
-            <div className="text-[11px] text-navy-300 font-bold uppercase tracking-widest">
+            <div className="text-2xs text-navy-300 font-bold uppercase tracking-widest">
               Digital Content Taxonomy &amp; Metadata
             </div>
           </div>
@@ -212,7 +212,7 @@ export const LoginPage: React.FC = () => {
           </p>
         </div>
 
-        <div className="relative z-10 text-[11px] text-slate-500 font-mono">v2.4 • Global Commercial Operations</div>
+        <div className="relative z-10 text-2xs text-slate-500 font-mono">v2.4 • Global Commercial Operations</div>
       </div>
 
       {/* Login panel */}
@@ -221,7 +221,7 @@ export const LoginPage: React.FC = () => {
           <div className="lg:hidden flex items-center gap-3">
             <img src="/logo-full.png" alt="Tagging360" className="h-16 w-auto" />
             <div>
-              <div className="text-[10px] text-navy-600 font-bold uppercase tracking-widest">DCTM</div>
+              <div className="text-2xs text-navy-600 font-bold uppercase tracking-widest">DCTM</div>
             </div>
           </div>
 
@@ -297,10 +297,10 @@ export const LoginPage: React.FC = () => {
                     </div>
                     <div className="min-w-0">
                       <div className="text-xs font-bold text-slate-900 truncate">{cred.name}</div>
-                      <div className="text-[11px] text-slate-500 truncate">{cred.roleTitle}</div>
+                      <div className="text-2xs text-slate-500 truncate">{cred.roleTitle}</div>
                     </div>
                   </div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-navy-700 bg-navy-50 border border-navy-200 px-2 py-1 rounded-lg shrink-0">
+                  <span className="text-2xs font-bold uppercase tracking-wider text-navy-700 bg-navy-50 border border-navy-200 px-2 py-1 rounded-lg shrink-0">
                     {roleLabel(cred.role)}
                   </span>
                 </button>

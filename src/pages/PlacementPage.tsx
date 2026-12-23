@@ -116,7 +116,7 @@ export const PlacementPage: React.FC = () => {
     <div className="space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">
+          <h1 className="text-2xl font-semibold text-slate-900 tracking-tight">
             <LayoutGrid />
             Placement Creation
           </h1>
@@ -126,7 +126,7 @@ export const PlacementPage: React.FC = () => {
           <button
             type="button"
             onClick={() => navigate(`/campaigns/${fromTactic}/tactic`)}
-            className="shrink-0 flex items-center gap-1.5 text-xs font-bold text-slate-600 bg-white border border-slate-200 rounded-xl px-3 py-2 hover:border-navy-300 transition"
+            className="shrink-0 flex items-center gap-1.5 text-xs font-semibold text-slate-600 bg-white border border-slate-300 rounded-lg hover:border-navy-300 transition-colors h-8 px-3 shadow-sm whitespace-nowrap"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             Back to the tactic
@@ -154,7 +154,7 @@ export const PlacementPage: React.FC = () => {
           <button
             type="button"
             onClick={() => navigate(`/campaigns/${campaign.id}/tactic`)}
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-navy-700 bg-white border border-navy-200 rounded-xl px-3 py-2 hover:bg-navy-50"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-navy-700 bg-white border border-navy-200 rounded-lg hover:bg-navy-50 h-8 px-3 shadow-sm whitespace-nowrap"
           >
             <Layers className="w-3.5 h-3.5" /> Go to tactic creation
           </button>
@@ -166,7 +166,7 @@ export const PlacementPage: React.FC = () => {
           {/* same layout as the campaign and tactic forms: heading, formula, then the step bar across the width */}
           <div className="border-b border-slate-100 pb-5 space-y-4">
             <div className="min-w-0">
-              <h3 className="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+              <h3 className="text-base font-semibold text-slate-900 flex items-center gap-2">
                 <LayoutGrid className="w-5 h-5 text-navy-600" />
                 {existing ? (
                   <>
@@ -180,8 +180,8 @@ export const PlacementPage: React.FC = () => {
                 {campaign.campaignName} <span className="font-mono">({campaignIdOf(campaign)})</span>
               </p>
               <div className="mt-2 rounded-lg bg-slate-50 border border-slate-200 px-3 py-2">
-                <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Placement formula</div>
-                <code className="block mt-0.5 text-[11px] font-mono text-slate-600 break-words whitespace-normal">{PLACEMENT_TEMPLATE}</code>
+                <div className="text-2xs font-semibold uppercase tracking-wider text-slate-500">Placement formula</div>
+                <code className="block mt-0.5 text-2xs font-mono text-slate-600 break-words whitespace-normal">{PLACEMENT_TEMPLATE}</code>
               </div>
             </div>
             <CreationStepper current={3} campaignId={campaign.id} />
@@ -189,7 +189,7 @@ export const PlacementPage: React.FC = () => {
 
           {/* the tactics this placement runs under */}
           <div>
-            <span className="block text-xs font-bold text-slate-700 mb-1">
+            <span className="block text-xs font-semibold text-slate-700 mb-1">
               Tactics<span className="text-navy-500"> *</span> <span className="font-normal text-slate-400">(the placement runs under each of them)</span>
             </span>
             <MultiSelectDropdown
@@ -200,7 +200,7 @@ export const PlacementPage: React.FC = () => {
               onChange={setTacticIds}
               invalid={showErrors && chosen.length === 0}
             />
-            <p className="text-[11px] text-slate-500 mt-1">
+            <p className="text-2xs text-slate-500 mt-1">
               {lead
                 ? `Only tactics on ${chOf(lead)} · ${pubOf(lead) || 'no publisher'} can share this placement.`
                 : 'The placement takes its channel and site / publisher from the tactics, so they must share them.'}
@@ -210,7 +210,7 @@ export const PlacementPage: React.FC = () => {
           <ChildFormulaForm formula={PLACEMENT_FORMULA} values={fullValues} onChange={setField} showErrors={showErrors} restrict={restrict} />
 
           <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-3 pt-4 border-t border-slate-100">
-            <p className="text-[11px] text-slate-400 max-w-md">
+            <p className="text-2xs text-slate-400 max-w-md">
               {existing ? 'Changes keep the same Placement ID.' : 'A Placement ID is generated when you create it.'}
             </p>
             <div className="flex flex-col sm:flex-row gap-2">
@@ -218,7 +218,7 @@ export const PlacementPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setEditingId('')}
-                  className="bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs px-5 py-2.5 rounded-xl border border-slate-200 transition"
+                  className="bg-white hover:bg-slate-50 text-slate-700 font-semibold text-[13px] rounded-xl border border-slate-300 transition-colors h-9 px-4 whitespace-nowrap shadow-sm inline-flex items-center justify-center gap-1.5"
                 >
                   Cancel
                 </button>
@@ -227,7 +227,7 @@ export const PlacementPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => navigate(`/utm?tactic=${lead.id}`)}
-                  className="bg-white hover:bg-navy-50 text-navy-700 font-bold text-xs px-5 py-2.5 rounded-xl border border-navy-200 transition flex items-center justify-center gap-2"
+                  className="bg-white hover:bg-navy-50 text-navy-700 font-semibold text-[13px] rounded-xl border border-navy-200 transition-colors flex items-center justify-center gap-2 h-9 px-4 whitespace-nowrap shadow-sm"
                 >
                   Go to UTM generation
                   <ArrowRight className="w-4 h-4" />
@@ -239,7 +239,7 @@ export const PlacementPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={save}
-                  className="bg-navy-600 hover:bg-navy-700 text-white font-bold text-xs px-6 py-2.5 rounded-xl transition flex items-center justify-center gap-2 shadow-sm"
+                  className="bg-navy-700 hover:bg-navy-800 text-white font-semibold text-[13px] rounded-xl transition-colors flex items-center justify-center gap-2 shadow-sm h-9 px-4 whitespace-nowrap"
                 >
                   {existing ? <Save className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
                   {existing ? 'Save changes' : 'Create placement'}

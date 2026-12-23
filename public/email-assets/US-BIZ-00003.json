@@ -1,0 +1,35 @@
+{
+  "assetId": "US-BIZ-00003",
+  "name": "BizInsights: Tagging360 live webinar invite",
+  "type": "email",
+  "brand": "BizInsights",
+  "version": "1.0",
+  "status": "Approved",
+  "approvedOn": "2026-12-23",
+  "subject": "Live webinar: from campaign plan to tracked results in 30 minutes",
+  "previewText": "Thursday 21 January, 11:00 AM ET. Save your seat.",
+  "senderName": "BizInsights",
+  "heroImage": "/email-assets/images/US-BIZ-00003-hero.png",
+  "heroAlt": "A laptop showing a live Tagging360 session with three speakers and a results chart",
+  "eyebrow": "Live webinar · Thursday 21 January 2027 · 11:00 AM ET",
+  "heading": "See a campaign go from plan to tracked results, live",
+  "message": "Join our team for a 30-minute live session. We will build a campaign in Tagging360 from the approved taxonomy, add its tactics and creatives, send it as an email and an ad, and show the results coming back under the same IDs.\n\nBring your questions: the last ten minutes are open Q&A.",
+  "highlights": [
+    {
+      "title": "Build",
+      "text": "A campaign, its tactics and creatives from one approved formula."
+    },
+    {
+      "title": "Activate",
+      "text": "The same campaign sent through Brevo and CM360."
+    },
+    {
+      "title": "Measure",
+      "text": "Clicks and visits matched to every tactic."
+    }
+  ],
+  "buttonText": "Save my seat",
+  "signoff": "See you there,\nThe BizInsights team",
+  "safetyText": "",
+  "postalAddress": "BizInsights Inc. (sample address, replace before a real send)\n100 Sample Street, Suite 200\nPrinceton, NJ 08540, USA"
+}

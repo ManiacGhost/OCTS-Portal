@@ -1,0 +1,35 @@
+{
+  "assetId": "US-BIZ-00004",
+  "name": "BizInsights: Q4 campaign performance digest",
+  "type": "email",
+  "brand": "BizInsights",
+  "version": "1.0",
+  "status": "Approved",
+  "approvedOn": "2026-12-23",
+  "subject": "Your Q4 campaign digest: what worked, by tactic",
+  "previewText": "Three numbers worth a look before Q1 planning",
+  "senderName": "BizInsights",
+  "heroImage": "/email-assets/images/US-BIZ-00004-hero.png",
+  "heroAlt": "A dashboard with three summary cards, a rising trend line and a channel split chart",
+  "eyebrow": "Quarterly digest · Q4 2026",
+  "heading": "Your Q4 results, matched to every tactic",
+  "message": "Every link built in Tagging360 carried its campaign, tactic and creative IDs this quarter, so email clicks and website visits now line up campaign by campaign.\n\nHere are the numbers worth a look before Q1 planning. The full breakdown, tactic by tactic, is in your dashboard.",
+  "highlights": [
+    {
+      "title": "100%",
+      "text": "of tracked links named from the approved taxonomy."
+    },
+    {
+      "title": "1 view",
+      "text": "email, paid media and website results side by side."
+    },
+    {
+      "title": "0 clean-up",
+      "text": "no manual renaming before reports."
+    }
+  ],
+  "buttonText": "Open my dashboard",
+  "signoff": "Questions about your numbers? Just reply to this email.\nThe BizInsights team",
+  "safetyText": "",
+  "postalAddress": "BizInsights Inc. (sample address, replace before a real send)\n100 Sample Street, Suite 200\nPrinceton, NJ 08540, USA"
+}

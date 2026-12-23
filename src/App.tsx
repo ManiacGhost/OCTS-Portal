@@ -8,6 +8,8 @@ import { homePathFor } from './auth/home';
 import { LoginPage } from './pages/LoginPage';
 import { LauncherPage } from './pages/LauncherPage';
 import { OverviewPage } from './pages/OverviewPage';
+import { ProfilePage } from './pages/ProfilePage';
+import { AssetLibraryPage } from './pages/AssetLibraryPage';
 import { DictionaryPage } from './pages/DictionaryPage';
 import { TagStrategyPage } from './pages/TagStrategyPage';
 import { ContentMdmPage } from './pages/ContentMdmPage';
@@ -57,6 +59,7 @@ export default function App() {
         {/* Everything else lives inside the sidebar shell */}
         <Route element={<AppShell />}>
           <Route path="/overview" element={<OverviewPage />} />
+          <Route path="/profile" element={<ProfilePage />} />
           <Route path="/dictionary" element={<DictionaryPage />} />
           <Route
             path="/autotag"
@@ -101,6 +104,7 @@ export default function App() {
           <Route path="/placements" element={<RoleRoute roles={['agency', 'marketer']}><PlacementPage /></RoleRoute>} />
           <Route path="/payload-builder" element={<RoleRoute roles={['agency', 'marketer', 'analytics']}><PayloadBuilderPage /></RoleRoute>} />
           <Route path="/tactics/new" element={<RoleRoute roles={['agency', 'marketer']}><TacticStartPage /></RoleRoute>} />
+          <Route path="/assets" element={<RoleRoute roles={['agency', 'marketer', 'analytics']}><AssetLibraryPage /></RoleRoute>} />
           <Route path="/creatives" element={<RoleRoute roles={['agency', 'marketer', 'analytics']}><CreativesPage /></RoleRoute>} />
           <Route path="/campaigns" element={<Navigate to="/overview" replace />} />
           <Route path="/approvals" element={<RoleRoute roles={['marketer']}><MarketerDashboard /></RoleRoute>} />

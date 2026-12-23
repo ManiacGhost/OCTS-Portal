@@ -1,0 +1,23 @@
+{
+  "about": "Email asset library: one file per asset ID (<assetId>.json). Creatives pick these asset IDs; the Brevo email preview loads the content by asset ID. Add an asset: add its file here and list it below.",
+  "assets": [
+    {
+      "assetId": "US-BIZ-00001",
+      "name": "BizInsights: Tagging360 demo invite"
+    },
+    {
+      "assetId": "US-BIZ-00002",
+      "name": "BizInsights: campaign analytics update"
+    },
+    {
+      "assetId": "US-BIZ-00003",
+      "name": "BizInsights: Tagging360 live webinar invite",
+      "heroImage": "/email-assets/images/US-BIZ-00003-hero.png"
+    },
+    {
+      "assetId": "US-BIZ-00004",
+      "name": "BizInsights: Q4 campaign performance digest",
+      "heroImage": "/email-assets/images/US-BIZ-00004-hero.png"
+    }
+  ]
+}

@@ -6,13 +6,14 @@ import { CAMPAIGN_FORMULA } from '../../data/taxonomyFormulas';
 import { hasTactic, isApproved, tacticStatusOf, tacticCode, campaignIdOf, channelLabel } from '../../data/approvalStatus';
 import { CreationStepper } from './CreationStepper';
 import { Cm360SyncPanel } from './Cm360SyncPanel';
+import { BrevoEmailPanel, isEmailTactic } from './BrevoEmailPanel';
 import { usePlacementsAndCreatives, placementsOfTactic } from '../../data/placementCreativeStore';
 import { CampaignTaxonomy } from '../../types';
 import { utmParamsOf, trackingUrlOf } from '../../data/utm';
 
 const Row: React.FC<{ label: string; children: React.ReactNode; mono?: boolean }> = ({ label, children, mono }) => (
   <div className="grid grid-cols-3 gap-3 py-2 border-b border-slate-100 last:border-0">
-    <div className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">{label}</div>
+    <div className="text-xs text-slate-500">{label}</div>
     <div className={`col-span-2 text-xs text-slate-900 break-words ${mono ? 'font-mono' : 'font-medium'}`}>
       {children || <span className="text-slate-300">-</span>}
     </div>
@@ -82,7 +83,7 @@ export const TaxonomyCodeGenerator: React.FC = () => {
       {/* same layout as the campaign, placement and tactic forms: heading, then the step bar across the width */}
       <div className="border-b border-slate-100 pb-5 space-y-4">
         <div>
-          <h3 className="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+          <h3 className="text-base font-semibold text-slate-900 flex items-center gap-2">
             <Code className="w-5 h-5 text-navy-600" />
             Tracking link
           </h3>
@@ -95,12 +96,12 @@ export const TaxonomyCodeGenerator: React.FC = () => {
       <div className="bg-navy-50/60 border border-navy-100 rounded-xl p-3 space-y-2">
         {campaign && (
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs bg-white border border-navy-200 rounded-lg px-3 py-2">
-            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Campaign</span>
+            <span className="text-xs text-slate-500">Campaign</span>
             <span className="font-bold text-slate-900">{campaign.campaignName}</span>
-            <span className="font-mono text-[11px] font-bold text-navy-700">{campaignIdOf(campaign)}</span>
+            <span className="font-mono text-2xs font-bold text-navy-700">{campaignIdOf(campaign)}</span>
           </div>
         )}
-        <label className="flex items-center gap-1.5 text-[11px] font-bold text-navy-800 uppercase tracking-wider">
+        <label className="flex items-center gap-1.5 text-xs font-semibold text-slate-700">
           <Layers className="w-3.5 h-3.5" /> Tactic
         </label>
         <select
@@ -108,7 +109,7 @@ export const TaxonomyCodeGenerator: React.FC = () => {
           aria-label="Tactic"
           value={tacticId}
           onChange={e => chooseTactic(e.target.value)}
-          className="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:border-navy-500 font-medium"
+          className="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-[13px] text-slate-900 hover:border-slate-400"
         >
           <option value="">{tactics.length ? 'Select a tactic…' : 'No tactics yet'}</option>
           {tactics.map(t => (
@@ -118,7 +119,7 @@ export const TaxonomyCodeGenerator: React.FC = () => {
           ))}
         </select>
         {tactics.length === 0 && (
-          <p className="text-[11px] text-slate-500">
+          <p className="text-2xs text-slate-500">
             No tactics yet. A tactic appears here once its campaign is approved and the tactic is saved.
           </p>
         )}
@@ -127,7 +128,7 @@ export const TaxonomyCodeGenerator: React.FC = () => {
       {tactic && campaign && (
         <>
           <div>
-            <h4 className="text-xs font-extrabold text-slate-900 mb-1">Campaign details</h4>
+            <h4 className="text-xs font-semibold text-slate-900 mb-1">Campaign details</h4>
             <Row label="Product">{brand ? `${brand.name} (${brand.code})` : campaign.brandId}</Row>
             {CAMPAIGN_FORMULA.filter(f => f.source !== 'brand').map(f => (
               <Row key={f.key} label={f.label} mono>
@@ -137,7 +138,7 @@ export const TaxonomyCodeGenerator: React.FC = () => {
           </div>
 
           <div>
-            <h4 className="text-xs font-extrabold text-slate-900 mb-1">Tactic details</h4>
+            <h4 className="text-xs font-semibold text-slate-900 mb-1">Tactic details</h4>
             <Row label="Tactic ID" mono>{tacticCode(tactic)}</Row>
             <Row label="Channel">{channelLabel(tactic)}</Row>
             <Row label="Sub-channel">{tactic.subChannel}</Row>
@@ -149,14 +150,14 @@ export const TaxonomyCodeGenerator: React.FC = () => {
           </div>
 
           <div>
-            <h4 className="text-xs font-extrabold text-slate-900 mb-1">UTM parameters</h4>
+            <h4 className="text-xs font-semibold text-slate-900 mb-1">UTM parameters</h4>
             <div className="border border-slate-200 rounded-xl overflow-hidden">
               <table className="w-full border-collapse">
                 <thead className="bg-slate-50 border-b border-slate-200">
                   <tr>
-                    <th className="text-left text-[10px] font-bold text-slate-500 uppercase tracking-wider px-3 py-2">Parameter</th>
-                    <th className="text-left text-[10px] font-bold text-slate-500 uppercase tracking-wider px-3 py-2">Value</th>
-                    <th className="text-left text-[10px] font-bold text-slate-500 uppercase tracking-wider px-3 py-2">Taken from</th>
+                    <th className="text-left text-2xs font-semibold text-slate-500 uppercase tracking-wider px-3 py-2">Parameter</th>
+                    <th className="text-left text-2xs font-semibold text-slate-500 uppercase tracking-wider px-3 py-2">Value</th>
+                    <th className="text-left text-2xs font-semibold text-slate-500 uppercase tracking-wider px-3 py-2">Taken from</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -174,7 +175,7 @@ export const TaxonomyCodeGenerator: React.FC = () => {
 
           <div className="bg-slate-50 border border-slate-200 p-4 rounded-xl space-y-2">
             <div className="flex items-center justify-between">
-              <span className="flex items-center gap-1.5 text-[11px] font-bold text-navy-800 uppercase tracking-wider">
+              <span className="flex items-center gap-1.5 text-xs font-semibold text-slate-700">
                 <Link2 className="w-3.5 h-3.5" /> Tracking URL
               </span>
               <button
@@ -193,6 +194,9 @@ export const TaxonomyCodeGenerator: React.FC = () => {
 
           {/* send the campaign (and this tactic) to CM360 through its API */}
           <Cm360SyncPanel campaign={campaign} />
+
+          {/* email tactics: send the email through Brevo and read its results back */}
+          {isEmailTactic(channelLabel(tactic)) && <BrevoEmailPanel key={tactic.id} tactic={tactic} campaign={campaign} trackingUrl={trackingUrl} />}
         </>
       )}
     </div>

@@ -128,7 +128,7 @@ export const CampaignMultiPicker: React.FC<{
                 className="w-full pl-8 pr-3 py-2.5 text-xs focus:outline-none"
               />
             </div>
-            <div className="flex items-center gap-3 px-3 py-2 border-b border-slate-100 bg-slate-50 text-[11px]">
+            <div className="flex items-center gap-3 px-3 py-2 border-b border-slate-100 bg-slate-50 text-2xs">
               <label className="inline-flex items-center gap-2 font-bold text-slate-700 cursor-pointer">
                 <input type="checkbox" checked={allShownPicked} onChange={() => (allShownPicked ? deselectShown() : selectShown())} className="w-4 h-4 accent-[var(--color-navy-600)]" />
                 {query.trim() ? `Select all matches (${shown.length})` : `Select all (${campaigns.length})`}
@@ -148,15 +148,15 @@ export const CampaignMultiPicker: React.FC<{
                         {on && <Check className="w-3 h-3" />}
                       </span>
                       <span className="min-w-0">
-                        <span className="block text-[11px] font-bold text-slate-900 break-all">{c.taxonomyString || c.campaignName}</span>
-                        <span className="block text-[10px] font-mono text-slate-500">{campaignIdOf(c)}</span>
+                        <span className="block text-2xs font-bold text-slate-900 break-all">{c.taxonomyString || c.campaignName}</span>
+                        <span className="block text-2xs font-mono text-slate-500">{campaignIdOf(c)}</span>
                       </span>
                     </button>
                   </li>
                 );
               })}
             </ul>
-            <div className="flex items-center justify-between px-3 py-2 border-t border-slate-100 text-[11px]">
+            <div className="flex items-center justify-between px-3 py-2 border-t border-slate-100 text-2xs">
               <span className="text-slate-500">{value.length} of {campaigns.length} selected</span>
               <button type="button" onClick={() => setOpen(false)} className="font-bold text-navy-600 hover:text-navy-800">Done</button>
             </div>

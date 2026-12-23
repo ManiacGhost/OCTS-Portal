@@ -21,8 +21,8 @@ type Tab = 'approvals' | 'matrix' | 'dictionary';
 
 const Detail: React.FC<{ label: string; children: React.ReactNode; mono?: boolean }> = ({ label, children, mono }) => (
   <div className="min-w-0">
-    <span className="text-slate-500 block text-[10px] uppercase tracking-wider font-bold">{label}</span>
-    <span className={`font-bold text-slate-800 break-words ${mono ? 'font-mono text-[11px]' : ''}`}>
+    <span className="text-slate-500 block text-2xs uppercase tracking-wider font-bold">{label}</span>
+    <span className={`font-bold text-slate-800 break-words ${mono ? 'font-mono text-2xs' : ''}`}>
       {children || <span className="text-slate-300">-</span>}
     </span>
   </div>
@@ -98,7 +98,7 @@ export const MarketerDashboard: React.FC = () => {
           {title}
         </div>
         <div className="text-3xl font-extrabold text-slate-900 tracking-tight mt-1">{n}</div>
-        <div className="text-[11px] text-slate-400 font-medium mt-1">{hint}</div>
+        <div className="text-2xs text-slate-400 font-medium mt-1">{hint}</div>
       </button>
     );
   };
@@ -118,12 +118,12 @@ export const MarketerDashboard: React.FC = () => {
               <Detail label="Region & Quarter">{`${cmp.region} • ${cmp.quarter}`}</Detail>
             </div>
             <div className="space-y-1">
-              <label className="block text-[11px] font-bold text-slate-600">Campaign Name taxonomy string</label>
+              <label className="block text-2xs font-bold text-slate-600">Campaign Name taxonomy string</label>
               <div className="font-mono text-xs font-bold text-white bg-slate-900 p-2.5 rounded-lg border border-slate-800 break-all">
                 {cmp.taxonomyString}
               </div>
             </div>
-            <p className="text-[11px] text-slate-500">
+            <p className="text-2xs text-slate-500">
               Once approved, the agency can add its tactics (tactics need no approval).
             </p>
           </>
@@ -139,7 +139,7 @@ export const MarketerDashboard: React.FC = () => {
               </div>
               <Detail label="Start – end">{t ? `${t.startDate} → ${t.endDate}` : ''}</Detail>
             </div>
-            <p className="text-[11px] text-slate-500">
+            <p className="text-2xs text-slate-500">
               Campaign: <span className="font-semibold">{cmp.campaignName}</span> ({cmp.status === 'active' ? 'approved' : cmp.status})
             </p>
           </>
@@ -161,7 +161,7 @@ export const MarketerDashboard: React.FC = () => {
             }`}
           />
           {needsComment[k] && (
-            <p className="text-[11px] font-bold text-red-600 mt-1">
+            <p className="text-2xs font-bold text-red-600 mt-1">
               A comment is required to reject: tell the agency what to fix.
             </p>
           )}
@@ -209,7 +209,7 @@ export const MarketerDashboard: React.FC = () => {
             </div>
           ) : (
             <div className="bg-white border border-slate-200 rounded-2xl shadow-sm p-3 space-y-2">
-              <h3 className="text-[11px] font-bold text-slate-500 uppercase tracking-wider px-1 pb-1 flex items-center gap-1.5">
+              <h3 className="text-2xs font-bold text-slate-500 uppercase tracking-wider px-1 pb-1 flex items-center gap-1.5">
                 <Inbox className="w-3.5 h-3.5" />
                 {queue === 'campaign' ? 'Campaigns' : 'Tactics'} awaiting approval · {items.length}
               </h3>
@@ -236,7 +236,7 @@ export const MarketerDashboard: React.FC = () => {
                               <div className="text-xs font-bold text-slate-900 truncate">
                                 {brandName(cmp.brandId)} <span className="text-slate-400 font-normal">·</span> {cmp.campaignName}
                               </div>
-                              <div className="text-[10px] font-mono text-slate-500 truncate"><span className="font-bold text-navy-700">{campaignIdOf(cmp)}</span></div>
+                              <div className="text-2xs font-mono text-slate-500 truncate"><span className="font-bold text-navy-700">{campaignIdOf(cmp)}</span></div>
                             </>
                           ) : (
                             <>
@@ -247,8 +247,8 @@ export const MarketerDashboard: React.FC = () => {
                                 {cmp.tactic?.placement && <span className="text-slate-500 font-medium"> · {cmp.tactic.placement}</span>}
                               </div>
                               <div className="flex items-center gap-1.5 mt-0.5 min-w-0">
-                                <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider shrink-0">Campaign</span>
-                                <span className="text-[11px] font-semibold text-slate-700 truncate">
+                                <span className="text-2xs font-bold text-slate-400 uppercase tracking-wider shrink-0">Campaign</span>
+                                <span className="text-2xs font-semibold text-slate-700 truncate">
                                   {brandName(cmp.brandId)} · {cmp.campaignName}
                                 </span>
                                 <CampaignFlag status={cmp.status} />
@@ -260,14 +260,14 @@ export const MarketerDashboard: React.FC = () => {
                       <div className="flex items-center gap-2 shrink-0 pr-1">
                         <button
                           onClick={() => handleReject(cmp.id, queue)}
-                          className="bg-white hover:bg-navy-50 text-navy-700 text-[11px] font-bold px-3 py-1.5 rounded-lg border border-navy-200 transition flex items-center gap-1"
+                          className="bg-white hover:bg-navy-50 text-navy-700 text-2xs font-bold px-3 py-1.5 rounded-lg border border-navy-200 transition flex items-center gap-1"
                         >
                           <X className="w-3.5 h-3.5" />
                           <span className="hidden sm:inline">Reject</span>
                         </button>
                         <button
                           onClick={() => handleApprove(cmp.id, queue)}
-                          className="bg-navy-600 hover:bg-navy-700 text-white text-[11px] font-bold px-3 py-1.5 rounded-lg transition flex items-center gap-1"
+                          className="bg-navy-600 hover:bg-navy-700 text-white text-2xs font-bold px-3 py-1.5 rounded-lg transition flex items-center gap-1"
                         >
                           <Check className="w-3.5 h-3.5" />
                           <span className="hidden sm:inline">Approve</span>
@@ -331,7 +331,7 @@ const TopicMatrix: React.FC = () => {
               </div>
             </div>
 
-            <div className="pt-2 border-t border-slate-200 text-[11px] text-slate-700 space-y-1">
+            <div className="pt-2 border-t border-slate-200 text-2xs text-slate-700 space-y-1">
               <strong className="text-slate-900">Active Subtopics:</strong>
               {km.subcategories.map((sub, i) => (
                 <div key={i} className="flex items-center justify-between text-slate-600">

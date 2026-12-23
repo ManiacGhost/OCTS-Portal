@@ -67,25 +67,25 @@ export const TaxonomyTooltip: React.FC<TaxonomyTooltipProps> = ({
         >
           {/* Header */}
           <div className="flex items-center justify-between border-b border-slate-800 pb-1.5">
-            <span className="font-bold text-navy-300 flex items-center gap-1.5 text-[11px]">
+            <span className="font-bold text-navy-300 flex items-center gap-1.5 text-2xs">
               <Info className="w-3.5 h-3.5 text-navy-400 shrink-0" />
               {fieldName} Taxonomy
             </span>
             {taxonomyCode && (
-              <span className="font-mono text-[10px] bg-navy-950 text-navy-300 px-1.5 py-0.5 rounded border border-navy-800 font-bold">
+              <span className="font-mono text-2xs bg-navy-950 text-navy-300 px-1.5 py-0.5 rounded border border-navy-800 font-bold">
                 {taxonomyCode}
               </span>
             )}
           </div>
 
           {/* Description */}
-          <p className="text-slate-300 leading-snug text-[11px] font-normal">
+          <p className="text-slate-300 leading-snug text-2xs font-normal">
             {description}
           </p>
 
           {/* Purpose */}
           {purpose && (
-            <div className="pt-1 border-t border-slate-800/80 text-[10px] text-slate-400">
+            <div className="pt-1 border-t border-slate-800/80 text-2xs text-slate-400">
               <strong className="text-slate-200">Used For:</strong> {purpose}
             </div>
           )}

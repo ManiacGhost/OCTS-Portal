@@ -306,7 +306,7 @@ const DocBlock: React.FC<{ block: Block }> = ({ block }) => {
       <ol className="space-y-2.5">
         {block.items.map((s, i) => (
           <li key={s} className="flex gap-3 text-sm text-slate-700">
-            <span className="w-6 h-6 shrink-0 rounded-full bg-navy-600 text-white text-[11px] font-bold flex items-center justify-center">
+            <span className="w-6 h-6 shrink-0 rounded-full bg-navy-600 text-white text-2xs font-bold flex items-center justify-center">
               {i + 1}
             </span>
             <span className="leading-relaxed pt-0.5">{s}</span>

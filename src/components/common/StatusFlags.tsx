@@ -4,13 +4,13 @@ import { statusLabel, hasTactic } from '../../data/approvalStatus';
 
 export const STATUS_BADGE: Record<string, string> = {
   draft: 'bg-slate-100 text-slate-700 border-slate-200',
-  submitted: 'bg-amber-100 text-amber-800 border-amber-200',
-  approved: 'bg-emerald-100 text-emerald-800 border-emerald-200',
-  active: 'bg-emerald-100 text-emerald-800 border-emerald-200',
-  rejected: 'bg-red-100 text-red-800 border-red-300',
+  submitted: 'bg-amber-50 text-amber-800 border-amber-200',
+  approved: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+  active: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+  rejected: 'bg-red-50 text-red-700 border-red-200',
 };
 
-const pill = 'text-[9px] leading-4 font-bold px-1.5 py-px rounded-full border uppercase tracking-wide whitespace-nowrap';
+const pill = 'inline-flex items-center text-2xs leading-4 font-semibold px-2 py-0.5 rounded-full border whitespace-nowrap capitalize';
 
 export const CampaignFlag: React.FC<{ status: string; plain?: boolean }> = ({ status, plain }) => (
   <span title="Campaign approval status" className={`${pill} ${STATUS_BADGE[status] || STATUS_BADGE.draft}`}>

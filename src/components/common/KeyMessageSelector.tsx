@@ -53,7 +53,7 @@ export const KeyMessageSelector: React.FC<KeyMessageSelectorProps> = ({
             </p>
           </div>
         </div>
-        <span className="text-[10px] bg-navy-50 text-navy-700 border border-navy-200 font-mono font-bold px-2 py-0.5 rounded-md">
+        <span className="text-2xs bg-navy-50 text-navy-700 border border-navy-200 font-mono font-bold px-2 py-0.5 rounded-md">
           Topic Engine
         </span>
       </div>
@@ -62,13 +62,13 @@ export const KeyMessageSelector: React.FC<KeyMessageSelectorProps> = ({
       {onTaChange && onBrandChange && (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pb-2 border-b border-slate-100">
           <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1">
+            <label className="block text-xs font-semibold text-slate-700 mb-1">
               Therapeutic Area
             </label>
             <select
               value={selectedTaId || ''}
               onChange={(e) => onTaChange(e.target.value)}
-              className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-navy-500 focus:bg-white focus:ring-2 focus:ring-navy-500/20 font-medium"
+              className="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-[13px] text-slate-900 hover:border-slate-400"
             >
               <option value="">-- Select Therapeutic Area --</option>
               {therapeuticAreas.map((ta) => (
@@ -80,13 +80,13 @@ export const KeyMessageSelector: React.FC<KeyMessageSelectorProps> = ({
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1">
+            <label className="block text-xs font-semibold text-slate-700 mb-1">
               Brand Portfolio
             </label>
             <select
               value={selectedBrandId || ''}
               onChange={(e) => onBrandChange(e.target.value)}
-              className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-navy-500 focus:bg-white focus:ring-2 focus:ring-navy-500/20 font-medium"
+              className="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-[13px] text-slate-900 hover:border-slate-400"
             >
               <option value="">-- Select Brand --</option>
               {filteredBrands.map((b) => (
@@ -104,7 +104,7 @@ export const KeyMessageSelector: React.FC<KeyMessageSelectorProps> = ({
         <div>
           <label className="block text-xs font-bold text-slate-700 mb-1 flex items-center justify-between">
             <span>1. Master Topic</span>
-            <span className="text-slate-400 font-normal text-[11px]">(Required Pillar)</span>
+            <span className="text-slate-400 font-normal text-2xs">(Required Pillar)</span>
           </label>
           <select
             value={selectedCategoryId || activeTopic?.id || ''}
@@ -115,7 +115,7 @@ export const KeyMessageSelector: React.FC<KeyMessageSelectorProps> = ({
                 onSubcategoryChange(cat.subcategories[0].id);
               }
             }}
-            className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-navy-500 focus:bg-white focus:ring-2 focus:ring-navy-500/20 font-medium"
+            className="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-[13px] text-slate-900 hover:border-slate-400"
           >
             {keyMessages.map((cat) => (
               <option key={cat.id} value={cat.id}>
@@ -128,7 +128,7 @@ export const KeyMessageSelector: React.FC<KeyMessageSelectorProps> = ({
         <div>
           <label className="block text-xs font-bold text-slate-700 mb-1 flex items-center justify-between">
             <span>2. Master Subtopic</span>
-            <span className="text-navy-700 font-mono text-[11px] font-bold">
+            <span className="text-navy-700 font-mono text-2xs font-bold">
               {activeSubtopics.length} available
             </span>
           </label>
@@ -136,7 +136,7 @@ export const KeyMessageSelector: React.FC<KeyMessageSelectorProps> = ({
             value={selectedSubcategoryId || ''}
             onChange={(e) => onSubcategoryChange(e.target.value)}
             disabled={activeSubtopics.length === 0}
-            className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-navy-500 focus:bg-white focus:ring-2 focus:ring-navy-500/20 font-medium disabled:opacity-50"
+            className="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-[13px] text-slate-900 disabled:opacity-50 hover:border-slate-400"
           >
             <option value="">-- Select Subtopic --</option>
             {activeSubtopics.map((sub) => (
@@ -157,13 +157,13 @@ export const KeyMessageSelector: React.FC<KeyMessageSelectorProps> = ({
             </span>
             <span className="text-xs font-bold text-slate-900">{activeSubtopic.name}</span>
           </div>
-          <p className="text-[11px] text-slate-600 leading-normal">
+          <p className="text-2xs text-slate-600 leading-normal">
             {activeSubtopic.description}
           </p>
           <div className="flex items-center flex-wrap gap-1.5 pt-1">
-            <span className="text-[10px] text-slate-500 font-medium">Target Audience:</span>
+            <span className="text-2xs text-slate-500 font-medium">Target Audience:</span>
             {activeSubtopic.targetAudience.map((aud, i) => (
-              <span key={i} className="text-[10px] bg-slate-200/80 text-slate-700 font-medium px-1.5 py-0.5 rounded">
+              <span key={i} className="text-2xs bg-slate-200/80 text-slate-700 font-medium px-1.5 py-0.5 rounded">
                 {aud}
               </span>
             ))}
@@ -181,7 +181,7 @@ export const KeyMessageSelector: React.FC<KeyMessageSelectorProps> = ({
               {activeTopic?.code} / {activeSubtopic.code}
             </span>
           </div>
-          <span className="text-[10px] text-navy-400 font-bold uppercase tracking-wider">
+          <span className="text-2xs text-navy-400 font-semibold uppercase tracking-wider">
             Validated for Veeva
           </span>
         </div>

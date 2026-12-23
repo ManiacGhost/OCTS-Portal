@@ -13,10 +13,10 @@ import { buildXlsx, downloadBlob, Cell } from '../../utils/xlsx';
  * "Download template" writes the finished Excel.
  */
 
-const INPUT = 'w-full bg-white border border-slate-200 rounded-lg px-2 py-1.5 text-xs text-slate-800 focus:outline-none focus:border-navy-500';
+const INPUT = 'w-full bg-white border border-slate-300 hover:border-slate-400 rounded-lg px-2 py-1.5 text-xs text-slate-800 transition-colors';
 // a dictionary pick that still has to be made stands out from the filled ones
 const EMPTY_PICK = 'w-full bg-amber-50 border-2 border-amber-400 rounded-lg px-2 py-1.5 text-xs font-semibold text-amber-900 focus:outline-none focus:border-amber-500 ring-2 ring-amber-100';
-const TH = 'text-left text-[10px] font-semibold text-navy-800 uppercase tracking-wider px-2 py-2.5 align-bottom';
+const TH = 'text-left text-2xs font-semibold text-slate-500 uppercase tracking-wider px-2 py-2.5 align-bottom';
 
 const stamp = () => {
   const d = new Date();
@@ -120,7 +120,7 @@ export const TemplatesView: React.FC = () => {
           <div className="flex items-start gap-3">
             <div className="p-2.5 rounded-xl bg-navy-50 text-navy-700 border border-navy-100"><FileSpreadsheet className="w-5 h-5" /></div>
             <div>
-              <h3 className="text-base font-extrabold text-slate-900">PLD Data template</h3>
+              <h3 className="text-base font-semibold text-slate-900">PLD Data template</h3>
               <p className="text-xs text-slate-500 mt-0.5 max-w-2xl">
                 The template's fields are fixed. Choose the example for each field that has a list in the dictionary ({dictRows.length} of them), then download the finished Excel.
               </p>
@@ -130,7 +130,7 @@ export const TemplatesView: React.FC = () => {
             type="button"
             onClick={download}
             disabled={problems.length > 0}
-            className="flex items-center gap-2 text-sm font-bold text-white bg-navy-600 hover:bg-navy-700 disabled:bg-slate-300 disabled:cursor-not-allowed rounded-xl px-5 py-2.5 shadow-sm transition"
+            className="flex items-center gap-2 text-[13px] font-semibold text-white bg-navy-700 hover:bg-navy-800 disabled:opacity-50 rounded-xl shadow-sm transition-colors h-9 px-4 whitespace-nowrap"
           >
             <Download className="w-4 h-4" /> Download template
           </button>
@@ -138,23 +138,23 @@ export const TemplatesView: React.FC = () => {
 
         <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mt-5">
           <div>
-            <span className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">File format</span>
+            <span className="text-2xs font-semibold text-slate-500 uppercase tracking-wider">File format</span>
             <div className="mt-1 text-xs text-slate-700 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2">{PLD_FILE_FORMAT}</div>
           </div>
           <label className="block">
-            <span className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Vendor name</span>
+            <span className="text-2xs font-semibold text-slate-500 uppercase tracking-wider">Vendor name</span>
             <select value={vendor} onChange={e => setVendor(e.target.value)} className={`${INPUT} mt-1 py-2`} aria-label="Vendor name">
               {vendorOpts.map(v => <option key={v} value={v}>{v}</option>)}
             </select>
           </label>
           <label className="block">
-            <span className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Brand (dictionary)</span>
+            <span className="text-2xs font-semibold text-slate-500 uppercase tracking-wider">Brand (dictionary)</span>
             <select value={brandValue} onChange={e => setBrand(e.target.value)} disabled={brandOpts.length < 2} className={`${INPUT} mt-1 py-2 disabled:bg-slate-50 disabled:text-slate-600`}>
               {brandOpts.map(b => <option key={b} value={b}>{b}</option>)}
             </select>
           </label>
           <div>
-            <span className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">File naming convention</span>
+            <span className="text-2xs font-semibold text-slate-500 uppercase tracking-wider">File naming convention</span>
             <div className="mt-1 text-xs font-mono text-navy-700 bg-navy-50/60 border border-navy-100 rounded-lg px-3 py-2 break-all">{fileName}</div>
           </div>
         </div>
@@ -182,7 +182,7 @@ export const TemplatesView: React.FC = () => {
               key={sg}
               type="button"
               onClick={() => setSegmentFilter(sg)}
-              className={`text-[11px] font-semibold px-3 py-1 rounded-full border transition ${segmentFilter === sg ? 'bg-navy-600 text-white border-navy-600' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'}`}
+              className={`inline-flex items-center h-7 text-xs font-semibold px-3 rounded-full border transition-colors ${segmentFilter === sg ? 'bg-navy-50 text-navy-900 border-navy-300' : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300 hover:text-slate-900'}`}
             >
               {sg === 'all' ? `All (${FIXED.length + custom.length})` : `${sg} (${sg === CUSTOM_SEGMENT ? custom.length : FIXED.filter(r => r.segment === sg).length})`}
             </button>
@@ -212,9 +212,9 @@ export const TemplatesView: React.FC = () => {
                   <td className="px-2 py-2 text-xs text-slate-400">{FIXED.indexOf(r) + 1}</td>
                   <td className="px-2 py-2">
                     <div className="text-xs font-mono font-medium text-navy-700 break-all">{r.name}</div>
-                    <div className="text-[10px] text-slate-400 mt-0.5">{r.segment}</div>
+                    <div className="text-2xs text-slate-400 mt-0.5">{r.segment}</div>
                   </td>
-                  <td className="px-2 py-2 text-[11px] leading-snug text-slate-600">{r.definition}</td>
+                  <td className="px-2 py-2 text-2xs leading-snug text-slate-600">{r.definition}</td>
                   <td className="px-2 py-2 text-xs text-slate-700">{r.required}</td>
                   <td className="px-2 py-2 text-xs text-slate-700">{r.metadata}</td>
                   <td className="px-2 py-2 text-xs text-slate-700">{r.managedBy}</td>
@@ -249,9 +249,9 @@ export const TemplatesView: React.FC = () => {
                         aria-label={`Custom field ${i + 1} name`}
                         className={c.name.trim() ? INPUT : EMPTY_PICK}
                       />
-                      <div className="text-[10px] text-slate-400 mt-0.5">{CUSTOM_SEGMENT}</div>
+                      <div className="text-2xs text-slate-400 mt-0.5">{CUSTOM_SEGMENT}</div>
                     </td>
-                    <td className="px-2 py-2 text-[11px] leading-snug text-slate-600">{CUSTOM_DEFINITION}</td>
+                    <td className="px-2 py-2 text-2xs leading-snug text-slate-600">{CUSTOM_DEFINITION}</td>
                     <td className="px-2 py-2 text-xs text-slate-700">P3</td>
                     <td className="px-2 py-2 text-xs text-slate-700">N</td>
                     <td className="px-2 py-2 text-xs text-slate-700">Partner</td>
@@ -280,7 +280,7 @@ export const TemplatesView: React.FC = () => {
           </table>
         </div>
         <div className="flex items-center justify-between gap-3 px-4 py-3 border-t border-slate-100">
-          <p className="text-[11px] text-slate-400">
+          <p className="text-2xs text-slate-400">
             {custom.length === 0 ? 'Need a vendor-specific field? Add it here: only the custom fields you add go into the template.' : `${custom.length} custom field${custom.length === 1 ? '' : 's'} will be added to the template.`}
           </p>
           <button type="button" onClick={addCustom} className="flex items-center gap-1.5 text-xs font-bold text-navy-700 bg-navy-50 hover:bg-navy-100 border border-navy-200 rounded-lg px-3.5 py-2 shrink-0">

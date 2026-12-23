@@ -25,7 +25,7 @@ export const TacticStartPage: React.FC = () => {
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">
+        <h1 className="text-2xl font-semibold text-slate-900 tracking-tight">
           <Layers />
           Tactic Creation
         </h1>

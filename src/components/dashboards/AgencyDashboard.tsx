@@ -17,14 +17,14 @@ import {
 } from '../../data/kiteDictionary';
 import { Save, FilePlus, CheckCircle2, Send, Code, ArrowRight, ArrowLeft, Pencil, Layers, LayoutDashboard, Copy } from 'lucide-react';
 import { CampaignTaxonomy } from '../../types';
+import { fieldClass } from '../ui';
 
 const KIND_LABEL: Record<string, string> = { c: 'controlled', v: 'variable', m: 'machine', f: 'free text' };
 
 /** Dropdown options: the dictionary's values, plus a value an older record already holds so it isn't lost. */
 const withCurrent = (list: string[], current: string) => (current && !list.includes(current) ? [...list, current] : list);
 
-const FIELD_CLS =
-  'w-full bg-white border border-navy-200 ring-1 ring-navy-100 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:border-navy-500 font-medium';
+const FIELD_CLS = fieldClass();
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
@@ -281,7 +281,7 @@ export const AgencyDashboard: React.FC = () => {
   };
 
   const label = (text: string, opts?: { optional?: string; hint?: string }) => (
-    <label className="block text-xs font-bold text-slate-700 mb-1">
+    <label className="block text-xs font-semibold text-slate-700 mb-1">
       {text}
       {opts?.optional ? (
         <span className="text-slate-400 font-normal"> ({opts.optional})</span>
@@ -291,7 +291,7 @@ export const AgencyDashboard: React.FC = () => {
       {opts?.hint && <span className="text-slate-400 font-normal"> ({opts.hint})</span>}
     </label>
   );
-  const err = (bad: boolean) => (showErrors && bad ? 'border-red-400 ring-red-100' : '');
+  const err = (bad: boolean) => (showErrors && bad ? '!border-red-400 ring-1 ring-red-100' : '');
 
   const select = (
     value: string,
@@ -313,7 +313,7 @@ export const AgencyDashboard: React.FC = () => {
       {/* Page header */}
       <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
         <div>
-          <h1 className="text-xl font-extrabold text-slate-900 tracking-tight">
+          <h1 className="text-xl font-semibold text-slate-900 tracking-tight">
             <FilePlus />
             {isEdit ? 'Edit Campaign' : source ? 'Clone Campaign' : 'New Campaign'}
           </h1>
@@ -331,7 +331,7 @@ export const AgencyDashboard: React.FC = () => {
         <button
           type="button"
           onClick={() => navigate('/overview')}
-          className="shrink-0 flex items-center gap-1.5 text-xs font-bold text-slate-600 bg-white border border-slate-200 rounded-xl px-3 py-2 hover:border-navy-300 transition"
+          className="shrink-0 flex items-center gap-1.5 text-xs font-semibold text-slate-600 bg-white border border-slate-300 rounded-lg hover:border-navy-300 transition-colors h-8 px-3 shadow-sm whitespace-nowrap"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           Back to Campaigns
@@ -340,18 +340,18 @@ export const AgencyDashboard: React.FC = () => {
 
       {isEdit && source && source.status === 'rejected' && (
         <div className="bg-red-50 border border-red-200 rounded-2xl px-4 py-3 text-xs text-red-900 space-y-1" role="note">
-          <div className="font-extrabold">The Marketer/Admin rejected this campaign</div>
+          <div className="font-semibold">The Marketer/Admin rejected this campaign</div>
           <p className="leading-relaxed">“{source.reviewNotes?.campaign || source.notes || 'No comment was left.'}”</p>
-          <p className="text-[11px] text-red-700">Make the changes below and save: the campaign goes back to the Marketer/Admin for approval.</p>
+          <p className="text-2xs text-red-700">Make the changes below and save: the campaign goes back to the Marketer/Admin for approval.</p>
         </div>
       )}
 
       {isEdit && source && (
         <div className="flex flex-wrap items-center gap-2 bg-white border border-slate-200 rounded-2xl px-4 py-3 shadow-sm">
-          <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider mr-1">Status</span>
+          <span className="text-2xs font-semibold text-slate-500 uppercase tracking-wider mr-1">Status</span>
           <StatusFlags campaign={source} />
           {isApproved(source.status) && !autoApprove && (
-            <span className="text-[11px] text-slate-500">
+            <span className="text-2xs text-slate-500">
               Saving a change sends the campaign back for approval; the tactic is not affected.
             </span>
           )}
@@ -361,7 +361,7 @@ export const AgencyDashboard: React.FC = () => {
       <div className="bg-white border border-slate-200 rounded-2xl p-5 md:p-6 space-y-6 shadow-sm text-slate-900">
         <div className="border-b border-slate-100 pb-5 space-y-4">
           <div>
-            <h3 className="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+            <h3 className="text-base font-semibold text-slate-900 flex items-center gap-2">
               <FilePlus className="w-5 h-5 text-navy-600" />
               {step === 1 ? 'Campaign details' : 'Review campaign formula'}
             </h3>
@@ -385,7 +385,7 @@ export const AgencyDashboard: React.FC = () => {
                   value={marketingName}
                   onChange={e => setMarketingName(e.target.value)}
                   placeholder="e.g. Yescarta 2L LBCL - ORR awareness push"
-                  className={`${FIELD_CLS} ${err(!marketingName.trim())}`}
+                  className={`${FIELD_CLS}  ${err(!marketingName.trim())}`}
                 />
               </div>
               <div>
@@ -401,7 +401,7 @@ export const AgencyDashboard: React.FC = () => {
                 <select
                   value={brandId}
                   onChange={e => setBrandId(e.target.value)}
-                  className={`${FIELD_CLS} ${err(!brandId)}`}
+                  className={`${FIELD_CLS}  ${err(!brandId)}`}
                 >
                   {(activeBrand ? [activeBrand] : brands).map(b => (
                     <option key={b.id} value={b.id}>{dictBrandValue(b.name, b.code)}</option>
@@ -437,7 +437,7 @@ export const AgencyDashboard: React.FC = () => {
                 <select
                   value={objective}
                   onChange={e => setObjective(e.target.value)}
-                  className={`${FIELD_CLS} ${err(!objective)}`}
+                  className={`${FIELD_CLS}  ${err(!objective)}`}
                 >
                   <option value="">Select…</option>
                   {withCurrent(objectives, objective).map(o => (
@@ -502,7 +502,7 @@ export const AgencyDashboard: React.FC = () => {
                 type="button"
                 onClick={handleSaveDraft}
                 disabled={isSubmitting}
-                className="bg-white hover:bg-slate-50 disabled:opacity-50 text-slate-700 font-bold text-xs px-5 py-2.5 rounded-xl border border-slate-200 transition flex items-center gap-2"
+                className="bg-white hover:bg-slate-50 disabled:opacity-50 text-slate-700 font-semibold text-[13px] rounded-xl border border-slate-300 transition-colors flex items-center gap-2 h-9 px-4 whitespace-nowrap shadow-sm"
               >
                 <Save className="w-4 h-4" />
                 <span>Save as draft</span>
@@ -510,7 +510,7 @@ export const AgencyDashboard: React.FC = () => {
               <button
                 type="button"
                 onClick={goReview}
-                className="bg-navy-600 hover:bg-navy-700 text-white font-bold text-xs px-6 py-2.5 rounded-xl transition flex items-center gap-2 shadow-sm"
+                className="bg-navy-700 hover:bg-navy-800 text-white font-semibold text-[13px] rounded-xl transition-colors flex items-center gap-2 shadow-sm h-9 px-4 whitespace-nowrap"
               >
                 <span>Next: Review</span>
                 <ArrowRight className="w-4 h-4" />
@@ -529,19 +529,19 @@ export const AgencyDashboard: React.FC = () => {
                   Approved Campaign Name formula
                 </h4>
                 {cloning && (
-                  <span className="text-[10px] bg-amber-500/20 text-amber-300 font-bold px-2 py-0.5 rounded uppercase flex items-center gap-1">
+                  <span className="text-2xs bg-amber-500/20 text-amber-300 font-semibold px-2 py-0.5 rounded uppercase flex items-center gap-1">
                     <Copy className="w-3 h-3" /> Clone
                   </span>
                 )}
               </div>
-              <div className="font-mono text-[11px] text-slate-300 break-words">{formulaTemplate()}</div>
-              <div className="text-[10px] text-slate-500">
+              <div className="font-mono text-2xs text-slate-300 break-words">{formulaTemplate()}</div>
+              <div className="text-2xs text-slate-500">
                 (c) controlled &nbsp;·&nbsp; (v) variable &nbsp;·&nbsp; (m) machine &nbsp;·&nbsp; (f) free text
               </div>
 
               <div className="space-y-1">
                 {built.tokens.map((tok, i) => (
-                  <div key={tok.key} className="flex items-center gap-2 text-[11px]">
+                  <div key={tok.key} className="flex items-center gap-2 text-2xs">
                     <span className="text-slate-500 w-5 text-right">{i + 1}.</span>
                     <span className="text-slate-400 w-40 shrink-0">
                       {tok.label} <span className="text-slate-600">({KIND_LABEL[tok.kind]})</span>
@@ -552,7 +552,7 @@ export const AgencyDashboard: React.FC = () => {
               </div>
 
               <div className="bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-1">
-                <span className="text-[10px] text-slate-400 font-semibold uppercase tracking-wider">
+                <span className="text-2xs text-slate-500 font-semibold uppercase tracking-wider">
                   Campaign Name taxonomy string
                 </span>
                 <div className="font-mono text-xs text-navy-300 font-bold break-all">{built.string}</div>
@@ -561,14 +561,14 @@ export const AgencyDashboard: React.FC = () => {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 border border-slate-200 rounded-xl p-4 text-xs">
               <div>
-                <span className="block text-[10px] text-slate-500 font-bold uppercase tracking-wider">Campaign name</span>
+                <span className="block text-xs font-semibold text-slate-700 mb-1">Campaign name</span>
                 <span className="font-bold text-slate-900">{marketingName || '-'}</span>
               </div>
               <div>
-                <span className="block text-[10px] text-slate-500 font-bold uppercase tracking-wider">Campaign dates</span>
+                <span className="block text-xs font-semibold text-slate-700 mb-1">Campaign dates</span>
                 <span className="font-bold text-slate-900">{campaignStart || '-'} → {campaignEnd || '-'}</span>
               </div>
-              <p className="sm:col-span-2 text-[11px] text-slate-400">The campaign name is a campaign detail: it is not part of the formula above. The dates make up its date token (YYYYMM-YYYYMM). A system-generated Campaign ID is assigned when you submit.</p>
+              <p className="sm:col-span-2 text-2xs text-slate-400">The campaign name is a campaign detail: it is not part of the formula above. The dates make up its date token (YYYYMM-YYYYMM). A system-generated Campaign ID is assigned when you submit.</p>
             </div>
 
             {cloning && source && (
@@ -588,7 +588,7 @@ export const AgencyDashboard: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setStep(1)}
-                className="bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs px-5 py-2.5 rounded-xl transition flex items-center gap-2"
+                className="bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-[13px] rounded-xl transition-colors flex items-center gap-2 h-9 px-4 whitespace-nowrap"
               >
                 <Pencil className="w-4 h-4" />
                 <span>Edit details</span>
@@ -599,7 +599,7 @@ export const AgencyDashboard: React.FC = () => {
                   type="button"
                   onClick={handleSaveDraft}
                   disabled={isSubmitting}
-                  className="bg-white hover:bg-slate-50 disabled:opacity-50 text-slate-700 font-bold text-xs px-5 py-2.5 rounded-xl border border-slate-200 transition flex items-center gap-2"
+                  className="bg-white hover:bg-slate-50 disabled:opacity-50 text-slate-700 font-semibold text-[13px] rounded-xl border border-slate-300 transition-colors flex items-center gap-2 h-9 px-4 whitespace-nowrap shadow-sm"
                 >
                   <Save className="w-4 h-4" />
                   <span>Save as draft</span>
@@ -608,7 +608,7 @@ export const AgencyDashboard: React.FC = () => {
                   type="button"
                   onClick={isEdit ? handleSaveEdit : handleCreate}
                   disabled={isSubmitting || missing.length > 0}
-                  className="bg-navy-600 hover:bg-navy-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-bold text-xs px-8 py-3 rounded-xl transition flex items-center gap-2 shadow-md"
+                  className="bg-navy-700 hover:bg-navy-800 disabled:opacity-50 text-white font-semibold text-[13px] rounded-xl transition-colors flex items-center gap-2 shadow-sm h-9 px-4 whitespace-nowrap"
                 >
                   <Send className="w-4 h-4" />
                   <span>{isEdit && source?.status !== 'draft' ? 'Save changes' : autoApprove ? 'Create campaign' : 'Submit for approval'}</span>
@@ -638,12 +638,12 @@ export const AgencyDashboard: React.FC = () => {
           aria-modal="true"
           aria-label="Campaign created successfully"
         >
-          <div className="bg-white border border-slate-200 rounded-2xl w-full max-w-md shadow-2xl p-6 text-center space-y-4">
+          <div className="bg-white border border-slate-200 rounded-2xl w-full max-w-md shadow-xl p-6 text-center space-y-4">
             <div className="mx-auto w-12 h-12 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center">
               <CheckCircle2 className="w-6 h-6" />
             </div>
             <div>
-              <h3 className="text-lg font-extrabold text-slate-900">
+              <h3 className="text-base font-semibold text-slate-900">
                 {created.cloned ? (isApproved(created.campaign.status) ? 'Campaign cloned and approved' : 'Campaign cloned and submitted') : 'Campaign created successfully'}
               </h3>
               <p className="text-xs text-slate-500 mt-1">
@@ -654,7 +654,7 @@ export const AgencyDashboard: React.FC = () => {
               {created.campaign.campaignId && (
                 <p className="mt-3 text-xs text-slate-600">Campaign ID: <span className="font-mono font-bold text-navy-700">{created.campaign.campaignId}</span></p>
               )}
-              <code className="block mt-2 text-[11px] font-mono font-bold text-navy-700 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2 break-all">
+              <code className="block mt-2 text-2xs font-mono font-bold text-navy-700 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2 break-all">
                 {created.campaign.taxonomyString}
               </code>
             </div>
@@ -664,7 +664,7 @@ export const AgencyDashboard: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => navigate(`/campaigns/${created.campaign.id}/tactic`)}
-                  className="flex-1 bg-navy-600 hover:bg-navy-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition flex items-center justify-center gap-2 shadow-sm"
+                  className="flex-1 bg-navy-700 hover:bg-navy-800 text-white text-[13px] font-semibold rounded-xl transition-colors flex items-center justify-center gap-2 shadow-sm h-9 px-4 whitespace-nowrap"
                 >
                   <Layers className="w-4 h-4" />
                   Go to Tactic creation
@@ -673,7 +673,7 @@ export const AgencyDashboard: React.FC = () => {
               <button
                 type="button"
                 onClick={() => navigate('/overview')}
-                className="flex-1 bg-white hover:bg-slate-50 text-slate-800 text-xs font-bold px-4 py-2.5 rounded-xl border border-slate-200 transition flex items-center justify-center gap-2"
+                className="flex-1 bg-white hover:bg-slate-50 text-slate-800 text-[13px] font-semibold rounded-xl border border-slate-300 transition-colors flex items-center justify-center gap-2 h-9 px-4 whitespace-nowrap shadow-sm"
               >
                 <LayoutDashboard className="w-4 h-4" />
                 Campaign listing

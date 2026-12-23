@@ -42,7 +42,7 @@ const hash = (seed: string): number => {
 // catch-all values that make a poor example; used only when a field has nothing else
 const FILLER = new Set(['unknown', 'not applicable', 'na', 'n/a', 'all', 'tactic_name']);
 
-const TH = 'px-3 py-2.5 text-left text-[10px] font-semibold text-navy-800 uppercase tracking-wider whitespace-nowrap';
+const TH = 'px-3 py-2.5 text-left text-2xs font-semibold text-slate-500 uppercase tracking-wider whitespace-nowrap';
 
 export const MetadataRecordsTable: React.FC<{ columns: RecordColumn[]; count: number; seed: string; noun?: string }> = ({
   columns,
@@ -110,7 +110,7 @@ export const MetadataRecordsTable: React.FC<{ columns: RecordColumn[]; count: nu
   const pageSize = useFitRows(listRef, 8);
   const paged = usePaged<Record<string, string>>(shown, pageSize, JSON.stringify([query, filters]));
 
-  const FI = 'w-full min-w-[7rem] h-7 rounded-md border border-slate-200 bg-white px-2 text-[11px] font-normal normal-case tracking-normal text-slate-700 placeholder:text-slate-400 focus:outline-none focus:border-navy-400 focus:ring-2 focus:ring-navy-100';
+  const FI = 'w-full min-w-[7rem] h-7 rounded-md border border-slate-200 bg-white px-2 text-2xs font-normal normal-case tracking-normal text-slate-700 placeholder:text-slate-400 focus:outline-none focus:border-navy-400 focus:ring-2 focus:ring-navy-100';
 
   return (
     <div className="space-y-3">
@@ -129,7 +129,7 @@ export const MetadataRecordsTable: React.FC<{ columns: RecordColumn[]; count: nu
             </button>
           )}
         </div>
-        <span className="inline-flex items-center gap-1.5 text-[11px] text-slate-500">
+        <span className="inline-flex items-center gap-1.5 text-2xs text-slate-500">
           <Filter className="w-3.5 h-3.5" />
           Filter any column from the row under its name
         </span>
@@ -153,9 +153,9 @@ export const MetadataRecordsTable: React.FC<{ columns: RecordColumn[]; count: nu
                   <th
                     key={c.field}
                     title={c.definition}
-                    className={`${TH} ${i === 0 ? 'sticky left-0 z-10 bg-navy-100 shadow-[1px_0_0_0_rgb(183_200_230)]' : ''}`}
+                    className={`${TH}  ${i === 0 ? 'sticky left-0 z-10 bg-navy-100 shadow-[1px_0_0_0_rgb(183_200_230)]' : ''}`}
                   >
-                    <span className="font-mono normal-case tracking-normal text-[11px]">{c.field}</span>
+                    <span className="font-mono normal-case tracking-normal text-2xs">{c.field}</span>
                   </th>
                 ))}
               </tr>
@@ -181,7 +181,7 @@ export const MetadataRecordsTable: React.FC<{ columns: RecordColumn[]; count: nu
                           onChange={e => setFilter(c.field, e.target.value)}
                           placeholder="Contains…"
                           aria-label={`Filter ${c.field}`}
-                          className={`${FI} ${on}`}
+                          className={`${FI}  ${on}`}
                         />
                       )}
                     </th>
@@ -213,7 +213,7 @@ export const MetadataRecordsTable: React.FC<{ columns: RecordColumn[]; count: nu
                     >
                       {r[c.field] ? (
                         c.truncate ? (
-                          <span className="block max-w-[14rem] truncate font-mono text-[11px] text-navy-600" title={r[c.field]}>
+                          <span className="block max-w-[14rem] truncate font-mono text-2xs text-navy-600" title={r[c.field]}>
                             {r[c.field]}
                           </span>
                         ) : (

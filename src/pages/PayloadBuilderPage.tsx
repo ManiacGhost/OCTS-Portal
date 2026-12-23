@@ -25,9 +25,9 @@ import {
 } from '../services/export/profiles';
 import { ConfirmDialog } from '../components/common/ConfirmDialog';
 
-const FIELD = 'w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-navy-500 font-medium disabled:bg-slate-50 disabled:text-slate-600';
-const TH = 'px-3 py-2 text-left text-[10px] font-semibold text-navy-800 uppercase tracking-wider whitespace-nowrap';
-const BTN = 'inline-flex items-center gap-1.5 text-xs font-bold rounded-lg px-3 py-2 transition';
+const FIELD = 'w-full bg-white border border-slate-300 hover:border-slate-400 rounded-xl px-3 py-2 text-[13px] text-slate-900 transition-colors disabled:bg-slate-50 disabled:text-slate-600';
+const TH = 'px-3 py-2 text-left text-2xs font-semibold text-slate-500 uppercase tracking-wider whitespace-nowrap';
+const BTN = 'inline-flex items-center justify-center gap-1.5 text-xs font-semibold rounded-lg h-8 px-3 whitespace-nowrap transition-colors disabled:opacity-50';
 const PREVIEW_ROWS = 50;
 
 type Draft = Pick<ExportProfile, 'name' | 'system' | 'rowLevel' | 'columns'>;
@@ -35,7 +35,7 @@ const draftOf = (p: ExportProfile): Draft => ({ name: p.name, system: p.system, 
 
 const Step: React.FC<{ n: number; title: string; children?: React.ReactNode }> = ({ n, title, children }) => (
   <div className="flex items-center justify-between gap-3 flex-wrap">
-    <h3 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
+    <h3 className="text-base font-semibold text-slate-900 flex items-center gap-2">
       <span className="w-6 h-6 rounded-full bg-navy-600 text-white text-xs flex items-center justify-center">{n}</span>
       {title}
     </h3>
@@ -148,7 +148,7 @@ export const PayloadBuilderPage: React.FC = () => {
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight flex items-center gap-2">
+        <h1 className="text-2xl font-semibold text-slate-900 tracking-tight flex items-center gap-2">
           <Braces className="w-6 h-6 text-navy-600" />
           Payload Builder
         </h1>
@@ -181,7 +181,7 @@ export const PayloadBuilderPage: React.FC = () => {
                 </optgroup>
               )}
             </select>
-            <p className="text-[11px] text-slate-500">
+            <p className="text-2xs text-slate-500">
               {draft.columns.length} columns · one row for {ROW_LEVELS.find(l => l.id === draft.rowLevel)?.label.toLowerCase()}
             </p>
           </div>
@@ -197,11 +197,11 @@ export const PayloadBuilderPage: React.FC = () => {
                 <Trash2 className="w-3.5 h-3.5" /> Delete profile
               </button>
               {dirty && (
-                <button type="button" onClick={() => setDraft(draftOf(profile))} className={`${BTN} text-slate-600 bg-white border border-slate-200 hover:bg-slate-50`}>
+                <button type="button" onClick={() => setDraft(draftOf(profile))} className={`${BTN} text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 shadow-sm`}>
                   <RotateCcw className="w-3.5 h-3.5" /> Undo changes
                 </button>
               )}
-              <button type="button" onClick={save} disabled={!dirty} className={`${BTN} text-white bg-navy-600 hover:bg-navy-700 disabled:bg-slate-300`}>
+              <button type="button" onClick={save} disabled={!dirty} className={`${BTN} text-white bg-navy-700 hover:bg-navy-800`}>
                 <Save className="w-3.5 h-3.5" /> {dirty ? 'Save changes' : 'Saved'}
               </button>
             </div>
@@ -215,7 +215,7 @@ export const PayloadBuilderPage: React.FC = () => {
               <p className="flex-1 min-w-0 text-xs text-navy-900">
                 <span className="font-bold">This is a ready-made profile.</span> To rename columns, add or remove them, make your own copy.
               </p>
-              <button type="button" onClick={makeCopy} className={`${BTN} text-white bg-navy-600 hover:bg-navy-700`}>
+              <button type="button" onClick={makeCopy} className={`${BTN} text-white bg-navy-700 hover:bg-navy-800`}>
                 <CopyPlus className="w-3.5 h-3.5" /> Make my own copy
               </button>
             </div>
@@ -223,21 +223,21 @@ export const PayloadBuilderPage: React.FC = () => {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             <div>
-              <label htmlFor="pb-name" className="block text-[11px] font-bold text-slate-600 mb-1">Profile name</label>
+              <label htmlFor="pb-name" className="block text-2xs font-bold text-slate-600 mb-1">Profile name</label>
               <input id="pb-name" value={draft.name} disabled={locked} onChange={e => setDraft(d => ({ ...d, name: e.target.value }))} className={FIELD} />
             </div>
             <div>
-              <label htmlFor="pb-system" className="block text-[11px] font-bold text-slate-600 mb-1">Used for (system)</label>
+              <label htmlFor="pb-system" className="block text-2xs font-bold text-slate-600 mb-1">Used for (system)</label>
               <input id="pb-system" value={draft.system} disabled={locked} onChange={e => setDraft(d => ({ ...d, system: e.target.value }))} placeholder="e.g. Flashtalking" className={FIELD} />
             </div>
             <div>
-              <label htmlFor="pb-level" className="block text-[11px] font-bold text-slate-600 mb-1">One row for</label>
+              <label htmlFor="pb-level" className="block text-2xs font-bold text-slate-600 mb-1">One row for</label>
               <select id="pb-level" value={draft.rowLevel} disabled={locked} onChange={e => setDraft(d => ({ ...d, rowLevel: e.target.value as RowLevel }))} className={FIELD}>
                 {ROW_LEVELS.map(l => (
                   <option key={l.id} value={l.id}>{l.label}</option>
                 ))}
               </select>
-              <p className="mt-1 text-[10px] text-slate-400">{ROW_LEVELS.find(l => l.id === draft.rowLevel)?.hint}</p>
+              <p className="mt-1 text-2xs text-slate-400">{ROW_LEVELS.find(l => l.id === draft.rowLevel)?.hint}</p>
             </div>
           </div>
 
@@ -255,7 +255,7 @@ export const PayloadBuilderPage: React.FC = () => {
               <tbody>
                 {draft.columns.map((c, i) => (
                   <tr key={c.id} className="border-b border-slate-100 last:border-0 align-top">
-                    <td className="px-3 py-2 text-[11px] font-bold text-slate-400">{i + 1}</td>
+                    <td className="px-3 py-2 text-2xs font-bold text-slate-400">{i + 1}</td>
                     <td className="px-2 py-1.5">
                       <input aria-label={`Column ${i + 1} name`} value={c.name} disabled={locked} onChange={e => setCol(c.id, { name: e.target.value })} className={FIELD} />
                     </td>
@@ -312,14 +312,14 @@ export const PayloadBuilderPage: React.FC = () => {
             <button type="button" onClick={() => download('json')} disabled={!sheet} className={`${BTN} text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 disabled:opacity-50`}>
               <FileJson className="w-3.5 h-3.5" /> JSON file
             </button>
-            <button type="button" onClick={() => download('csv')} disabled={!sheet} className={`${BTN} text-white bg-navy-600 hover:bg-navy-700 disabled:bg-slate-300`}>
+            <button type="button" onClick={() => download('csv')} disabled={!sheet} className={`${BTN} text-white bg-navy-700 hover:bg-navy-800`}>
               <Download className="w-3.5 h-3.5" /> Download for Excel (.csv)
             </button>
           </div>
         </Step>
         <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-2">
           {dirty && (
-            <p className="flex items-center gap-1.5 text-[11px] text-amber-800">
+            <p className="flex items-center gap-1.5 text-2xs text-amber-800">
               <Info className="w-3.5 h-3.5" /> The preview shows your unsaved changes.
             </p>
           )}
@@ -338,14 +338,14 @@ export const PayloadBuilderPage: React.FC = () => {
                     {sheet.rows.slice(0, PREVIEW_ROWS).map((r, i) => (
                       <tr key={i} className="border-b border-slate-100 last:border-0">
                         {r.map((v, j) => (
-                          <td key={j} className="px-3 py-1.5 text-[11px] text-slate-700 whitespace-nowrap max-w-[22rem] truncate" title={v}>{v || <span className="text-slate-300">empty</span>}</td>
+                          <td key={j} className="px-3 py-1.5 text-2xs text-slate-700 whitespace-nowrap max-w-[22rem] truncate" title={v}>{v || <span className="text-slate-300">empty</span>}</td>
                         ))}
                       </tr>
                     ))}
                   </tbody>
                 </table>
               </div>
-              <p className="text-[11px] text-slate-400">
+              <p className="text-2xs text-slate-400">
                 {canonicals.length} campaign{canonicals.length === 1 ? '' : 's'} · {sheet.rows.length} row{sheet.rows.length === 1 ? '' : 's'} · {sheet.columns.length} columns
                 {sheet.rows.length > PREVIEW_ROWS ? ` · showing the first ${PREVIEW_ROWS}` : ''}
               </p>
@@ -356,8 +356,8 @@ export const PayloadBuilderPage: React.FC = () => {
 
       {copyStep && (
         <div className="fixed inset-0 z-[140] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Make my own copy">
-          <div className="bg-white border border-slate-200 rounded-2xl w-full max-w-md shadow-2xl p-6 space-y-4">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Step {copyStep === 'confirm' ? 1 : 2} of 2</p>
+          <div className="bg-white border border-slate-200 rounded-2xl w-full max-w-md shadow-xl p-6 space-y-4">
+            <p className="text-2xs font-semibold uppercase tracking-wider text-slate-500">Step {copyStep === 'confirm' ? 1 : 2} of 2</p>
             {copyStep === 'confirm' ? (
               <>
                 <div className="flex items-start gap-3">
@@ -365,7 +365,7 @@ export const PayloadBuilderPage: React.FC = () => {
                     <CopyPlus className="w-5 h-5" />
                   </div>
                   <div>
-                    <h3 className="text-base font-extrabold text-slate-900">Make your own copy?</h3>
+                    <h3 className="text-base font-semibold text-slate-900">Make your own copy?</h3>
                     <p className="text-xs text-slate-600 mt-1 leading-relaxed">
                       A copy of <span className="font-bold">"{profile.name}"</span> will be added to My profiles. You can change its columns; the ready-made profile stays as it is.
                     </p>
@@ -373,7 +373,7 @@ export const PayloadBuilderPage: React.FC = () => {
                 </div>
                 <div className="flex justify-end gap-2">
                   <button type="button" onClick={() => setCopyStep(null)} className={`${BTN} text-slate-700 bg-white border border-slate-200 hover:bg-slate-50`}>No, cancel</button>
-                  <button type="button" onClick={confirmCopy} autoFocus className={`${BTN} text-white bg-navy-600 hover:bg-navy-700`}>
+                  <button type="button" onClick={confirmCopy} autoFocus className={`${BTN} text-white bg-navy-700 hover:bg-navy-800`}>
                     <CopyPlus className="w-3.5 h-3.5" /> Yes, make a copy
                   </button>
                 </div>
@@ -391,12 +391,12 @@ export const PayloadBuilderPage: React.FC = () => {
                     <CheckCircle2 className="w-5 h-5" />
                   </div>
                   <div>
-                    <h3 className="text-base font-extrabold text-slate-900">Copy created</h3>
+                    <h3 className="text-base font-semibold text-slate-900">Copy created</h3>
                     <p className="text-xs text-slate-600 mt-1 leading-relaxed">Your copy is saved in My profiles. Change its name below if you like.</p>
                   </div>
                 </div>
                 <div>
-                  <label htmlFor="pb-copy-name" className="block text-[11px] font-bold text-slate-600 mb-1">Profile name</label>
+                  <label htmlFor="pb-copy-name" className="block text-2xs font-bold text-slate-600 mb-1">Profile name</label>
                   <input
                     id="pb-copy-name"
                     autoFocus
@@ -407,7 +407,7 @@ export const PayloadBuilderPage: React.FC = () => {
                   />
                 </div>
                 <div className="flex justify-end">
-                  <button type="submit" disabled={!copy?.name.trim()} className={`${BTN} text-white bg-navy-600 hover:bg-navy-700 disabled:bg-slate-300`}>
+                  <button type="submit" disabled={!copy?.name.trim()} className={`${BTN} text-white bg-navy-700 hover:bg-navy-800`}>
                     <Save className="w-3.5 h-3.5" /> Save name
                   </button>
                 </div>

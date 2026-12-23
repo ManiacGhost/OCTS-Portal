@@ -14,6 +14,9 @@ export interface UserPersona {
   primaryTasks: string[];
   permissions: string[];
   status?: 'active' | 'inactive' | 'suspended';
+  /** basic details the user edits on My profile */
+  phone?: string;
+  timeZone?: string;
   assignedBrands?: string[];
   assignedTherapeuticAreas?: string[];
   createdAt?: string;
@@ -178,10 +181,20 @@ export interface TacticDetails {
   /** the creatives (placementCreativeStore) added to this tactic */
   creativeIds?: string[];
   targetAudience: string;
+  /** Email tactics: the Brevo contact list the email goes to (fetched from Brevo on the tactic form). */
+  emailAudience?: EmailAudience;
   landingPageUrl: string;
   /** YYYY-MM-DD */
   startDate: string;
   endDate: string;
+}
+
+export interface EmailAudience {
+  /** the audience's id in the brand's contact lists (src/data/emailAudiences.ts) */
+  audienceId: string;
+  name: string;
+  /** contacts on the list when it was picked */
+  contacts: number;
 }
 
 export interface AnalyticsSummary {

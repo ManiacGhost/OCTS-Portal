@@ -27,11 +27,11 @@ const AiCell: React.FC<{ value: string; code?: string; conf: number }> = ({ valu
     <span className="font-bold text-slate-900">{value}</span>
     <div className="flex items-center gap-1.5 mt-1">
       {code && (
-        <span className="font-mono text-[10px] font-bold text-navy-700 bg-navy-50 border border-navy-200 rounded px-1 py-0.5">
+        <span className="font-mono text-2xs font-bold text-navy-700 bg-navy-50 border border-navy-200 rounded px-1 py-0.5">
           {code}
         </span>
       )}
-      <span className="text-[10px] font-mono text-slate-400">{Math.round(conf * 100)}%</span>
+      <span className="text-2xs font-mono text-slate-400">{Math.round(conf * 100)}%</span>
     </div>
   </div>
 );
@@ -110,7 +110,7 @@ export const AutoTaggingPage: React.FC = () => {
         <div className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50 text-slate-500 uppercase text-[10px] font-bold tracking-widest border-b border-slate-200">
+              <thead className="bg-slate-50 text-slate-500 uppercase text-2xs font-bold tracking-widest border-b border-slate-200">
                 <tr>
                   <th className="p-3 w-6" />
                   <th className="p-3">Deck</th>
@@ -138,13 +138,13 @@ export const AutoTaggingPage: React.FC = () => {
                         </td>
                         <td className="p-3">
                           <div className="font-bold text-slate-900">{c.campaignName}</div>
-                          <div className="font-mono text-[10px] text-slate-400">{c.campaignCode}</div>
+                          <div className="font-mono text-2xs text-slate-400">{c.campaignCode}</div>
                         </td>
                         <td className="p-3 text-slate-700">{topicOf(c.keyMessageCategoryId)}</td>
                         <td className="p-3">
                           {c.status && (
                             <span
-                              className={`text-[10px] font-bold uppercase tracking-wide border rounded-full px-2 py-0.5 ${
+                              className={`text-2xs font-bold uppercase tracking-wide border rounded-full px-2 py-0.5 ${
                                 STATUS_STYLE[c.status] || 'bg-slate-100 text-slate-600 border-slate-200'
                               }`}
                             >
@@ -152,7 +152,7 @@ export const AutoTaggingPage: React.FC = () => {
                             </span>
                           )}
                         </td>
-                        <td className="p-3 font-mono text-[11px] text-slate-500">{c.quarter}</td>
+                        <td className="p-3 font-mono text-2xs text-slate-500">{c.quarter}</td>
                         <td className="p-3">
                           <span className={`font-bold ${reviewed === slides.length ? 'text-emerald-700' : 'text-slate-800'}`}>
                             {reviewed}
@@ -168,7 +168,7 @@ export const AutoTaggingPage: React.FC = () => {
                           <td colSpan={5} className="p-3">
                             <div className="rounded-xl border border-navy-200 bg-white overflow-x-auto shadow-inner">
                               <table className="w-full text-left text-xs">
-                                <thead className="bg-navy-600 text-white/90 uppercase text-[10px] font-bold tracking-widest">
+                                <thead className="bg-navy-600 text-white/90 uppercase text-2xs font-bold tracking-widest">
                                   <tr>
                                     <th className="p-2.5 w-10">Slide</th>
                                     <th className="p-2.5 w-[22%]">Title</th>
@@ -187,7 +187,7 @@ export const AutoTaggingPage: React.FC = () => {
                                     return (
                                       <tr key={s.slideId} className="hover:bg-slate-50/70 align-top">
                                         <td className="p-2.5">
-                                          <span className="font-mono text-[10px] font-bold text-slate-400 bg-slate-100 rounded px-1.5 py-0.5">
+                                          <span className="font-mono text-2xs font-bold text-slate-400 bg-slate-100 rounded px-1.5 py-0.5">
                                             {String(s.slideNo).padStart(2, '0')}
                                           </span>
                                         </td>
@@ -200,13 +200,13 @@ export const AutoTaggingPage: React.FC = () => {
                                         </td>
                                         <td className="p-2.5">
                                           <span className="font-bold text-slate-900">{s.topicName}</span>
-                                          <span className="font-mono text-[10px] font-bold text-navy-700 bg-navy-50 border border-navy-200 rounded px-1.5 py-0.5 inline-block mt-1">
+                                          <span className="font-mono text-2xs font-bold text-navy-700 bg-navy-50 border border-navy-200 rounded px-1.5 py-0.5 inline-block mt-1">
                                             {s.topicCode}
                                           </span>
                                         </td>
                                         <td className="p-2.5">
                                           <div className="font-medium text-slate-800">{s.subtopicName}</div>
-                                          <span className="font-mono text-[10px] text-slate-500">{s.subtopicCode}</span>
+                                          <span className="font-mono text-2xs text-slate-500">{s.subtopicCode}</span>
                                         </td>
                                         <td className="p-2.5">
                                           <div className="font-mono font-extrabold text-slate-900">{conf}%</div>
@@ -246,7 +246,7 @@ export const AutoTaggingPage: React.FC = () => {
                                               <MessageSquarePlus className="w-3.5 h-3.5" />
                                             </button>
                                             {(fb.vote || fb.comment) && (
-                                              <span className="text-[10px] font-bold text-navy-700 bg-navy-50 border border-navy-200 rounded-full px-2 py-0.5">
+                                              <span className="text-2xs font-bold text-navy-700 bg-navy-50 border border-navy-200 rounded-full px-2 py-0.5">
                                                 Recorded
                                               </span>
                                             )}
@@ -262,11 +262,11 @@ export const AutoTaggingPage: React.FC = () => {
                                                 setCommentOpen(null);
                                               }}
                                               placeholder="What should the model have done differently?"
-                                              className="mt-2 w-56 bg-white border border-slate-200 rounded-lg p-2 text-[11px] text-slate-900 focus:outline-none focus:border-navy-500"
+                                              className="mt-2 w-56 bg-white border border-slate-200 rounded-lg p-2 text-2xs text-slate-900 focus:outline-none focus:border-navy-500"
                                             />
                                           )}
                                           {fb.comment && commentOpen !== s.slideId && (
-                                            <p className="text-[10px] text-slate-500 mt-1.5 max-w-56">
+                                            <p className="text-2xs text-slate-500 mt-1.5 max-w-56">
                                               <span className="font-bold">Note:</span> {fb.comment}
                                             </p>
                                           )}

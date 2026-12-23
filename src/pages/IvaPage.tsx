@@ -75,12 +75,12 @@ const STATUS: Record<SlideRow['status'], string> = {
   pending: 'bg-amber-50 text-amber-800 border-amber-200',
 };
 
-const TH = 'px-3 py-2.5 text-left text-[10px] font-semibold text-navy-800 uppercase tracking-wider whitespace-nowrap';
+const TH = 'px-3 py-2.5 text-left text-2xs font-semibold text-slate-500 uppercase tracking-wider whitespace-nowrap';
 // long words (e.g. "Identification/unmet") wrap inside their own cell instead of running into the next one
 const TD = 'px-3 py-2.5 text-[12px] [overflow-wrap:anywhere]';
 
 const LockedChip: React.FC<{ value: string }> = ({ value }) => (
-  <span className="inline-flex max-w-full items-center gap-1 text-[11px] font-medium text-slate-700 bg-slate-50 border border-slate-200 rounded-md px-1.5 py-0.5" title={value}>
+  <span className="inline-flex max-w-full items-center gap-1 text-2xs font-medium text-slate-700 bg-slate-50 border border-slate-200 rounded-md px-1.5 py-0.5" title={value}>
     <Lock className="w-2.5 h-2.5 text-amber-500 shrink-0" />
     <span className="truncate">{value}</span>
   </span>
@@ -100,10 +100,10 @@ interface Col {
   cls?: string;
 }
 
-const DOCUMENT: Col = { head: 'Document', width: 'w-[6.5rem]', cls: 'font-mono text-[11px] text-slate-500', cell: r => r.document };
+const DOCUMENT: Col = { head: 'Document', width: 'w-[6.5rem]', cls: 'font-mono text-2xs text-slate-500', cell: r => r.document };
 const ELEMENT: Col = { head: 'Element (slide)', cls: 'font-semibold text-slate-900 leading-snug', cell: r => r.element };
 // on HVA the same title is shown as the HVA element
-const HVA_ID: Col = { head: 'HVA ID', width: 'w-[6.5rem]', cls: 'font-mono text-[11px] font-semibold text-navy-700', cell: r => r.hvaId };
+const HVA_ID: Col = { head: 'HVA ID', width: 'w-[6.5rem]', cls: 'font-mono text-2xs font-semibold text-navy-700', cell: r => r.hvaId };
 const DOCUMENT_NAME: Col = { ...ELEMENT, head: 'HVA Element' };
 const TOPIC: Col = { head: <LockedHead label="Topic" />, width: 'w-[12rem]', cell: r => <LockedChip value={r.topic} /> };
 const SUBTOPIC: Col = { head: <LockedHead label="Subtopic" />, width: 'w-[12rem]', cell: r => <LockedChip value={r.subtopic} /> };
@@ -117,7 +117,7 @@ const PAGE_URL: Col = {
       target="_blank"
       rel="noreferrer"
       title={r.pageUrl}
-      className="block break-all leading-snug text-[11px] font-mono text-navy-600 hover:text-navy-800 hover:underline"
+      className="block break-all leading-snug text-2xs font-mono text-navy-600 hover:text-navy-800 hover:underline"
     >
       {r.pageUrl.replace(/^https?:\/\//, '')}
     </a>
@@ -126,7 +126,7 @@ const PAGE_URL: Col = {
 const STATUS_COL: Col = {
   head: 'Status',
   width: 'w-[6.5rem]',
-  cell: r => <span className={`text-[9px] font-bold uppercase tracking-wider border rounded-full px-2 py-0.5 ${STATUS[r.status]}`}>{r.status}</span>,
+  cell: r => <span className={`inline-flex items-center whitespace-nowrap [overflow-wrap:normal] text-2xs font-semibold capitalize border rounded-full px-2 py-0.5 ${STATUS[r.status]}`}>{r.status}</span>,
 };
 
 const SlideTable: React.FC<{ rows: SlideRow[]; columns: Col[]; minWidth: string; noun: string }> = ({ rows, columns, minWidth, noun }) => {

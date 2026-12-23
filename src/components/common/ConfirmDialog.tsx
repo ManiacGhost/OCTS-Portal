@@ -26,7 +26,7 @@ export const ConfirmDialog: React.FC<{
       onClick={onCancel}
     >
       <div
-        className="bg-white border border-slate-200 rounded-2xl w-full max-w-md shadow-2xl p-6 space-y-4"
+        className="bg-white border border-slate-200 rounded-2xl w-full max-w-md shadow-xl p-6 space-y-4"
         onClick={e => e.stopPropagation()}
       >
         <div className="flex items-start gap-3">
@@ -34,7 +34,7 @@ export const ConfirmDialog: React.FC<{
             <AlertTriangle className="w-5 h-5" />
           </div>
           <div>
-            <h3 className="text-base font-extrabold text-slate-900">{title}</h3>
+            <h3 className="text-base font-semibold text-slate-900">{title}</h3>
             <p className="text-xs text-slate-600 mt-1 leading-relaxed">{message}</p>
           </div>
         </div>
@@ -42,7 +42,7 @@ export const ConfirmDialog: React.FC<{
           <button
             type="button"
             onClick={onCancel}
-            className="bg-white hover:bg-slate-50 text-slate-800 text-xs font-bold px-4 py-2.5 rounded-xl border border-slate-200 transition"
+            className="bg-white hover:bg-slate-50 text-slate-800 text-[13px] font-semibold rounded-xl border border-slate-300 transition-colors h-9 px-4 whitespace-nowrap shadow-sm inline-flex items-center justify-center gap-1.5"
           >
             {cancelLabel}
           </button>
@@ -50,7 +50,7 @@ export const ConfirmDialog: React.FC<{
             type="button"
             onClick={onConfirm}
             disabled={busy}
-            className="bg-navy-600 hover:bg-navy-700 disabled:opacity-60 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition shadow-sm"
+            className="bg-navy-700 hover:bg-navy-800 disabled:opacity-60 text-white text-[13px] font-semibold rounded-xl transition-colors shadow-sm h-9 px-4 whitespace-nowrap inline-flex items-center justify-center gap-1.5"
           >
             {confirmLabel}
           </button>

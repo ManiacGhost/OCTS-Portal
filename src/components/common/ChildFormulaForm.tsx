@@ -4,12 +4,12 @@ import { useDictionary, proposeChange } from '../../data/kiteDictionary';
 import { useAuth } from '../../auth/AuthContext';
 import { usePersona } from '../../context/PersonaContext';
 import { ChildToken, buildChildName, normalizeToken } from '../../data/taxonomyFormulas';
+import { fieldClass } from '../ui';
 
 /** Channel, sub-channel and publisher come from the client's channel mapping file, not from requests. */
 const MAPPING_FIELDS = new Set(['chnl', 'sub_chnl', 'src']);
 
-export const FIELD_CLS =
-  'w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:border-navy-500 font-medium';
+export const FIELD_CLS = fieldClass();
 
 /**
  * The fields of a placement or creative formula: a dropdown per field, fed by the dictionary (a free-text box for
@@ -40,7 +40,7 @@ export const ChildFormulaForm: React.FC<{
           const bad = showErrors && required && !v.trim();
           return (
             <div key={t.key}>
-              <label htmlFor={`cf-${t.key}`} className="block text-xs font-bold text-slate-700 mb-1">
+              <label htmlFor={`cf-${t.key}`} className="block text-xs font-semibold text-slate-700 mb-1">
                 {t.label}
                 {required ? <span className="text-navy-500"> *</span> : <span className="text-slate-400 font-normal"> (optional)</span>}
               </label>
@@ -50,7 +50,7 @@ export const ChildFormulaForm: React.FC<{
                   value={v}
                   onChange={e => onChange(t.key, e.target.value)}
                   disabled={narrowed?.locked}
-                  className={`${FIELD_CLS} ${bad ? 'border-red-400 ring-1 ring-red-100' : ''} disabled:bg-slate-50 disabled:text-slate-500`}
+                  className={`${FIELD_CLS}  ${bad ? '!border-red-400 ring-1 ring-red-100' : ''} disabled:bg-slate-50 disabled:text-slate-500`}
                 >
                   <option value="">Select…</option>
                   {(v && !opts.includes(v) ? [...opts, v] : opts).map(o => (
@@ -65,11 +65,11 @@ export const ChildFormulaForm: React.FC<{
                   value={v}
                   onChange={e => onChange(t.key, e.target.value)}
                   placeholder="Free text"
-                  className={`${FIELD_CLS} ${bad ? 'border-red-400 ring-1 ring-red-100' : ''}`}
+                  className={`${FIELD_CLS}  ${bad ? '!border-red-400 ring-1 ring-red-100' : ''}`}
                 />
               )}
-              {narrowed?.hint && <p className="text-[11px] text-slate-500 mt-1">{narrowed.hint}</p>}
-              {bad && <p className="text-[11px] font-bold text-red-600 mt-1">Required.</p>}
+              {narrowed?.hint && <p className="text-2xs text-slate-500 mt-1">{narrowed.hint}</p>}
+              {bad && <p className="text-2xs font-bold text-red-600 mt-1">Required.</p>}
             </div>
           );
         })}
@@ -77,18 +77,18 @@ export const ChildFormulaForm: React.FC<{
 
       {/* the name as the formula builds it */}
       <div className="rounded-xl border border-navy-200 bg-navy-50/60 p-3.5 space-y-2">
-        <div className="text-[10px] font-bold uppercase tracking-wider text-navy-800">Name from the formula</div>
+        <div className="text-2xs font-semibold uppercase tracking-wider text-navy-800">Name from the formula</div>
         <div className="flex flex-wrap gap-1.5">
           {formula.map(t => (
             <span key={t.key} className="inline-flex flex-col rounded-lg border border-navy-100 bg-white px-2 py-1">
-              <span className="text-[9px] font-semibold uppercase tracking-wide text-slate-400">{t.name}</span>
-              <span className={`font-mono text-[11px] font-bold ${values[t.key] ? 'text-navy-700' : 'text-slate-300'}`}>
+              <span className="text-2xs font-semibold uppercase tracking-wide text-slate-500">{t.name}</span>
+              <span className={`font-mono text-2xs font-bold ${values[t.key] ? 'text-navy-700' : 'text-slate-300'}`}>
                 {normalizeToken(values[t.key])}
               </span>
             </span>
           ))}
         </div>
-        <code className="block font-mono text-[11px] font-bold text-navy-800 break-all">{name}</code>
+        <code className="block font-mono text-2xs font-bold text-navy-800 break-all">{name}</code>
       </div>
     </div>
   );
@@ -118,12 +118,12 @@ export const RequestValueButton: React.FC<{ formula: ChildToken[]; exclude?: str
         type="button"
         onClick={() => setOpen(true)}
         title={pending.length ? `Waiting for approval: ${pending.map(c => `“${c.value}” (${labelOf(c.fieldKey)})`).join(', ')}` : 'Ask for a value a dropdown is missing'}
-        className="bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs px-5 py-2.5 rounded-xl border border-slate-200 transition flex items-center justify-center gap-2"
+        className="bg-white hover:bg-slate-50 text-slate-700 font-semibold text-[13px] rounded-xl border border-slate-300 transition-colors flex items-center justify-center gap-2 h-9 px-4 whitespace-nowrap shadow-sm"
       >
         <MessageSquarePlus className="w-4 h-4" />
         Request a missing value
         {pending.length > 0 && (
-          <span className="text-[10px] font-bold text-amber-800 bg-amber-50 border border-amber-200 rounded-full px-1.5">{pending.length} waiting</span>
+          <span className="text-2xs font-bold text-amber-800 bg-amber-50 border border-amber-200 rounded-full px-1.5">{pending.length} waiting</span>
         )}
       </button>
       {open && (
@@ -165,10 +165,10 @@ const RequestValueDialog: React.FC<{
   };
   return (
     <div className="fixed inset-0 z-[130] bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Request a missing value">
-      <div className="bg-white border border-slate-200 rounded-2xl w-full max-w-md shadow-2xl p-5 space-y-4">
+      <div className="bg-white border border-slate-200 rounded-2xl w-full max-w-md shadow-xl p-5 space-y-4">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <h3 className="text-base font-extrabold text-slate-900">Request a missing value</h3>
+            <h3 className="text-base font-semibold text-slate-900">Request a missing value</h3>
             <p className="text-xs text-slate-500 mt-0.5">It is added to the dictionary, and to the dropdown, once the Marketer/Admin approves it.</p>
           </div>
           <button type="button" onClick={onClose} aria-label="Close" className="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">
@@ -176,7 +176,7 @@ const RequestValueDialog: React.FC<{
           </button>
         </div>
         <div>
-          <label htmlFor="rv-field" className="block text-xs font-bold text-slate-700 mb-1">Field *</label>
+          <label htmlFor="rv-field" className="block text-xs font-semibold text-slate-700 mb-1">Field *</label>
           <select
             id="rv-field"
             value={dictKey}
@@ -195,7 +195,7 @@ const RequestValueDialog: React.FC<{
           </select>
         </div>
         <div>
-          <label htmlFor="rv-value" className="block text-xs font-bold text-slate-700 mb-1">New value *</label>
+          <label htmlFor="rv-value" className="block text-xs font-semibold text-slate-700 mb-1">New value *</label>
           <input
             id="rv-value"
             value={value}
@@ -203,19 +203,19 @@ const RequestValueDialog: React.FC<{
               setValue(e.target.value);
               setError('');
             }}
-            className={`${FIELD_CLS} ${error ? 'border-red-400 ring-1 ring-red-100' : ''}`}
+            className={`${FIELD_CLS}  ${error ? '!border-red-400 ring-1 ring-red-100' : ''}`}
           />
         </div>
         <div>
-          <label htmlFor="rv-reason" className="block text-xs font-bold text-slate-700 mb-1">Why is it needed? <span className="font-normal text-slate-400">(optional)</span></label>
+          <label htmlFor="rv-reason" className="block text-xs font-semibold text-slate-700 mb-1">Why is it needed? <span className="font-normal text-slate-400">(optional)</span></label>
           <textarea id="rv-reason" rows={2} value={reason} onChange={e => setReason(e.target.value)} className={FIELD_CLS} />
         </div>
-        {error && <p className="text-[11px] font-bold text-red-600">{error}</p>}
+        {error && <p className="text-2xs font-bold text-red-600">{error}</p>}
         <div className="flex justify-end gap-2">
-          <button type="button" onClick={onClose} className="bg-white hover:bg-slate-50 text-slate-800 text-xs font-bold px-4 py-2.5 rounded-xl border border-slate-200">
+          <button type="button" onClick={onClose} className="bg-white hover:bg-slate-50 text-slate-800 text-[13px] font-semibold rounded-xl border border-slate-300 h-9 px-4 whitespace-nowrap shadow-sm inline-flex items-center justify-center gap-1.5">
             Cancel
           </button>
-          <button type="button" onClick={send} className="bg-navy-600 hover:bg-navy-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-sm">
+          <button type="button" onClick={send} className="bg-navy-700 hover:bg-navy-800 text-white text-[13px] font-semibold rounded-xl shadow-sm h-9 px-4 whitespace-nowrap inline-flex items-center justify-center gap-1.5">
             Send request
           </button>
         </div>

@@ -101,8 +101,8 @@ export const Pagination: React.FC<{
   if (total === 0) return null;
   const btn = 'min-w-[2rem] h-8 px-2 rounded-lg text-xs font-semibold transition flex items-center justify-center';
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-      <span className="text-[11px] text-slate-500">
+    <div className="flex flex-wrap items-center justify-between gap-3 py-1">
+      <span className="text-2xs text-slate-500">
         Showing <span className="font-semibold text-slate-700">{from}–{to}</span> of <span className="font-semibold text-slate-700">{total}</span> {noun}
       </span>
       {pages > 1 && (
@@ -119,7 +119,7 @@ export const Pagination: React.FC<{
                 type="button"
                 onClick={() => onPage(n)}
                 aria-current={n === page ? 'page' : undefined}
-                className={`${btn} ${n === page ? 'bg-navy-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'}`}
+                className={`${btn} ${n === page ? 'bg-navy-50 text-navy-900 ring-1 ring-navy-200 font-semibold' : 'text-slate-600 hover:bg-slate-100'}`}
               >
                 {n}
               </button>

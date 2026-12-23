@@ -86,16 +86,16 @@ const KbqOverview: React.FC<Props> = ({ brandId }) => {
       <div className="px-4 py-3 border-b border-slate-100 space-y-1.5">
         <p className="text-sm font-extrabold text-slate-900">{e.kbq.question}</p>
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="text-[10px] font-bold text-slate-500">KPI:</span>
+          <span className="text-2xs font-bold text-slate-500">KPI:</span>
           {e.kbq.kpis.map(k => (
-            <span key={k} className="text-[10px] font-bold text-navy-700 bg-navy-50 border border-navy-200 rounded px-1.5 py-0.5">
+            <span key={k} className="text-2xs font-bold text-navy-700 bg-navy-50 border border-navy-200 rounded px-1.5 py-0.5">
               {k}
             </span>
           ))}
         </div>
       </div>
       <table className="w-full text-left text-xs">
-        <thead className="bg-slate-50/60 text-slate-500 uppercase text-[10px] font-bold tracking-widest">
+        <thead className="bg-slate-50/60 text-slate-500 uppercase text-2xs font-bold tracking-widest">
           <tr>
             <th className="px-4 py-2 w-56">Channel</th>
             <th className="px-4 py-2 w-32">Status</th>
@@ -109,7 +109,7 @@ const KbqOverview: React.FC<Props> = ({ brandId }) => {
               <tr key={r.scope.label}>
                 <td className="px-4 py-2.5 font-bold text-slate-800">{r.scope.label}</td>
                 <td className="px-4 py-2.5">
-                  <span className={`inline-flex items-center gap-1 text-[10px] font-bold border rounded-full px-2 py-0.5 ${st.cls}`}>
+                  <span className={`inline-flex items-center gap-1 text-2xs font-bold border rounded-full px-2 py-0.5 ${st.cls}`}>
                     <st.Icon className="w-3 h-3" />
                     {st.label}
                   </span>
@@ -122,7 +122,7 @@ const KbqOverview: React.FC<Props> = ({ brandId }) => {
                         <span
                           key={c}
                           title={kiteDimensionByCode(c)?.label}
-                          className={`text-[10px] font-mono font-bold rounded px-1.5 py-0.5 border ${
+                          className={`text-2xs font-mono font-bold rounded px-1.5 py-0.5 border ${
                             on
                               ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                               : 'bg-slate-100 text-slate-400 border-slate-200 line-through decoration-slate-300'
@@ -150,15 +150,15 @@ const KbqOverview: React.FC<Props> = ({ brandId }) => {
           <span className="font-extrabold">Business questions &amp; KPIs across every channel</span>
         </div>
         <div className="flex items-center gap-1.5">
-          <span className="inline-flex items-center gap-1 text-[10px] font-bold border rounded-full px-2 py-0.5 bg-white text-emerald-700 border-emerald-200">
+          <span className="inline-flex items-center gap-1 text-2xs font-bold border rounded-full px-2 py-0.5 bg-white text-emerald-700 border-emerald-200">
             <CheckCircle2 className="w-3 h-3" />
             {count('covered')} Covered
           </span>
-          <span className="inline-flex items-center gap-1 text-[10px] font-bold border rounded-full px-2 py-0.5 bg-white text-amber-700 border-amber-200">
+          <span className="inline-flex items-center gap-1 text-2xs font-bold border rounded-full px-2 py-0.5 bg-white text-amber-700 border-amber-200">
             <CircleDot className="w-3 h-3" />
             {count('partial')} Partial
           </span>
-          <span className="inline-flex items-center gap-1 text-[10px] font-bold border rounded-full px-2 py-0.5 bg-white text-slate-600 border-slate-200">
+          <span className="inline-flex items-center gap-1 text-2xs font-bold border rounded-full px-2 py-0.5 bg-white text-slate-600 border-slate-200">
             <Circle className="w-3 h-3" />
             {count('none')} Not tagged
           </span>
@@ -168,7 +168,7 @@ const KbqOverview: React.FC<Props> = ({ brandId }) => {
       <section className="space-y-3">
         <div className="flex items-center gap-2">
           <Layers className="w-4 h-4 text-navy-600" />
-          <span className="text-[11px] font-extrabold text-navy-800 uppercase tracking-wider">
+          <span className="text-2xs font-extrabold text-navy-800 uppercase tracking-wider">
             Cross-channel questions ({entries.core.length})
           </span>
           <span className="flex-1 h-px bg-navy-200" />
@@ -180,7 +180,7 @@ const KbqOverview: React.FC<Props> = ({ brandId }) => {
         <section className="space-y-3">
           <div className="flex items-center gap-2">
             <Layers className="w-4 h-4 text-purple-600" />
-            <span className="text-[11px] font-extrabold text-purple-800 uppercase tracking-wider">
+            <span className="text-2xs font-extrabold text-purple-800 uppercase tracking-wider">
               Channel-specific questions ({entries.channel.length})
             </span>
             <span className="flex-1 h-px bg-purple-200" />
@@ -269,10 +269,10 @@ const PlainOverview: React.FC<Props> = ({ brandId }) => {
         setHover({ code: d.code, label: d.label, top: r.bottom + 6, left });
       }}
       onMouseLeave={() => setHover(null)}
-      className={`inline-flex items-center gap-1 text-[11px] font-bold border rounded-lg px-2 py-0.5 cursor-default ${cls}`}
+      className={`inline-flex items-center gap-1 text-2xs font-bold border rounded-lg px-2 py-0.5 cursor-default ${cls}`}
     >
       {d.label}
-      <span className={`font-mono text-[9px] font-medium ${codeCls}`}>{d.code}</span>
+      <span className={`font-mono text-2xs font-medium ${codeCls}`}>{d.code}</span>
     </span>
   );
 
@@ -299,7 +299,7 @@ const PlainOverview: React.FC<Props> = ({ brandId }) => {
             <col />
             <col />
           </colgroup>
-          <thead className="bg-slate-50/60 text-slate-500 uppercase text-[10px] font-bold tracking-widest border-b border-slate-200">
+          <thead className="bg-slate-50/60 text-slate-500 uppercase text-2xs font-bold tracking-widest border-b border-slate-200">
             <tr>
               <th className="px-4 py-3">Channel</th>
               <th className="px-4 py-3">Tagged dimensions</th>
@@ -354,11 +354,11 @@ const PlainOverview: React.FC<Props> = ({ brandId }) => {
           style={{ position: 'fixed', top: hover.top, left: hover.left, width: 240 }}
           className="z-[60] pointer-events-none bg-white border border-slate-200 rounded-xl shadow-2xl overflow-hidden"
         >
-          <div className="px-3 py-2 bg-navy-600 text-white text-[10px] font-extrabold uppercase tracking-wider">
+          <div className="px-3 py-2 bg-navy-600 text-white text-2xs font-extrabold uppercase tracking-wider">
             {hover.label} <span className="font-mono font-medium opacity-70 normal-case">{hover.code}</span>
           </div>
-          <div className="px-3 py-2 text-[11px] text-slate-700 space-y-1">
-            <div className="text-[10px] text-slate-400">
+          <div className="px-3 py-2 text-2xs text-slate-700 space-y-1">
+            <div className="text-2xs text-slate-400">
               Available on {channelsWith(hover.code).length} of {SCOPES.length} channels
             </div>
             {channelsWith(hover.code).map(l => (
@@ -380,7 +380,7 @@ const PlainOverview: React.FC<Props> = ({ brandId }) => {
           className="z-50 bg-white border border-slate-200 rounded-xl shadow-2xl"
         >
           <div className="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-t-xl bg-navy-600 text-white">
-            <div className="text-[11px] font-extrabold uppercase tracking-wider">
+            <div className="text-2xs font-extrabold uppercase tracking-wider">
               {popRow.scope.label} · all available {ATTR_LABEL[pop.group].toLowerCase()}
               <span className="font-bold opacity-70"> ({popDims.length})</span>
             </div>
@@ -395,7 +395,7 @@ const PlainOverview: React.FC<Props> = ({ brandId }) => {
                 : chip(d, reachChipClass(d.code, DIM_GROUP_STYLE[pop.group].chip), reachCodeClass(d.code, DIM_GROUP_STYLE[pop.group].code))
             )}
           </div>
-          <div className="px-3.5 py-2 border-t border-slate-100 text-[10px] text-slate-400">
+          <div className="px-3.5 py-2 border-t border-slate-100 text-2xs text-slate-400">
             Greyed out = already tagged · navy = multi channel · amber = single channel. View only.
           </div>
         </div>
@@ -568,8 +568,8 @@ const AddTagsPicker: React.FC<{
         />
       </div>
       <div className="max-h-52 overflow-y-auto py-1">
-        {options.length === 0 && <p className="px-3 py-2 text-[11px] text-slate-400">All tags are already added.</p>}
-        {options.length > 0 && results.length === 0 && <p className="px-3 py-2 text-[11px] text-slate-400">No match.</p>}
+        {options.length === 0 && <p className="px-3 py-2 text-2xs text-slate-400">All tags are already added.</p>}
+        {options.length > 0 && results.length === 0 && <p className="px-3 py-2 text-2xs text-slate-400">No match.</p>}
         {results.map(({ item }) => (
           <label key={item} className="flex items-center gap-2 px-3 py-1.5 text-xs text-slate-700 hover:bg-slate-50 cursor-pointer">
             <input type="checkbox" checked={picked.includes(item)} onChange={() => toggle(item)} className="accent-navy-600" />
@@ -578,7 +578,7 @@ const AddTagsPicker: React.FC<{
         ))}
       </div>
       <div className="p-2 border-t border-slate-100 flex justify-end gap-2">
-        <button type="button" onClick={onClose} className="px-2.5 py-1 text-[11px] font-bold text-slate-500 rounded-lg hover:bg-slate-50">
+        <button type="button" onClick={onClose} className="px-2.5 py-1 text-2xs font-bold text-slate-500 rounded-lg hover:bg-slate-50">
           Cancel
         </button>
         <button
@@ -588,7 +588,7 @@ const AddTagsPicker: React.FC<{
             onAdd(picked);
             onClose();
           }}
-          className="px-2.5 py-1 text-[11px] font-bold text-white bg-navy-600 rounded-lg disabled:opacity-40"
+          className="px-2.5 py-1 text-2xs font-bold text-white bg-navy-600 rounded-lg disabled:opacity-40"
         >
           Add{picked.length ? ` (${picked.length})` : ''}
         </button>
@@ -604,7 +604,7 @@ const CATEGORY_ICON: Record<string, LucideIcon> = {
   'Content MDM': Database,
   'Journey Metadata': FileText,
 };
-const LTH = 'px-4 py-2.5 text-left text-[10px] font-semibold text-navy-800 uppercase tracking-wider';
+const LTH = 'px-4 py-2.5 text-left text-2xs font-semibold text-slate-500 uppercase tracking-wider';
 
 const LandscapeOverview: React.FC = () => {
   const [editing, setEditing] = useState(false);
@@ -686,7 +686,7 @@ const LandscapeOverview: React.FC = () => {
                             <span className="min-w-0 pt-0.5">
                               <span className="block text-[13px] font-bold text-slate-900 leading-tight">{group.category.replace('/ ', '/')}</span>
                               {group.rows.some(x => x.channel !== '-') && (
-                                <span className="block text-[11px] text-slate-400 mt-0.5">
+                                <span className="block text-2xs text-slate-400 mt-0.5">
                                   {group.rows.length} channel{group.rows.length === 1 ? '' : 's'}
                                 </span>
                               )}
@@ -702,7 +702,7 @@ const LandscapeOverview: React.FC = () => {
                           {tags.map(label => {
                             const rs = REACH_STYLE[reach[label] > 1 ? 'common' : 'unique'];
                             return (
-                              <span key={label} className={`inline-flex items-center gap-1 text-[11px] font-semibold border rounded-md px-2 py-0.5 ${rs.chip}`}>
+                              <span key={label} className={`inline-flex items-center gap-1 text-2xs font-semibold border rounded-md px-2 py-0.5 ${rs.chip}`}>
                                 {label}
                                 {editing && (
                                   <button type="button" aria-label={`Remove ${label}`} onClick={() => remove(key, label)} className="rounded hover:bg-black/10 p-0.5 -mr-1">
@@ -727,7 +727,7 @@ const LandscapeOverview: React.FC = () => {
                               <Plus className="w-3.5 h-3.5" />
                             </button>
                           )}
-                          {r.note && tags.length === 0 && !editing && <span className="text-[11px] text-slate-400 italic">{r.note}</span>}
+                          {r.note && tags.length === 0 && !editing && <span className="text-2xs text-slate-400 italic">{r.note}</span>}
                         </div>
                       </td>
                     </tr>

@@ -10,67 +10,48 @@ interface SidebarProps {
   onNavigate?: () => void;
 }
 
-/** The icon sits in a small rounded tile that fills with the brand colour when its page is open. */
-const IconTile: React.FC<{ icon: NavItem['icon']; active: boolean }> = ({ icon: Icon, active }) => (
-  <span
-    className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 transition ${
-      active ? 'bg-navy-600 text-white shadow-sm' : 'bg-slate-100 text-slate-500 group-hover:bg-white group-hover:text-navy-700'
-    }`}
-  >
-    <Icon className="w-4 h-4" />
-  </span>
-);
-
 const itemCls = (active: boolean) =>
-  `group flex items-center gap-3 px-2.5 py-2.5 rounded-xl text-sm font-semibold transition ${
-    active ? 'bg-navy-50 text-navy-800' : 'text-slate-600 hover:bg-slate-50 hover:text-navy-700'
+  `group flex items-center gap-2.5 min-h-9 py-1.5 px-2.5 rounded-xl text-[13px] font-medium transition-colors ${
+    active ? 'bg-navy-50 text-navy-900 font-semibold' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
   }`;
+const iconCls = (active: boolean) => `w-4 h-4 shrink-0 ${active ? 'text-navy-700' : 'text-slate-400 group-hover:text-slate-600'}`;
 
 const isUnder = (pathname: string, to: string) => pathname === to || pathname.startsWith(to + '/');
 const groupOf = (items: NavItem[], pathname: string) =>
   items.find(i => i.children?.some(c => isUnder(pathname, c.to)))?.label ?? null;
 
-/** A nav item with sub-items: a toggle row that expands to show them, each with its description. The main
- *  row stays the strongest element (filled icon, darker band); the open sub-page is marked more quietly. */
+/** A nav item with sub-items: a row that expands to show them, each with its description. */
 const NavGroup: React.FC<{ item: NavItem; expanded: boolean; onToggle: () => void }> = ({ item, expanded, onToggle }) => {
   const { pathname } = useLocation();
   const children = item.children || [];
   const childActive = children.some(c => isUnder(pathname, c.to));
+  const Icon = item.icon;
 
   return (
     <div>
-      <button
-        type="button"
-        onClick={onToggle}
-        aria-expanded={expanded}
-        className={`group flex w-full items-center gap-3 px-2.5 py-2.5 rounded-xl text-sm font-bold transition ${
-          childActive ? 'bg-navy-100 text-navy-900' : expanded ? 'bg-slate-50 text-navy-800' : 'text-slate-600 hover:bg-slate-50 hover:text-navy-700'
-        }`}
-      >
-        <IconTile icon={item.icon} active={childActive} />
+      <button type="button" onClick={onToggle} aria-expanded={expanded} className={`w-full ${itemCls(childActive)}`}>
+        <Icon className={iconCls(childActive)} />
         <span className="flex-1 text-left leading-snug">{item.label}</span>
-        <ChevronDown className={`w-4 h-4 shrink-0 transition-transform ${childActive ? 'text-navy-700' : 'text-slate-400'} ${expanded ? 'rotate-180' : ''}`} />
+        <ChevronDown className={`w-3.5 h-3.5 shrink-0 text-slate-400 transition-transform ${expanded ? 'rotate-180' : ''}`} />
       </button>
 
       {expanded && (
-        <div className="mt-1.5 mb-1 ml-7 pl-3 border-l-2 border-navy-100 space-y-1">
+        <div className="mt-0.5 mb-1 ml-[18px] pl-3 border-l border-slate-200 space-y-0.5">
           {children.map(({ to, label, description }) => (
             <NavLink
               key={to}
               to={to}
               end
               className={({ isActive }) =>
-                `relative block rounded-lg px-3 py-2 transition ${
-                  isActive ? 'bg-white text-navy-800 ring-1 ring-navy-200' : 'text-slate-500 hover:bg-slate-50 hover:text-navy-700'
-                }`
+                `relative block rounded-lg px-2.5 py-1.5 transition-colors ${isActive ? 'bg-navy-50 text-navy-900' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'}`
               }
             >
               {({ isActive }) => (
                 <>
                   {/* a short bar on the guide line marks the open sub-page */}
-                  {isActive && <span className="absolute -left-[14px] top-2 bottom-2 w-[3px] rounded-full bg-navy-600" />}
+                  {isActive && <span className="absolute -left-[13px] top-1.5 bottom-1.5 w-[2px] rounded-full bg-navy-600" />}
                   <span className={`block text-[13px] leading-snug ${isActive ? 'font-semibold' : 'font-medium'}`}>{label}</span>
-                  {description && <span className="block text-[11px] leading-snug mt-0.5 text-slate-400">{description}</span>}
+                  {description && <span className="block text-2xs leading-snug mt-0.5 text-slate-400">{description}</span>}
                 </>
               )}
             </NavLink>
@@ -95,7 +76,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ variant = 'desktop', onNavigat
     // a horizontal strip has no room for dropdowns: show a group's children inline instead
     const flat = items.flatMap(item => (item.children ? item.children : [item]));
     return (
-      <nav className="flex items-center gap-1 overflow-x-auto px-3 py-2 border-t border-slate-100 lg:hidden">
+      <nav className="flex items-center gap-1 overflow-x-auto px-3 py-2 border-t border-slate-200 lg:hidden">
         {flat.map(({ to, label, icon: Icon }) => (
           <NavLink
             key={to}
@@ -103,8 +84,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ variant = 'desktop', onNavigat
             end
             onClick={onNavigate}
             className={({ isActive }) =>
-              `flex items-center gap-1.5 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-bold transition ${
-                isActive ? 'bg-navy-600 text-white' : 'text-slate-600 hover:bg-slate-100'
+              `flex items-center gap-1.5 whitespace-nowrap px-2.5 h-8 rounded-lg text-xs font-semibold transition-colors ${
+                isActive ? 'bg-navy-50 text-navy-900' : 'text-slate-600 hover:bg-slate-100'
               }`
             }
           >
@@ -117,41 +98,41 @@ export const Sidebar: React.FC<SidebarProps> = ({ variant = 'desktop', onNavigat
   }
 
   return (
-    // a floating rounded card, inset from the window edge
-    <aside className="hidden lg:block lg:w-80 shrink-0 p-3 pr-0 min-h-0">
-      <div className="flex flex-col h-full bg-white/90 backdrop-blur border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
-        <div className="px-6 py-5 border-b border-slate-100">
-          <Link to={homePathFor(user.role)} className="flex items-center justify-center" title="Home">
-            <img src="/logo-full.png" alt="Tagging360 (DCTM)" className="h-20 w-auto" />
-          </Link>
-        </div>
-
-        <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-1.5" aria-label="Main">
-          {items.map(item =>
-            item.children ? (
-              <NavGroup
-                key={item.label}
-                item={item}
-                expanded={openGroup === item.label}
-                onToggle={() => setOpenGroup(g => (g === item.label ? null : item.label))}
-              />
-            ) : (
-              <NavLink key={item.to} to={item.to} className={({ isActive }) => itemCls(isActive)}>
-                {({ isActive }) => (
-                  <>
-                    <IconTile icon={item.icon} active={isActive} />
-                    <span className="leading-snug">{item.label}</span>
-                  </>
-                )}
-              </NavLink>
-            )
-          )}
-        </nav>
-
-        <div className="px-6 py-4 border-t border-slate-100 text-[10px] font-semibold text-slate-400 uppercase tracking-widest">
-          Digital Content Taxonomy &amp; Metadata
-        </div>
+    // a full-height panel along the left edge
+    <aside className="hidden lg:flex lg:flex-col w-64 shrink-0 bg-white border-r border-slate-200 min-h-0">
+      <div className="h-16 px-5 flex items-center border-b border-slate-200 shrink-0">
+        <Link to={homePathFor(user.role)} className="flex items-center gap-2.5" title="Home">
+          <img src="/logo-icon.png" alt="" className="h-8 w-auto" />
+          <span className="leading-tight">
+            <span className="block font-wordmark text-[17px] font-semibold text-navy-900">Tagging360</span>
+            <span className="block text-2xs text-slate-400">DCTM</span>
+          </span>
+        </Link>
       </div>
+
+      <nav className="flex-1 overflow-y-auto px-3 py-3 space-y-0.5" aria-label="Main">
+        {items.map(item =>
+          item.children ? (
+            <NavGroup
+              key={item.label}
+              item={item}
+              expanded={openGroup === item.label}
+              onToggle={() => setOpenGroup(g => (g === item.label ? null : item.label))}
+            />
+          ) : (
+            <NavLink key={item.to} to={item.to} className={({ isActive }) => itemCls(isActive)}>
+              {({ isActive }) => (
+                <>
+                  <item.icon className={iconCls(isActive)} />
+                  <span className="leading-snug">{item.label}</span>
+                </>
+              )}
+            </NavLink>
+          )
+        )}
+      </nav>
+
+      <div className="px-5 py-3 border-t border-slate-200 text-2xs text-slate-400">Digital Content Taxonomy &amp; Metadata</div>
     </aside>
   );
 };

@@ -26,7 +26,7 @@ export const DictionaryPage: React.FC = () => {
   return (
     <div className="space-y-5 text-slate-900">
       <div>
-        <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">
+        <h1 className="text-2xl font-semibold text-slate-900 tracking-tight">
           <BookOpen />
           Dictionary and Templates
         </h1>

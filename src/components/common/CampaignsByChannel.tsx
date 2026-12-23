@@ -14,6 +14,7 @@ import { campaignIdOf, campaignDates, tacticCode, hasTactic, isApproved, statusL
 import { ConfirmDialog } from './ConfirmDialog';
 import { Pagination, usePaged, useFitRows } from './Pagination';
 import { CampaignFlag, STATUS_BADGE } from './StatusFlags';
+import { Badge, Card, EmptyState, fieldClass, buttonClass } from '../ui';
 
 export type CampaignStatusFilter = 'all' | 'draft' | 'submitted' | 'approved' | 'rejected' | 'notactic';
 
@@ -45,7 +46,7 @@ export function matchesStatus(c: CampaignTaxonomy, f: CampaignStatusFilter): boo
 
 const Row: React.FC<{ label: string; children: React.ReactNode; mono?: boolean }> = ({ label, children, mono }) => (
   <div className="grid grid-cols-3 gap-3 py-2 border-b border-slate-100 last:border-0">
-    <div className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">{label}</div>
+    <div className="text-xs text-slate-500">{label}</div>
     <div className={`col-span-2 text-xs text-slate-900 break-words ${mono ? 'font-mono' : 'font-medium'}`}>
       {children ?? <span className="text-slate-300">-</span>}
     </div>
@@ -55,7 +56,7 @@ const Row: React.FC<{ label: string; children: React.ReactNode; mono?: boolean }
 const Section: React.FC<{ title: string; action?: React.ReactNode; children: React.ReactNode }> = ({ title, action, children }) => (
   <div className="space-y-0.5">
     <div className="flex items-center gap-3 pt-2">
-      <h4 className="text-xs font-extrabold text-slate-900">{title}</h4>
+      <h4 className="text-[13px] font-semibold text-slate-900">{title}</h4>
       {action}
     </div>
     <div>{children}</div>
@@ -91,7 +92,7 @@ const TacticItem: React.FC<{
               <span className="text-slate-400 font-normal"> · </span>
               {t.tactic?.publisher || 'Publisher not set'}
             </div>
-            <div className="text-[10px] font-mono text-slate-500 truncate">
+            <div className="text-2xs font-mono text-slate-500 truncate">
               <span className="font-bold text-navy-700">{tacticCode(t)}</span>
               {t.assetId && <span> · {t.assetId}</span>}
             </div>
@@ -102,7 +103,7 @@ const TacticItem: React.FC<{
             <button
               type="button"
               onClick={onDelete}
-              className="flex items-center gap-1 text-[10px] font-bold text-red-700 bg-white hover:bg-red-50 border border-red-200 rounded-lg px-2 py-1 transition"
+              className="flex items-center gap-1 text-2xs font-bold text-red-700 bg-white hover:bg-red-50 border border-red-200 rounded-lg px-2 py-1 transition"
             >
               <Trash2 className="w-3 h-3" /> Delete
             </button>
@@ -111,7 +112,7 @@ const TacticItem: React.FC<{
             <button
               type="button"
               onClick={onEdit}
-              className="flex items-center gap-1 text-[10px] font-bold text-slate-600 bg-white hover:bg-slate-100 border border-slate-200 rounded-lg px-2 py-1 transition"
+              className="flex items-center gap-1 text-2xs font-bold text-slate-600 bg-white hover:bg-slate-100 border border-slate-200 rounded-lg px-2 py-1 transition"
             >
               <Pencil className="w-3 h-3" /> Edit tactic
             </button>
@@ -154,7 +155,7 @@ const TacticItem: React.FC<{
               <button
                 type="button"
                 onClick={onUtm}
-                className="flex items-center gap-1.5 text-[11px] font-bold text-white bg-navy-600 hover:bg-navy-700 rounded-lg px-3.5 py-1.5 transition shadow-sm"
+                className="flex items-center gap-1.5 text-2xs font-bold text-white bg-navy-600 hover:bg-navy-700 rounded-lg px-3.5 py-1.5 transition shadow-sm"
               >
                 <Link2 className="w-3.5 h-3.5" /> Open with UTM Generator
               </button>
@@ -187,7 +188,7 @@ const PlacementItem: React.FC<{ placement: Placement; tactics: CampaignTaxonomy[
             {pl.fields.publisher || 'Publisher not set'}
             {pl.fields.tacticType && <span className="text-slate-500 font-medium"> · {pl.fields.tacticType}</span>}
           </div>
-          <div className="text-[10px] font-mono text-slate-500 truncate">
+          <div className="text-2xs font-mono text-slate-500 truncate">
             <span className="font-bold text-navy-700">{pl.placementId}</span>
             <span> · {tactics.length} tactic{tactics.length === 1 ? '' : 's'}</span>
           </div>
@@ -198,14 +199,14 @@ const PlacementItem: React.FC<{ placement: Placement; tactics: CampaignTaxonomy[
             <button
               type="button"
               onClick={onDelete}
-              className="flex items-center gap-1 text-[10px] font-bold text-red-700 bg-white hover:bg-red-50 border border-red-200 rounded-lg px-2 py-1 transition"
+              className="flex items-center gap-1 text-2xs font-bold text-red-700 bg-white hover:bg-red-50 border border-red-200 rounded-lg px-2 py-1 transition"
             >
               <Trash2 className="w-3 h-3" /> Delete
             </button>
             <button
               type="button"
               onClick={onEdit}
-              className="flex items-center gap-1 text-[10px] font-bold text-slate-600 bg-white hover:bg-slate-100 border border-slate-200 rounded-lg px-2 py-1 transition"
+              className="flex items-center gap-1 text-2xs font-bold text-slate-600 bg-white hover:bg-slate-100 border border-slate-200 rounded-lg px-2 py-1 transition"
             >
               <Pencil className="w-3 h-3" /> Edit placement
             </button>
@@ -277,13 +278,13 @@ export const CampaignDetailModal: React.FC<{
           <div className="min-w-0">
             <div className="flex items-center gap-2">
               <span
-                className={`text-[10px] font-bold px-2 py-0.5 rounded-full border uppercase tracking-wider ${
+                className={`text-2xs font-semibold px-2 py-0.5 rounded-full border capitalize ${
                   STATUS_BADGE[c.status] || STATUS_BADGE.draft
                 }`}
               >
                 {statusLabel(c.status)}
               </span>
-              <span className="text-[11px] font-mono text-slate-500">{c.complianceScore}% compliant</span>
+              <span className="text-2xs font-mono text-slate-500">{c.complianceScore}% compliant</span>
             </div>
             <h3 className="text-base font-extrabold text-slate-900 mt-1 truncate">{c.campaignName}</h3>
           </div>
@@ -296,12 +297,12 @@ export const CampaignDetailModal: React.FC<{
         <div className="p-5 overflow-y-auto space-y-4">
           {/* Taxonomy string */}
           <div className="bg-slate-900 rounded-xl p-3 space-y-1.5">
-            <span className="text-[10px] text-slate-400 font-semibold uppercase tracking-wider">Campaign Name taxonomy string</span>
+            <span className="text-2xs text-slate-400 font-semibold">Campaign Name taxonomy string</span>
             <div className="flex items-start justify-between gap-2">
               <code className="text-xs font-mono font-bold text-navy-300 break-all">{c.taxonomyString}</code>
               <button
                 onClick={copy}
-                className="shrink-0 flex items-center gap-1 text-[10px] font-bold text-slate-300 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg px-2 py-1"
+                className="shrink-0 flex items-center gap-1 text-2xs font-bold text-slate-300 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg px-2 py-1"
               >
                 {copied ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
                 {copied ? 'Copied' : 'Copy'}
@@ -335,7 +336,7 @@ export const CampaignDetailModal: React.FC<{
                       <button
                         type="button"
                         onClick={() => navigate(`/campaigns/${rootCampaignId(c)}/placement`)}
-                        className="shrink-0 flex items-center gap-1 text-[10px] font-bold text-slate-600 bg-white hover:bg-slate-100 border border-slate-200 rounded-lg px-2 py-1 transition"
+                        className="shrink-0 flex items-center gap-1 text-2xs font-bold text-slate-600 bg-white hover:bg-slate-100 border border-slate-200 rounded-lg px-2 py-1 transition"
                       >
                         <Plus className="w-3 h-3" /> Add placement
                       </button>
@@ -366,7 +367,7 @@ export const CampaignDetailModal: React.FC<{
                     <button
                       type="button"
                       onClick={() => navigate(`/campaigns/${c.id}/tactic${hasTactic(c) ? '?new=1' : ''}`)}
-                      className="shrink-0 flex items-center gap-1 text-[10px] font-bold text-slate-600 bg-white hover:bg-slate-100 border border-slate-200 rounded-lg px-2 py-1 transition"
+                      className="shrink-0 flex items-center gap-1 text-2xs font-bold text-slate-600 bg-white hover:bg-slate-100 border border-slate-200 rounded-lg px-2 py-1 transition"
                     >
                       <Plus className="w-3 h-3" /> Add tactic
                     </button>
@@ -477,7 +478,7 @@ export const CampaignDetailModal: React.FC<{
                   <button
                     type="button"
                     onClick={() => setConfirmDel({ kind: 'campaign' })}
-                    className="flex items-center gap-1.5 text-[11px] font-bold text-red-700 bg-white hover:bg-red-50 border border-red-200 rounded-lg px-3 py-1.5 transition mr-auto"
+                    className="flex items-center gap-1.5 text-2xs font-bold text-red-700 bg-white hover:bg-red-50 border border-red-200 rounded-lg px-3 py-1.5 transition mr-auto"
                   >
                     <Trash2 className="w-3.5 h-3.5" /> Delete campaign
                   </button>
@@ -485,7 +486,7 @@ export const CampaignDetailModal: React.FC<{
                 <button
                   type="button"
                   onClick={() => navigate(`/campaigns/${c.id}/edit`)}
-                  className="flex items-center gap-1.5 text-[11px] font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 transition"
+                  className="flex items-center gap-1.5 text-2xs font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 transition"
                 >
                   <Pencil className="w-3.5 h-3.5" /> Edit campaign
                 </button>
@@ -493,7 +494,7 @@ export const CampaignDetailModal: React.FC<{
                 <button
                   type="button"
                   onClick={() => navigate(`/campaigns/${c.id}/tactic`)}
-                  className="flex items-center gap-1.5 text-[11px] font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 transition"
+                  className="flex items-center gap-1.5 text-2xs font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 transition"
                 >
                   <Pencil className="w-3.5 h-3.5" /> {hasTactic(c) ? 'Edit tactic' : 'Add tactic'}
                 </button>
@@ -501,7 +502,7 @@ export const CampaignDetailModal: React.FC<{
                 <button
                   type="button"
                   onClick={() => navigate(`/campaigns/new?clone=${c.id}`)}
-                  className="flex items-center gap-1.5 text-[11px] font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 transition"
+                  className="flex items-center gap-1.5 text-2xs font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 transition"
                 >
                   <CopyPlus className="w-3.5 h-3.5" /> Clone
                 </button>
@@ -511,7 +512,7 @@ export const CampaignDetailModal: React.FC<{
             <button
               type="button"
               onClick={() => navigate(`/utm?tactic=${c.id}`)}
-              className="flex items-center gap-1.5 text-[11px] font-bold text-white bg-navy-600 hover:bg-navy-700 rounded-lg px-3.5 py-1.5 transition shadow-sm"
+              className="flex items-center gap-1.5 text-2xs font-bold text-white bg-navy-600 hover:bg-navy-700 rounded-lg px-3.5 py-1.5 transition shadow-sm"
             >
               <Link2 className="w-3.5 h-3.5" /> Open with UTM Generator
             </button>
@@ -626,7 +627,7 @@ export const CampaignList: React.FC<Props> = ({ campaigns: allRecords, statusFil
             onChange={e => setQuery(e.target.value)}
             placeholder="Search campaigns…"
             aria-label="Search campaigns"
-            className="w-full bg-white border border-slate-300 rounded-xl pl-9 pr-3 py-2 text-xs font-medium text-slate-900 focus:outline-none focus:border-navy-500 shadow-sm"
+            className={fieldClass(false, 'pl-9')}
           />
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -638,14 +639,14 @@ export const CampaignList: React.FC<Props> = ({ campaigns: allRecords, statusFil
                 key={f.key}
                 onClick={() => onStatusFilterChange(f.key)}
                 aria-pressed={active}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition ${
+                className={`inline-flex items-center h-8 px-3 rounded-full text-xs font-semibold border transition-colors ${
                   active
-                    ? 'bg-navy-600 text-white border-navy-600'
-                    : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300'
+                    ? 'bg-navy-50 text-navy-900 border-navy-300'
+                    : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300 hover:text-slate-900'
                 }`}
               >
                 {f.label}
-                <span className={`ml-1.5 ${active ? 'text-navy-100' : 'text-slate-400'}`}>{count}</span>
+                <span className={`ml-1.5 ${active ? 'text-navy-600' : 'text-slate-400'}`}>{count}</span>
               </button>
             );
           })}
@@ -653,43 +654,48 @@ export const CampaignList: React.FC<Props> = ({ campaigns: allRecords, statusFil
       </div>
 
       {visible.length === 0 ? (
-        <div className="bg-white border border-slate-200 rounded-2xl p-10 text-center text-sm text-slate-400">
-          <Inbox className="w-8 h-8 mx-auto mb-2 text-slate-300" />
-          {query.trim() ? `No campaigns match “${query.trim()}”.` : 'No campaigns in this view.'}
-        </div>
+        <Card padded={false}>
+          <EmptyState
+            icon={<Inbox className="w-5 h-5" />}
+            title={query.trim() ? `No campaigns match “${query.trim()}”` : 'No campaigns in this view'}
+            description={query.trim() ? 'Try a shorter search, or another status.' : 'Pick another status above.'}
+          />
+        </Card>
       ) : (
-        <div ref={listRef} className="bg-white border border-slate-200 rounded-2xl shadow-sm p-3 space-y-2">
+        <div ref={listRef} className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+          <div className="divide-y divide-slate-100">
           {paged.items.map(c => (
             <div
               key={c.id}
               data-row
-              className="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl pr-2 hover:border-navy-300 hover:bg-white transition"
+              className="group flex items-center gap-2 pr-3 hover:bg-slate-100 transition-colors"
             >
               <button
                 type="button"
                 onClick={() => setDetail(c)}
                 title="View full campaign details"
-                className="flex-1 min-w-0 flex items-center justify-between gap-3 px-3 py-2 text-left"
+                className="flex-1 min-w-0 flex items-center justify-between gap-3 pl-4 pr-1 py-2.5 text-left"
               >
                 <div className="min-w-0">
-                  <div className="text-xs font-bold text-slate-900 truncate">
+                  <div className="text-[13px] font-semibold text-slate-900 truncate group-hover:text-navy-800">
                     {brandName(c.brandId)} <span className="text-slate-400 font-normal">·</span> {c.campaignName}
                   </div>
                   {/* the campaign's name as per the taxonomy (client: the system ID and the quarter add nothing here) */}
-                  <div className="text-[10px] font-mono font-semibold text-navy-700 truncate" title={c.taxonomyString}>
+                  <div className="text-2xs font-mono text-slate-500 truncate mt-0.5" title={c.taxonomyString}>
                     {c.taxonomyString}
                   </div>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
                   <Cm360StateBadge state={cm360States[c.id]?.state} />
                   <CampaignFlag status={c.status} plain />
-                  {isApproved(c.status) && <span
-                    title={tacticsOf(c).map(tacticCode).join(', ') || 'Tactics created for this campaign'}
-                    className="text-[9px] leading-4 font-bold px-1.5 py-px rounded-full border border-slate-200 bg-white text-slate-600 uppercase tracking-wide whitespace-nowrap"
-                  >
-                    {tacticCount(c)} {tacticCount(c) === 1 ? 'tactic' : 'tactics'}
-                  </span>}
-                  <ChevronRight className="w-4 h-4 text-slate-300" />
+                  {isApproved(c.status) && (
+                    <span title={tacticsOf(c).map(tacticCode).join(', ') || 'Tactics created for this campaign'}>
+                      <Badge>
+                        {tacticCount(c)} {tacticCount(c) === 1 ? 'tactic' : 'tactics'}
+                      </Badge>
+                    </span>
+                  )}
+                  <ChevronRight className="w-4 h-4 text-slate-300 group-hover:text-slate-500" />
                 </div>
               </button>
               {isAgency && (
@@ -699,7 +705,7 @@ export const CampaignList: React.FC<Props> = ({ campaigns: allRecords, statusFil
                     onClick={() => navigate(`/campaigns/${c.id}/edit`)}
                     title="Edit this campaign"
                     aria-label={`Edit campaign ${c.campaignName}`}
-                    className="flex items-center gap-1 text-[10px] font-bold text-slate-600 bg-white hover:bg-slate-100 border border-slate-200 rounded-lg px-2 py-1 transition"
+                    className={buttonClass('secondary', 'xs')}
                   >
                     <Pencil className="w-3 h-3" />
                     <span className="hidden md:inline">Edit campaign</span>
@@ -709,7 +715,7 @@ export const CampaignList: React.FC<Props> = ({ campaigns: allRecords, statusFil
                     onClick={() => navigate(`/campaigns/new?clone=${c.id}`)}
                     title="Clone this campaign (tactics are not copied)"
                     aria-label={`Clone ${c.campaignName}`}
-                    className="w-7 h-7 flex items-center justify-center text-slate-500 hover:text-navy-700 bg-white hover:bg-slate-100 border border-slate-200 rounded-lg transition"
+                    className={buttonClass('secondary', 'icon-xs')}
                   >
                     <CopyPlus className="w-3.5 h-3.5" />
                   </button>
@@ -717,7 +723,10 @@ export const CampaignList: React.FC<Props> = ({ campaigns: allRecords, statusFil
               )}
             </div>
           ))}
-          <Pagination {...paged} noun="campaigns" onPage={paged.setPage} />
+          </div>
+          <div className="px-4 py-1 border-t border-slate-100">
+            <Pagination {...paged} noun="campaigns" onPage={paged.setPage} />
+          </div>
         </div>
       )}
 

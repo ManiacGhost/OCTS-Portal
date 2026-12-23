@@ -18,6 +18,7 @@ import {
   LayoutGrid,
   Layers,
   Braces,
+  FolderOpen,
   LucideIcon,
 } from 'lucide-react';
 import { UserRole } from '../../types';
@@ -50,6 +51,7 @@ export const NAV_ITEMS: NavItem[] = [
       { to: '/tactics/new', label: 'Tactic Creation', icon: Layers, roles: ['agency', 'marketer'], description: 'Add a tactic to an approved campaign' },
       { to: '/placements', label: 'Placement Creation', icon: LayoutGrid, roles: ['agency', 'marketer'], description: 'Placements of a campaign\'s tactics' },
       { to: '/creatives', label: 'Creatives', icon: Image, roles: LAUNCHER_ROLES, description: 'Creatives to add to tactics' },
+      { to: '/assets', label: 'Asset Library', icon: FolderOpen, roles: LAUNCHER_ROLES, description: 'Banners and files creatives use' },
       { to: '/utm', label: 'UTM Generator', icon: Link, roles: LAUNCHER_ROLES, description: 'Tracking link for a saved tactic' },
       { to: '/payload-builder', label: 'Payload Builder', icon: Braces, roles: LAUNCHER_ROLES, description: 'Campaign payloads for any system' },
     ],

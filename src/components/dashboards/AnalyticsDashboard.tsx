@@ -120,7 +120,7 @@ export const AnalyticsDashboard: React.FC = () => {
                       ></div>
                     </div>
 
-                    <div className="flex items-center justify-between text-[11px] text-slate-500 pt-0.5 font-medium">
+                    <div className="flex items-center justify-between text-2xs text-slate-500 pt-0.5 font-medium">
                       <span>Flagged Errors: {plat.errorCount}</span>
                       <span className="text-slate-400 font-mono">Synced Realtime</span>
                     </div>
@@ -173,7 +173,7 @@ export const AnalyticsDashboard: React.FC = () => {
 
             <div className="overflow-x-auto border border-slate-200 rounded-xl">
               <table className="w-full text-left text-xs text-slate-700">
-                <thead className="bg-slate-50 text-slate-500 uppercase text-[10px] font-bold tracking-widest border-b border-slate-200">
+                <thead className="bg-slate-50 text-slate-500 uppercase text-2xs font-bold tracking-widest border-b border-slate-200">
                   <tr>
                     <th className="p-3">Agency Name</th>
                     <th className="p-3">Campaigns Submitted</th>
@@ -190,7 +190,7 @@ export const AnalyticsDashboard: React.FC = () => {
                       <td className="p-3 font-mono text-navy-700 font-extrabold">{ag.complianceScore}%</td>
                       <td className="p-3 font-mono text-amber-700 font-bold">{ag.flaggedErrors}</td>
                       <td className="p-3">
-                        <span className="text-[10px] bg-navy-50 text-navy-700 font-bold px-2 py-0.5 rounded border border-navy-200 uppercase tracking-wider">
+                        <span className="text-2xs bg-navy-50 text-navy-700 font-bold px-2 py-0.5 rounded border border-navy-200 uppercase tracking-wider">
                           PASSED AUDIT
                         </span>
                       </td>
@@ -238,7 +238,7 @@ export const AnalyticsDashboard: React.FC = () => {
                   <p className="text-xs text-slate-800 font-bold">
                     {disc.issueType}
                   </p>
-                  <div className="text-[10px] text-slate-500 font-mono">
+                  <div className="text-2xs text-slate-500 font-mono">
                     Detected: {disc.detectedAt}
                   </div>
                 </div>

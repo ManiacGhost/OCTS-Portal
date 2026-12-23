@@ -169,7 +169,7 @@ export const LauncherPage: React.FC = () => {
               <div className="flex items-center gap-3">
                 <img src="/logo-full.png" alt="Tagging360" className="h-20 w-auto brightness-0 invert drop-shadow-lg" />
                 <div>
-                  <div className="text-[10px] text-navy-100 font-bold uppercase tracking-widest">
+                  <div className="text-2xs text-navy-100 font-bold uppercase tracking-widest">
                     Digital Content Taxonomy &amp; Metadata
                   </div>
                 </div>
@@ -193,7 +193,7 @@ export const LauncherPage: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => setBrandPickerOpen(true)}
-                      className="text-[11px] font-bold text-navy-700 bg-navy-50 hover:bg-navy-100 border border-navy-200 rounded-lg px-2.5 py-1 transition"
+                      className="text-2xs font-bold text-navy-700 bg-navy-50 hover:bg-navy-100 border border-navy-200 rounded-lg px-2.5 py-1 transition"
                     >
                       Change brand
                     </button>
@@ -233,7 +233,7 @@ export const LauncherPage: React.FC = () => {
                     <Icon className="w-5 h-5" />
                   </div>
                   {soon && (
-                    <span className="whitespace-nowrap text-[9px] font-bold uppercase tracking-wide text-slate-500 bg-slate-100 border border-slate-200 rounded-full px-2 py-0.5">
+                    <span className="whitespace-nowrap text-2xs font-bold uppercase tracking-wide text-slate-500 bg-slate-100 border border-slate-200 rounded-full px-2 py-0.5">
                       Coming soon
                     </span>
                   )}

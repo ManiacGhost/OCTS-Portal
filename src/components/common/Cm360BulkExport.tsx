@@ -26,7 +26,7 @@ export function useExportData() {
 export const Cm360StateBadge: React.FC<{ state?: ExportState }> = ({ state }) => {
   if (!state || state === 'never') return null;
   const s = EXPORT_STATE_LABEL[state];
-  return <span className={`text-[9px] leading-4 font-bold px-1.5 py-px rounded-full border uppercase tracking-wide whitespace-nowrap ${s.cls}`}>{s.label}</span>;
+  return <span className={`text-2xs leading-4 font-semibold px-1.5 py-px rounded-full border uppercase tracking-wide whitespace-nowrap ${s.cls}`}>{s.label}</span>;
 };
 
 /**
@@ -79,10 +79,10 @@ export const Cm360BulkExportDialog: React.FC<{ onClose: () => void }> = ({ onClo
 
   return (
     <div className="fixed inset-0 z-[130] bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Export to CM360">
-      <div className="bg-white border border-slate-200 rounded-2xl w-full max-w-3xl max-h-[88vh] shadow-2xl flex flex-col">
+      <div className="bg-white border border-slate-200 rounded-2xl w-full max-w-3xl max-h-[88vh] shadow-xl flex flex-col">
         <div className="flex items-start justify-between gap-3 px-6 pt-5 pb-3 border-b border-slate-100">
           <div>
-            <h3 className="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+            <h3 className="text-base font-semibold text-slate-900 flex items-center gap-2">
               <CloudUpload className="w-5 h-5 text-[#1a73e8]" /> Export to CM360
             </h3>
             <p className="text-xs text-slate-500 mt-0.5">
@@ -94,7 +94,7 @@ export const Cm360BulkExportDialog: React.FC<{ onClose: () => void }> = ({ onClo
           </button>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 px-6 py-2.5 text-[11px] border-b border-slate-100">
+        <div className="flex flex-wrap items-center gap-2 px-6 py-2.5 text-2xs border-b border-slate-100">
           <span className="font-bold text-slate-600">Select:</span>
           <button type="button" disabled={running} onClick={() => setPicked(approved.map(c => c.id))} className="font-bold text-navy-600 hover:underline">All ({approved.length})</button>
           <button type="button" disabled={running} onClick={() => setPicked(approved.filter(needs).map(c => c.id))} className="font-bold text-navy-600 hover:underline">
@@ -116,21 +116,21 @@ export const Cm360BulkExportDialog: React.FC<{ onClose: () => void }> = ({ onClo
                   <span className="block text-xs font-bold text-slate-900 truncate">
                     <span className="font-mono text-navy-700">{campaignIdOf(c)}</span> · {c.campaignName}
                   </span>
-                  <span className="block text-[11px] mt-0.5">
+                  <span className="block text-2xs mt-0.5">
                     {r ? outcome(r) : current === c.id ? (
                       <span className="inline-flex items-center gap-1 text-[#1a73e8]"><Loader2 className="w-3.5 h-3.5 animate-spin" /> Exporting…</span>
                     ) : running && picked.includes(c.id) ? (
                       <span className="text-slate-400">Waiting</span>
                     ) : (
-                      <span className={`inline-block text-[9px] leading-4 font-bold px-1.5 py-px rounded-full border uppercase tracking-wide ${EXPORT_STATE_LABEL[st].cls}`}>{EXPORT_STATE_LABEL[st].label}</span>
+                      <span className={`inline-block text-2xs leading-4 font-semibold px-1.5 py-px rounded-full border uppercase tracking-wide ${EXPORT_STATE_LABEL[st].cls}`}>{EXPORT_STATE_LABEL[st].label}</span>
                     )}
                   </span>
                   {r && r.errors.length > 0 && (
-                    <span className="block mt-1 text-[10px] font-mono text-red-700">{r.errors.slice(0, 3).join(' · ')}{r.errors.length > 3 ? ' …' : ''}</span>
+                    <span className="block mt-1 text-2xs font-mono text-red-700">{r.errors.slice(0, 3).join(' · ')}{r.errors.length > 3 ? ' …' : ''}</span>
                   )}
                 </span>
                 {r?.cm360CampaignId && (
-                  <a href={cm360CampaignUrl(r.cm360CampaignId)} target="_blank" rel="noreferrer" onClick={e => e.stopPropagation()} className="shrink-0 inline-flex items-center gap-1 text-[11px] font-bold text-[#1a73e8] hover:underline">
+                  <a href={cm360CampaignUrl(r.cm360CampaignId)} target="_blank" rel="noreferrer" onClick={e => e.stopPropagation()} className="shrink-0 inline-flex items-center gap-1 text-2xs font-bold text-[#1a73e8] hover:underline">
                     Open <ExternalLink className="w-3 h-3" />
                   </a>
                 )}
@@ -140,7 +140,7 @@ export const Cm360BulkExportDialog: React.FC<{ onClose: () => void }> = ({ onClo
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-4 border-t border-slate-100">
-          <p className="text-[11px] text-slate-500">
+          <p className="text-2xs text-slate-500">
             {done
               ? `Done: ${total.created} created · ${total.updated} updated · ${total.archived} archived · ${total.skipped} skipped (no changes) · ${total.errors} error${total.errors === 1 ? '' : 's'} · ${total.calls} API calls`
               : `Runs one campaign at a time through the CM360 pipeline.`}

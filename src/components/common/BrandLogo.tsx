@@ -41,7 +41,7 @@ export const BrandLogo: React.FC<{ brand: Brand; size?: 'sm' | 'md' | 'lg'; clas
     <span className={`inline-flex items-center gap-2 ${className}`}>
       <span
         aria-hidden="true"
-        className={`${size === 'lg' ? 'w-12 h-12 text-xl rounded-xl' : 'w-6 h-6 text-[11px] rounded-lg'} ${
+        className={`${size === 'lg' ? 'w-12 h-12 text-xl rounded-xl' : 'w-6 h-6 text-2xs rounded-lg'} ${
           ACCENT[brand.code] || 'bg-slate-600'
         } text-white font-extrabold flex items-center justify-center`}
       >

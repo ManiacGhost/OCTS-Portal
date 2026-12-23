@@ -38,7 +38,7 @@ export const Cm360SyncPanel: React.FC<{ campaign: CampaignTaxonomy }> = ({ campa
     <div className="border border-[#c6dafc] bg-[#f6f9fe] rounded-xl p-4 space-y-3">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#1a73e8] uppercase tracking-wider">
+          <div className="flex items-center gap-1.5 text-2xs font-semibold text-[#1a73e8] uppercase tracking-wider">
             <CloudUpload className="w-3.5 h-3.5" /> Campaign Manager 360
           </div>
           <p className="text-xs text-slate-600 mt-1">
@@ -90,7 +90,7 @@ export const Cm360SyncPanel: React.FC<{ campaign: CampaignTaxonomy }> = ({ campa
             </span>
           </div>
           {last.errors.length > 0 && (
-            <ul className="mt-1.5 space-y-0.5 font-mono text-[11px]">
+            <ul className="mt-1.5 space-y-0.5 font-mono text-2xs">
               {last.errors.map((e, i) => (
                 <li key={i}>{e}</li>
               ))}
@@ -98,7 +98,7 @@ export const Cm360SyncPanel: React.FC<{ campaign: CampaignTaxonomy }> = ({ campa
           )}
         </div>
       )}
-      <p className="text-[10px] text-slate-400">CM360 API: {CM360_API_BASE}</p>
+      <p className="text-2xs text-slate-400">CM360 API: {CM360_API_BASE}</p>
     </div>
   );
 };

@@ -5,7 +5,7 @@ import { TaxonomyCodeGenerator } from '../components/common/TaxonomyCodeGenerato
 export const UtmGeneratorPage: React.FC = () => (
   <div className="space-y-5">
     <div>
-      <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">
+      <h1 className="text-2xl font-semibold text-slate-900 tracking-tight">
         <Link2 />
         UTM Generator
       </h1>

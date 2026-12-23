@@ -291,7 +291,7 @@ export const SuperAdminDashboard: React.FC = () => {
         >
           <Building2 className="w-4 h-4" />
           <span>Onboard & Manage Agencies</span>
-          <span className="bg-white/20 px-1.5 py-0.5 rounded-full text-[10px]">{agencies.length}</span>
+          <span className="bg-white/20 px-1.5 py-0.5 rounded-full text-2xs">{agencies.length}</span>
         </button>
 
         <button
@@ -302,7 +302,7 @@ export const SuperAdminDashboard: React.FC = () => {
         >
           <UserPlus className="w-4 h-4" />
           <span>Marketer/Admin Directory & Creation</span>
-          <span className="bg-white/20 px-1.5 py-0.5 rounded-full text-[10px]">{marketersList.length}</span>
+          <span className="bg-white/20 px-1.5 py-0.5 rounded-full text-2xs">{marketersList.length}</span>
         </button>
 
         <button
@@ -313,7 +313,7 @@ export const SuperAdminDashboard: React.FC = () => {
         >
           <BarChart3 className="w-4 h-4" />
           <span>Analytics Team Directory</span>
-          <span className="bg-white/20 px-1.5 py-0.5 rounded-full text-[10px]">{analyticsList.length}</span>
+          <span className="bg-white/20 px-1.5 py-0.5 rounded-full text-2xs">{analyticsList.length}</span>
         </button>
 
         <button
@@ -374,7 +374,7 @@ export const SuperAdminDashboard: React.FC = () => {
             {/* Agencies Table */}
             <div className="overflow-x-auto border border-slate-200 rounded-xl">
               <table className="w-full text-left text-xs text-slate-700">
-                <thead className="bg-slate-50 text-slate-500 uppercase text-[10px] font-bold tracking-widest border-b border-slate-200">
+                <thead className="bg-slate-50 text-slate-500 uppercase text-2xs font-bold tracking-widest border-b border-slate-200">
                   <tr>
                     <th className="p-3">Agency Name & Code</th>
                     <th className="p-3">Primary Contact & Email</th>
@@ -391,16 +391,16 @@ export const SuperAdminDashboard: React.FC = () => {
                       <td className="p-3">
                         <div className="font-bold text-slate-900 flex items-center gap-2">
                           <span>{agency.name}</span>
-                          <span className="bg-navy-100 text-navy-800 font-mono text-[10px] px-2 py-0.5 rounded-md font-bold">
+                          <span className="bg-navy-100 text-navy-800 font-mono text-2xs px-2 py-0.5 rounded-md font-bold">
                             {agency.code}
                           </span>
                         </div>
-                        <div className="text-[11px] text-slate-500">Onboarded: {agency.onboardedDate}</div>
+                        <div className="text-2xs text-slate-500">Onboarded: {agency.onboardedDate}</div>
                       </td>
 
                       <td className="p-3">
                         <div className="font-medium text-slate-900">{agency.primaryContact}</div>
-                        <div className="text-[11px] text-slate-500 flex items-center gap-1">
+                        <div className="text-2xs text-slate-500 flex items-center gap-1">
                           <Mail className="w-3 h-3 text-slate-400" />
                           <span>{agency.contactEmail}</span>
                         </div>
@@ -416,7 +416,7 @@ export const SuperAdminDashboard: React.FC = () => {
                       <td className="p-3">
                         <div className="flex flex-wrap gap-1 max-w-xs">
                           {agency.assignedBrands.map((brand, i) => (
-                            <span key={i} className="bg-slate-100 text-slate-700 px-2 py-0.5 rounded text-[10px] font-medium border border-slate-200">
+                            <span key={i} className="bg-slate-100 text-slate-700 px-2 py-0.5 rounded text-2xs font-medium border border-slate-200">
                               {brand}
                             </span>
                           ))}
@@ -428,7 +428,7 @@ export const SuperAdminDashboard: React.FC = () => {
                       </td>
 
                       <td className="p-3 text-center">
-                        <span className={`px-2.5 py-1 rounded-full text-[10px] font-bold border ${
+                        <span className={`px-2.5 py-1 rounded-full text-2xs font-bold border ${
                           agency.status === 'active'
                             ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                             : 'bg-amber-50 text-amber-700 border-amber-200'
@@ -495,7 +495,7 @@ export const SuperAdminDashboard: React.FC = () => {
             {/* Marketers Table */}
             <div className="overflow-x-auto border border-slate-200 rounded-xl">
               <table className="w-full text-left text-xs text-slate-700">
-                <thead className="bg-slate-50 text-slate-500 uppercase text-[10px] font-bold tracking-widest border-b border-slate-200">
+                <thead className="bg-slate-50 text-slate-500 uppercase text-2xs font-bold tracking-widest border-b border-slate-200">
                   <tr>
                     <th className="p-3">Marketer/Admin Name & Title</th>
                     <th className="p-3">Email & Department</th>
@@ -510,12 +510,12 @@ export const SuperAdminDashboard: React.FC = () => {
                     <tr key={m.id} className="hover:bg-slate-50 transition">
                       <td className="p-3">
                         <div className="font-bold text-slate-900">{m.name}</div>
-                        <div className="text-[11px] text-blue-700 font-bold">{m.roleTitle}</div>
+                        <div className="text-2xs text-blue-700 font-bold">{m.roleTitle}</div>
                       </td>
 
                       <td className="p-3">
                         <div className="font-medium text-slate-800">{m.email || 'm.vance@gilead.com'}</div>
-                        <div className="text-[11px] text-slate-500">{m.department}</div>
+                        <div className="text-2xs text-slate-500">{m.department}</div>
                       </td>
 
                       <td className="p-3 font-medium text-slate-700">{m.organization}</td>
@@ -523,7 +523,7 @@ export const SuperAdminDashboard: React.FC = () => {
                       <td className="p-3">
                         <div className="flex flex-wrap gap-1 max-w-xs">
                           {(m.assignedBrands || ['Yescarta®', 'Tecartus®']).map((brand, i) => (
-                            <span key={i} className="bg-blue-50 text-blue-700 border border-blue-200 px-2 py-0.5 rounded text-[10px] font-medium">
+                            <span key={i} className="bg-blue-50 text-blue-700 border border-blue-200 px-2 py-0.5 rounded text-2xs font-medium">
                               {brand}
                             </span>
                           ))}
@@ -531,7 +531,7 @@ export const SuperAdminDashboard: React.FC = () => {
                       </td>
 
                       <td className="p-3 text-center">
-                        <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                        <span className="px-2.5 py-1 rounded-full text-2xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
                           ACTIVE
                         </span>
                       </td>
@@ -594,7 +594,7 @@ export const SuperAdminDashboard: React.FC = () => {
             {/* Analytics Table */}
             <div className="overflow-x-auto border border-slate-200 rounded-xl">
               <table className="w-full text-left text-xs text-slate-700">
-                <thead className="bg-slate-50 text-slate-500 uppercase text-[10px] font-bold tracking-widest border-b border-slate-200">
+                <thead className="bg-slate-50 text-slate-500 uppercase text-2xs font-bold tracking-widest border-b border-slate-200">
                   <tr>
                     <th className="p-3">Analytics Lead</th>
                     <th className="p-3">Email & Department</th>
@@ -609,12 +609,12 @@ export const SuperAdminDashboard: React.FC = () => {
                     <tr key={a.id} className="hover:bg-slate-50 transition">
                       <td className="p-3">
                         <div className="font-bold text-slate-900">{a.name}</div>
-                        <div className="text-[11px] text-purple-700 font-bold">{a.roleTitle}</div>
+                        <div className="text-2xs text-purple-700 font-bold">{a.roleTitle}</div>
                       </td>
 
                       <td className="p-3">
                         <div className="font-medium text-slate-800">{a.email || 'e.rostova@gilead.com'}</div>
-                        <div className="text-[11px] text-slate-500">{a.department}</div>
+                        <div className="text-2xs text-slate-500">{a.department}</div>
                       </td>
 
                       <td className="p-3 font-medium text-slate-700">{a.organization}</td>
@@ -622,7 +622,7 @@ export const SuperAdminDashboard: React.FC = () => {
                       <td className="p-3">
                         <div className="flex flex-wrap gap-1 max-w-xs">
                           {a.permissions.slice(0, 3).map((perm, i) => (
-                            <span key={i} className="bg-purple-50 text-purple-700 border border-purple-200 px-2 py-0.5 rounded font-mono text-[10px] font-bold">
+                            <span key={i} className="bg-purple-50 text-purple-700 border border-purple-200 px-2 py-0.5 rounded font-mono text-2xs font-bold">
                               {perm}
                             </span>
                           ))}
@@ -630,7 +630,7 @@ export const SuperAdminDashboard: React.FC = () => {
                       </td>
 
                       <td className="p-3 text-center">
-                        <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                        <span className="px-2.5 py-1 rounded-full text-2xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
                           ACTIVE
                         </span>
                       </td>
@@ -776,7 +776,7 @@ export const SuperAdminDashboard: React.FC = () => {
 
           <div className="overflow-x-auto border border-slate-200 rounded-xl">
             <table className="w-full text-left text-xs text-slate-700">
-              <thead className="bg-slate-50 text-slate-500 uppercase text-[10px] font-bold tracking-widest border-b border-slate-200">
+              <thead className="bg-slate-50 text-slate-500 uppercase text-2xs font-bold tracking-widest border-b border-slate-200">
                 <tr>
                   <th className="p-3">User Persona / Role</th>
                   <th className="p-3">Organization</th>
@@ -789,14 +789,14 @@ export const SuperAdminDashboard: React.FC = () => {
                   <tr key={p.id} className="hover:bg-slate-50 transition">
                     <td className="p-3 font-bold text-slate-900">
                       <div>{p.name}</div>
-                      <div className="text-[10px] text-navy-700 font-bold">{p.roleTitle}</div>
+                      <div className="text-2xs text-navy-700 font-bold">{p.roleTitle}</div>
                     </td>
                     <td className="p-3 font-medium text-slate-700">{p.organization}</td>
                     <td className="p-3 text-slate-600 max-w-xs">{p.description}</td>
                     <td className="p-3">
                       <div className="flex flex-wrap gap-1">
                         {p.permissions.slice(0, 3).map((perm, i) => (
-                          <span key={i} className="bg-slate-100 border border-slate-200 text-navy-800 px-1.5 py-0.5 rounded font-mono text-[10px] font-bold">
+                          <span key={i} className="bg-slate-100 border border-slate-200 text-navy-800 px-1.5 py-0.5 rounded font-mono text-2xs font-bold">
                             {perm}
                           </span>
                         ))}
@@ -826,14 +826,14 @@ export const SuperAdminDashboard: React.FC = () => {
           <div className="bg-slate-900 text-slate-200 rounded-xl p-4 border border-slate-800 font-mono text-xs space-y-2 max-h-96 overflow-y-auto">
             {auditLogs.map((log) => (
               <div key={log.id} className="border-b border-slate-800 pb-2">
-                <div className="flex items-center justify-between text-slate-400 text-[11px]">
+                <div className="flex items-center justify-between text-slate-400 text-2xs">
                   <span>[{log.timestamp}]</span>
                   <span className="text-navy-400 font-bold">{log.action}</span>
                 </div>
                 <div className="text-white mt-0.5">
                   User: <strong>{log.user}</strong> ({log.role}) &bull; Target: <span className="text-navy-300">{log.target}</span>
                 </div>
-                <div className="text-slate-400 text-[11px] mt-0.5">{log.details}</div>
+                <div className="text-slate-400 text-2xs mt-0.5">{log.details}</div>
               </div>
             ))}
           </div>

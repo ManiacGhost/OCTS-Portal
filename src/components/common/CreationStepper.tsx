@@ -22,34 +22,37 @@ export const CreationStepper: React.FC<{ current: 1 | 2 | 3 | 4; campaignId?: st
     if (n === 4) navigate(`/utm?tactic=${campaignId}`);
   };
   return (
-    <ol className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs" aria-label="Creation steps">
+    <ol className="grid grid-cols-2 sm:grid-cols-4 gap-x-3 gap-y-2" aria-label="Creation steps">
       {STEPS.map(s => {
         const done = s.n < current;
         const active = s.n === current;
         const clickable = !!campaignId && s.n > 1 && !active;
         return (
           <li key={s.n}>
+            {/* a progress line on top of each step: navy for done and current, grey for later */}
             <button
               type="button"
               disabled={!clickable}
               onClick={() => go(s.n)}
               aria-current={active ? 'step' : undefined}
-              className={`w-full p-2.5 rounded-xl border text-left font-bold transition flex items-center gap-2 ${
-                active
-                  ? 'bg-navy-600 text-white border-navy-600 shadow-sm'
-                  : done
-                  ? 'bg-navy-50 text-navy-800 border-navy-200'
-                  : 'bg-slate-50 text-slate-500 border-slate-200'
-              } ${clickable ? 'hover:border-navy-300 cursor-pointer' : 'cursor-default'}`}
+              className={`group w-full pt-2.5 border-t-2 text-left flex items-center gap-2 transition-colors ${
+                active ? 'border-navy-600' : done ? 'border-navy-300' : 'border-slate-200'
+              } ${clickable ? 'cursor-pointer' : 'cursor-default'}`}
             >
               <span
-                className={`w-5 h-5 rounded-full text-[10px] flex items-center justify-center shrink-0 ${
-                  active ? 'bg-white/20' : done ? 'bg-navy-600 text-white' : 'bg-slate-200'
+                className={`w-5 h-5 rounded-full text-2xs font-semibold flex items-center justify-center shrink-0 ${
+                  active ? 'bg-navy-700 text-white' : done ? 'bg-navy-100 text-navy-800' : 'bg-slate-100 text-slate-500'
                 }`}
               >
                 {done ? <Check className="w-3 h-3" /> : s.n}
               </span>
-              {s.label}
+              <span
+                className={`text-xs leading-tight ${
+                  active ? 'font-semibold text-navy-900' : done ? 'font-medium text-navy-800' : 'font-medium text-slate-500'
+                } ${clickable ? 'group-hover:text-navy-700 group-hover:underline underline-offset-2' : ''}`}
+              >
+                {s.label}
+              </span>
             </button>
           </li>
         );

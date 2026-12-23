@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, ChevronRight, Image, Plus, Search, Trash2 } from 'lucide-react';
 import { usePersona } from '../context/PersonaContext';
@@ -9,10 +9,14 @@ import { ConfirmDialog } from '../components/common/ConfirmDialog';
 import { Pagination, usePaged, useFitRows } from '../components/common/Pagination';
 import { CREATIVE_FORMULA, CREATIVE_TEMPLATE } from '../data/taxonomyFormulas';
 import { usePlacementsAndCreatives, createCreative, deleteCreative, Creative } from '../data/placementCreativeStore';
+import { useAssetLibrary } from '../services/assets/assetLibrary';
+import { AssetBanner } from '../components/common/AssetBanner';
+import { UploadDialog } from './AssetLibraryPage';
+import { Button, EmptyState } from '../components/ui';
 
 
-const TH = 'px-3 py-2.5 text-left text-[10px] font-semibold text-navy-800 uppercase tracking-wider whitespace-nowrap';
-const TD = 'px-3 py-2.5 text-[12px] text-slate-700';
+const TH = 'px-3 py-2.5 text-left text-2xs font-semibold text-slate-500 uppercase tracking-wider whitespace-nowrap';
+const TD = 'px-3 py-2.5 text-[13px] text-slate-700';
 
 /**
  * Every creative (Kite DSG creative formula), created on its own. A creative is made once, then any number of
@@ -45,9 +49,30 @@ export const CreativesPage: React.FC = () => {
   }, [creatives, query]);
 
   const listRef = useRef<HTMLDivElement>(null);
+  // the table can scroll sideways; an opened creative's panel stays the width of what is visible
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const [visibleW, setVisibleW] = useState(0);
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => setVisibleW(el.clientWidth));
+    ro.observe(el);
+    return () => ro.disconnect();
+  });
   const pageSize = useFitRows(listRef, 8);
   const paged = usePaged<Creative>(mine, pageSize, query);
   const missing = missingOf(CREATIVE_FORMULA, values);
+
+  // the asset library (uploaded files and the email assets) puts its asset IDs first in the Asset ID dropdown;
+  // picking one shows the asset itself under the form
+  const library = useAssetLibrary();
+  const libraryIds = library.assets.map(a => a.assetId);
+  const restrictAsset = (key: string, dictOptions: string[]) =>
+    key === 'assetId' && libraryIds.length
+      ? { options: [...libraryIds, ...dictOptions.filter(o => !libraryIds.includes(o))], hint: 'Assets from the asset library come first.' }
+      : undefined;
+  const chosenAsset = values.assetId || '';
+  const [uploadOpen, setUploadOpen] = useState(false);
 
   const create = () => {
     if (missing.length) {
@@ -69,7 +94,7 @@ export const CreativesPage: React.FC = () => {
     <div className="space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">
+          <h1 className="text-2xl font-semibold text-slate-900 tracking-tight">
             <Image />
             Creatives
           </h1>
@@ -80,7 +105,7 @@ export const CreativesPage: React.FC = () => {
             <button
               type="button"
               onClick={() => navigate(returnTo)}
-              className="flex items-center gap-1.5 text-xs font-bold text-slate-600 bg-white border border-slate-200 rounded-xl px-3 py-2 hover:border-navy-300 transition"
+              className="flex items-center gap-1.5 text-xs font-semibold text-slate-600 bg-white border border-slate-300 rounded-lg hover:border-navy-300 transition-colors h-8 px-3 shadow-sm whitespace-nowrap"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               Back to the tactic
@@ -90,7 +115,7 @@ export const CreativesPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setOpen(false)}
-              className="flex items-center gap-1.5 text-xs font-bold text-slate-600 bg-white border border-slate-200 rounded-xl px-3 py-2 hover:border-navy-300 transition"
+              className="flex items-center gap-1.5 text-xs font-semibold text-slate-600 bg-white border border-slate-300 rounded-lg hover:border-navy-300 transition-colors h-8 px-3 shadow-sm whitespace-nowrap"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               Back to creatives
@@ -100,7 +125,7 @@ export const CreativesPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setOpen(true)}
-              className="flex items-center gap-2 text-sm font-bold text-white bg-navy-600 hover:bg-navy-700 rounded-xl px-4 py-2.5 shadow-sm transition"
+              className="flex items-center gap-2 text-[13px] font-semibold text-white bg-navy-700 hover:bg-navy-800 rounded-xl shadow-sm transition-colors h-9 px-4 whitespace-nowrap"
             >
               <Plus className="w-4 h-4" />
               New creative
@@ -114,8 +139,8 @@ export const CreativesPage: React.FC = () => {
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
               <h3 className="text-base font-bold text-slate-900">New creative</h3>
-              <p className="text-[11px] text-slate-500 mt-0.5">Creative formula (Digital):</p>
-              <code className="block mt-1 text-[11px] font-mono text-slate-500 break-all">{CREATIVE_TEMPLATE}</code>
+              <p className="text-2xs text-slate-500 mt-0.5">Creative formula (Digital):</p>
+              <code className="block mt-1 text-2xs font-mono text-slate-500 break-all">{CREATIVE_TEMPLATE}</code>
             </div>
           </div>
           <ChildFormulaForm
@@ -123,15 +148,39 @@ export const CreativesPage: React.FC = () => {
             values={values}
             onChange={(k, v) => setValues(s => ({ ...s, [k]: v }))}
             showErrors={showErrors}
+            restrict={restrictAsset}
           />
+          <div>
+            <div className="flex items-center justify-between gap-2 mb-1.5">
+              <p className="text-xs font-semibold text-slate-700">Asset</p>
+              <button type="button" onClick={() => setUploadOpen(true)} className="inline-flex items-center gap-1 text-xs font-semibold text-navy-700 hover:underline underline-offset-2">
+                <Plus className="w-3.5 h-3.5" /> Upload a new asset
+              </button>
+            </div>
+            {chosenAsset ? (
+              <AssetBanner assetId={chosenAsset} />
+            ) : (
+              <p className="text-xs text-slate-500 bg-slate-50 border border-dashed border-slate-300 rounded-xl px-3 py-3">Pick an Asset ID above to see the asset here.</p>
+            )}
+          </div>
+          {uploadOpen && (
+            <UploadDialog
+              onClose={() => setUploadOpen(false)}
+              onDone={a => {
+                setUploadOpen(false);
+                setValues(s => ({ ...s, assetId: a.assetId }));
+                showToast(`Asset ${a.assetId} uploaded and picked.`, 'success');
+              }}
+            />
+          )}
           <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-3 pt-4 border-t border-slate-100">
-            <p className="text-[11px] text-slate-400">A Creative ID is generated when you create it.</p>
+            <p className="text-2xs text-slate-400">A Creative ID is generated when you create it.</p>
             <div className="flex flex-col sm:flex-row gap-2">
             <RequestValueButton formula={CREATIVE_FORMULA} />
             <button
               type="button"
               onClick={create}
-              className="bg-navy-600 hover:bg-navy-700 text-white font-bold text-xs px-6 py-2.5 rounded-xl transition flex items-center justify-center gap-2 shadow-sm"
+              className="bg-navy-700 hover:bg-navy-800 text-white font-semibold text-[13px] rounded-xl transition-colors flex items-center justify-center gap-2 shadow-sm h-9 px-4 whitespace-nowrap"
             >
               <Plus className="w-4 h-4" />
               {returnTo ? 'Create creative and add it to the tactic' : 'Create creative'}
@@ -156,11 +205,20 @@ export const CreativesPage: React.FC = () => {
 
       <div ref={listRef} className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
         {mine.length === 0 ? (
-          <p className="px-5 py-10 text-center text-xs text-slate-400">
-            {query ? 'No creatives match.' : 'No creatives yet.'} {author && !query && 'Create one with "New creative".'}
-          </p>
+          <EmptyState
+            icon={<Image className="w-5 h-5" />}
+            title={query ? 'No creatives match' : 'No creatives yet'}
+            description={query ? 'Try a shorter search.' : 'A creative is made once, then added to as many tactics as you need.'}
+            action={
+              author && !query ? (
+                <Button variant="primary" icon={<Plus className="w-4 h-4" />} onClick={() => setOpen(true)}>
+                  New creative
+                </Button>
+              ) : undefined
+            }
+          />
         ) : (
-          <div className="overflow-x-auto">
+          <div ref={scrollRef} className="relative overflow-x-auto">
             <table className="w-full border-collapse">
               <thead className="bg-navy-100 border-b border-navy-200">
                 <tr>
@@ -190,9 +248,9 @@ export const CreativesPage: React.FC = () => {
                         <td className={`${TD} pr-0`}>
                           <ChevronRight className={`w-4 h-4 text-slate-400 transition-transform ${open ? 'rotate-90' : ''}`} />
                         </td>
-                        <td className={`${TD} font-mono text-[11px] font-semibold text-navy-700 whitespace-nowrap`}>{c.creativeId}</td>
-                        <td className={`${TD} font-mono text-[11px] max-w-[22rem] truncate`} title={c.name}>{c.name}</td>
-                        <td className={`${TD} font-mono text-[11px] whitespace-nowrap`}>{c.fields.assetId}</td>
+                        <td className={`${TD} font-mono text-2xs font-semibold text-navy-700 whitespace-nowrap`}>{c.creativeId}</td>
+                        <td className={`${TD} font-mono text-2xs max-w-[22rem] truncate`} title={c.name}>{c.name}</td>
+                        <td className={`${TD} font-mono text-2xs whitespace-nowrap`}>{c.fields.assetId}</td>
                         <td className={`${TD} whitespace-nowrap`}>{c.fields.creativeType}</td>
                         <td className={`${TD} whitespace-nowrap`}>{c.fields.adSize}</td>
                         <td className={TD}>{n}</td>
@@ -206,27 +264,31 @@ export const CreativesPage: React.FC = () => {
                       </tr>
                       {open && (
                         <tr className="border-b border-slate-100 bg-slate-50/60">
-                          <td colSpan={8} className="px-5 py-4">
-                            <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Creative name</div>
-                            <code className="block font-mono text-[11px] font-bold text-navy-800 break-all mb-3">{c.name}</code>
+                          <td colSpan={8} className="p-0">
+                            <div className="sticky left-0 px-5 py-4" style={visibleW ? { width: visibleW } : undefined}>
+                            {/* the creative's asset, as a banner */}
+                            <AssetBanner assetId={c.fields.assetId} className="mb-4" />
+                            <div className="text-2xs font-semibold uppercase tracking-wider text-slate-500">Creative name</div>
+                            <code className="block font-mono text-2xs font-bold text-navy-800 break-all mb-3">{c.name}</code>
                             <dl className="grid grid-cols-2 md:grid-cols-4 gap-x-6 gap-y-2.5 text-xs">
                               {CREATIVE_FORMULA.map(t => (
                                 <div key={t.key} className="min-w-0">
-                                  <dt className="text-[10px] font-bold uppercase tracking-wider text-slate-400">{t.label}</dt>
+                                  <dt className="text-2xs font-semibold uppercase tracking-wider text-slate-500">{t.label}</dt>
                                   <dd className="font-semibold text-slate-800 break-words">{c.fields[t.key] || <span className="text-slate-300">-</span>}</dd>
                                 </div>
                               ))}
                               <div>
-                                <dt className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Created by</dt>
+                                <dt className="text-2xs font-semibold uppercase tracking-wider text-slate-500">Created by</dt>
                                 <dd className="font-semibold text-slate-800">{c.createdBy} · {new Date(c.createdAt).toLocaleDateString()}</dd>
                               </div>
                               <div className="col-span-2 md:col-span-3">
-                                <dt className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Used in tactics</dt>
-                                <dd className="font-mono text-[11px] font-semibold text-slate-800">
+                                <dt className="text-2xs font-semibold uppercase tracking-wider text-slate-500">Used in tactics</dt>
+                                <dd className="font-mono text-2xs font-semibold text-slate-800">
                                   {tactics.length ? tactics.map(t => t.tacticId || t.id).join(', ') : <span className="font-sans text-slate-400">Not on any tactic yet</span>}
                                 </dd>
                               </div>
                             </dl>
+                            </div>
                           </td>
                         </tr>
                       )}

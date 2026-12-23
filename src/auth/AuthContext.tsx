@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { UserPersona } from '../types';
-import { loginRequest, pinSession } from '../services/api';
+import { loginRequest, pinSession, updateMyProfile, SelfEditable } from '../services/api';
 import { clearActiveBrand } from '../data/activeBrandStore';
 
 const SESSION_KEY = 'omnia.session';
@@ -17,6 +17,8 @@ interface AuthContextType {
   isAuthenticating: boolean;
   login: (email: string, password: string) => Promise<{ ok: boolean; error?: string; user?: UserPersona }>;
   logout: () => void;
+  /** save the signed-in user's own basic details (My profile) */
+  updateProfile: (updates: Partial<SelfEditable>) => Promise<UserPersona>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -92,8 +94,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setUser(null);
   };
 
+  const updateProfile = async (updates: Partial<SelfEditable>) => {
+    const res = await updateMyProfile(updates);
+    setUser(res.persona);
+    return res.persona;
+  };
+
   return (
-    <AuthContext.Provider value={{ user, isHydrating, isAuthenticating, login, logout }}>
+    <AuthContext.Provider value={{ user, isHydrating, isAuthenticating, login, logout, updateProfile }}>
       {children}
     </AuthContext.Provider>
   );

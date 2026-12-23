@@ -2,9 +2,9 @@ import React from 'react';
 import { usePersona } from '../../context/PersonaContext';
 import { isApproved, campaignIdOf } from '../../data/approvalStatus';
 import { CampaignTaxonomy } from '../../types';
+import { fieldClass } from '../ui';
 
-const FIELD_CLS =
-  'w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:border-navy-500 font-medium';
+const FIELD_CLS = fieldClass();
 
 /** The approved campaigns of the active brand (one per campaign, not its extra-tactic records), newest first. */
 export function useApprovedCampaigns(): CampaignTaxonomy[] {

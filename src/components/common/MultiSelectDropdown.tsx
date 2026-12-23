@@ -58,7 +58,7 @@ export const MultiSelectDropdown: React.FC<{
         <div className="flex-1 min-w-0 flex flex-wrap gap-1.5">
           {chosen.length === 0 && <span className="px-1 py-1 text-slate-400 font-medium">{placeholder}</span>}
           {chosen.map(o => (
-            <span key={o.id} className="inline-flex items-center gap-1 rounded-lg bg-navy-50 border border-navy-200 pl-2 pr-1 py-0.5 font-mono text-[11px] font-bold text-navy-700">
+            <span key={o.id} className="inline-flex items-center gap-1 rounded-lg bg-navy-50 border border-navy-200 pl-2 pr-1 py-0.5 font-mono text-2xs font-bold text-navy-700">
               {o.label}
               <button
                 type="button"
@@ -105,8 +105,8 @@ export const MultiSelectDropdown: React.FC<{
                       {on && <Check className="w-3 h-3" />}
                     </span>
                     <span className="min-w-0">
-                      <span className="block text-[11px] font-mono font-bold text-navy-700">{o.label}</span>
-                      {o.detail && <span className="block text-[10px] font-mono text-slate-500 break-all">{o.detail}</span>}
+                      <span className="block text-2xs font-mono font-bold text-navy-700">{o.label}</span>
+                      {o.detail && <span className="block text-2xs font-mono text-slate-500 break-all">{o.detail}</span>}
                     </span>
                   </button>
                 </li>
@@ -114,7 +114,7 @@ export const MultiSelectDropdown: React.FC<{
             })}
           </ul>
           {value.length > 0 && (
-            <div className="flex items-center justify-between px-3 py-2 border-t border-slate-100 bg-slate-50 text-[11px]">
+            <div className="flex items-center justify-between px-3 py-2 border-t border-slate-100 bg-slate-50 text-2xs">
               <span className="text-slate-500">{value.length} selected</span>
               <button type="button" onClick={() => onChange([])} className="font-bold text-navy-600 hover:text-navy-800">
                 Clear

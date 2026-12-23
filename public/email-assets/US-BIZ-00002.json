@@ -1,0 +1,16 @@
+{
+  "assetId": "US-BIZ-00002",
+  "name": "BizInsights: campaign analytics update",
+  "type": "email",
+  "brand": "BizInsights",
+  "version": "1.0",
+  "status": "Approved",
+  "approvedOn": "2026-12-20",
+  "subject": "Your campaign results, matched to every tactic",
+  "previewText": "Clicks and visits joined by campaign ID",
+  "heading": "Know which tactic drove each visit",
+  "message": "Every link Tagging360 creates carries the campaign, tactic and creative IDs. Email clicks from Brevo and website visits from analytics now line up under the same campaign.\n\nOpen the dashboard to see this month's numbers by tactic.",
+  "buttonText": "Open the dashboard",
+  "safetyText": "",
+  "postalAddress": "BizInsights Inc. (sample address, replace before a real send)\n100 Sample Street, Suite 200\nPrinceton, NJ 08540, USA"
+}

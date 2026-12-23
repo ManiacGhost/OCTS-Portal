@@ -302,6 +302,30 @@ export async function updateUserPersona(id: string, updates: Partial<UserPersona
   return { success: true, persona: db.personas[idx], personas: db.personas };
 }
 
+/** The details users may change about themselves (My profile). Role, email, organisation and access stay with the admin. */
+export const SELF_EDITABLE = ['name', 'roleTitle', 'department', 'phone', 'timeZone', 'avatarBg'] as const;
+export type SelfEditable = Pick<UserPersona, 'name' | 'roleTitle' | 'department' | 'avatarBg'> & { phone?: string; timeZone?: string };
+
+/** The signed-in user updates their own basic details. */
+export async function updateMyProfile(updates: Partial<SelfEditable>): Promise<{ success: boolean; persona: UserPersona }> {
+  const cur = currentPersona();
+  if (!cur) throw new Error('You are not signed in.');
+  const clean: Partial<UserPersona> = {};
+  for (const k of SELF_EDITABLE) {
+    const v = (updates as Record<string, unknown>)[k];
+    if (typeof v === 'string') (clean as Record<string, string>)[k] = v.trim().slice(0, 120);
+  }
+  if (clean.name !== undefined && !clean.name) throw new Error('Your name cannot be empty.');
+  if (clean.roleTitle !== undefined && !clean.roleTitle) throw new Error('Your job title cannot be empty.');
+  const idx = db.personas.findIndex(p => p.id === cur.id);
+  const before = db.personas[idx];
+  const changed = Object.keys(clean).filter(k => (clean as any)[k] !== (before as any)[k]);
+  db.personas[idx] = { ...before, ...clean };
+  if (changed.length) addAuditLog(db.personas[idx].name, cur.role, 'PROFILE_UPDATED', db.personas[idx].name, `Updated own profile: ${changed.join(', ')}`);
+  persist();
+  return { success: true, persona: db.personas[idx] };
+}
+
 export async function deleteUserPersona(id: string): Promise<{ success: boolean; personas: UserPersona[] }> {
   const cur = currentPersona();
   if (cur?.role !== 'superadmin') throw new Error('Only SuperAdmin can remove users.');
