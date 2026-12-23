@@ -1,19 +1,22 @@
 /**
  * The assistant's tools, run in the browser against the portal's own data (the server only relays the model).
  * search and get read the knowledge graph (graph.ts), which holds every record the portal has; none of the tools
- * writes. propose_campaign only checks a campaign and returns a draft: the user creates it from the draft card in the
- * chat, through the same addCampaign the campaign form uses.
+ * writes. propose_campaign fills a campaign draft (campaignDraft.ts) for the card in the chat; the user edits it there and
+ * creates it through the same addCampaign the campaign form uses.
  */
 import { CampaignTaxonomy } from '../../types';
 import { rootCampaignId } from '../../data/placementCreativeStore';
 import { campaignIdOf, campaignDates, hasTactic, statusLabel } from '../../data/approvalStatus';
-import { dictValues, dictBrandValue, isAlwaysOnType } from '../../data/kiteDictionary';
-import { buildCampaignTaxonomy } from '../../data/taxonomyFormulas';
+import { dictValues, isAlwaysOnType } from '../../data/kiteDictionary';
+import { fuzzyFilter } from '../../components/common/fuzzy';
+import { DraftFields, CAMPAIGN_FIELDS, blankDraft, draftFromCampaign, matchValue, parseDate, checkDraft } from './campaignDraft';
 import { GraphData, KnowledgeGraph, buildGraph, search, getNodes, graphSummary, NODE_TYPES } from './graph';
 
 export interface ToolData extends GraphData {
   canCreate: boolean;
   canAuthor: boolean;
+  /** the newest draft card still open in this chat: propose_campaign updates it */
+  openDraft?: DraftFields | null;
 }
 
 // one graph per data snapshot: every tool call of a round shares it
@@ -26,21 +29,7 @@ export const graphOf = (d: ToolData): KnowledgeGraph => {
 /** the summary sent with each question */
 export const dataSummary = (d: ToolData) => graphSummary(graphOf(d));
 
-/** A campaign the assistant drafted, waiting for the user's click. */
-export interface CampaignDraft {
-  campaignName: string;
-  /** formula inputs as the campaign form builds them */
-  formulaInputs: Record<string, string>;
-  taxonomyString: string;
-  startDate: string;
-  endDate: string;
-  therapeuticAreaId: string;
-  brandId: string;
-  audience: string;
-  quarter: string;
-  /** label/value pairs shown on the card */
-  rows: { label: string; value: string }[];
-}
+export type { DraftFields } from './campaignDraft';
 
 export interface ToolOutcome {
   /** what goes back to Claude */
@@ -48,7 +37,12 @@ export interface ToolOutcome {
   isError?: boolean;
   /** shown in the chat as a small activity line */
   label: string;
-  draft?: CampaignDraft;
+  /** a campaign draft for the card */
+  draft?: DraftFields;
+  /** the draft updates the open card instead of adding one */
+  replaceOpen?: boolean;
+  /** when every tool of a round gives one, the turn ends with it (no second request to the model) */
+  reply?: string;
 }
 
 // ----------------------------------------------------------------------------------------------- helpers
@@ -75,128 +69,98 @@ function campaignSummary(c: CampaignTaxonomy, d: ToolData) {
 
 // ----------------------------------------------------------------------------------------------- the tools
 
-const FIELD_DICT: Record<string, { dict: string; label: string; key: string }> = {
-  country: { dict: 'country', label: 'Country', key: 'country' },
-  ta: { dict: 'ta', label: 'Therapeutic area', key: 'ta' },
-  indication: { dict: 'indc', label: 'Indication', key: 'indication' },
-  messaging_type: { dict: 'messaging_type', label: 'Messaging type', key: 'messagingType' },
-  audience: { dict: 'target', label: 'Audience', key: 'audience' },
-  segment_name: { dict: 'segment_name', label: 'Segment name', key: 'segmentName' },
-  segment_value: { dict: 'segment_value', label: 'Segment value', key: 'segmentValue' },
-  campaign_type: { dict: 'alrt_typ', label: 'Campaign type', key: 'campaignType' },
-  objective: { dict: 'objective', label: 'Objective', key: 'objective' },
-};
-
-/** The campaign form's defaults, used when the user didn't say. */
-function defaultFor(field: string): string {
-  const v = dictValues(FIELD_DICT[field].dict);
-  const pick = (want: string) => v.find(x => x.toLowerCase() === want.toLowerCase());
-  switch (field) {
-    case 'country':
-      return pick('US') || v[0] || '';
-    case 'messaging_type':
-      return pick('Branded') || v[0] || '';
-    case 'audience':
-      return pick('HCP') || v[0] || '';
-    case 'campaign_type':
-      return v.find(isAlwaysOnType) || v[0] || '';
-    default:
-      return v[0] || '';
-  }
-}
-
-const ISO = /^\d{4}-\d{2}-\d{2}$/;
-
+/** propose_campaign: fill a draft from what the user said. Never refuses for missing fields: the card asks for them. */
 function proposeCampaign(input: Record<string, unknown>, d: ToolData): ToolOutcome {
-  const label = 'Drafted a campaign';
-  if (!d.canCreate) return { label, isError: true, result: { error: "This user's role cannot create campaigns." } };
-  if (!d.brand) return { label, isError: true, result: { error: 'No brand is chosen. Ask the user to pick one with Switch at the top of the page.' } };
+  if (!d.canCreate) return { label: 'Drafted a campaign', isError: true, result: { error: "This user's role cannot create campaigns." } };
+  if (!d.brand) return { label: 'Drafted a campaign', isError: true, result: { error: 'No brand is chosen. Ask the user to pick one with Switch at the top of the page.' } };
 
-  const problems: string[] = [];
-  const defaulted: string[] = [];
-  const values: Record<string, string> = {};
-  for (const [field, meta] of Object.entries(FIELD_DICT)) {
-    const given = str(input[field], 120);
-    const allowed = dictValues(meta.dict);
-    if (!given) {
-      if (['segment_name', 'segment_value', 'objective'].includes(field)) {
-        problems.push(`${meta.label} is required. Allowed: ${allowed.slice(0, 40).join(', ')}`);
-      } else {
-        values[field] = defaultFor(field);
-        defaulted.push(`${meta.label}: ${values[field]}`);
-      }
-      continue;
+  const updating = !!d.openDraft && input.new_draft !== true;
+  const notes: string[] = [];
+  let f: DraftFields = updating ? structuredClone(d.openDraft!) : blankDraft();
+
+  // copy an existing campaign
+  const basedOn = str(input.based_on, 120);
+  if (basedOn) {
+    const want = basedOn.toLowerCase();
+    const list = d.records.filter(isCampaign);
+    const c =
+      list.find(x => campaignIdOf(x).toLowerCase() === want || x.id.toLowerCase() === want) ||
+      list.find(x => x.campaignName.toLowerCase() === want) ||
+      fuzzyFilter(list, basedOn, x => `${campaignIdOf(x)} ${x.campaignName}`, true)[0]?.item;
+    if (c) f = draftFromCampaign(c);
+    else notes.push(`No campaign matches "${basedOn}" to copy from; started from the defaults.`);
+  }
+
+  const filled: string[] = [];
+  const unmatched: { field: string; said: string; allowed: string[] }[] = [];
+  for (const m of CAMPAIGN_FIELDS) {
+    const said = str(input[m.field], 120);
+    if (!said) continue;
+    const v = matchValue(m.field, said);
+    if (v) {
+      f.values[m.field] = v;
+      f.source[m.field] = 'you';
+      filled.push(`${m.label}: ${v}`);
+    } else {
+      f.values[m.field] = '';
+      delete f.source[m.field];
+      unmatched.push({ field: m.label, said, allowed: dictValues(m.dict) });
     }
-    const match = allowed.find(a => a.toLowerCase() === given.toLowerCase());
-    if (!match) problems.push(`"${given}" is not an allowed ${meta.label.toLowerCase()}. Allowed: ${allowed.slice(0, 40).join(', ')}`);
-    else values[field] = match;
   }
-
   const name = str(input.campaign_name, 120);
-  if (!name) problems.push('campaign_name is required.');
-  const alwaysOn = isAlwaysOnType(values.campaign_type || '');
-  const start = str(input.start_date, 10) || '';
-  let end = str(input.end_date, 10) || '';
-  if (!ISO.test(start)) problems.push('start_date must be YYYY-MM-DD.');
-  if (alwaysOn && ISO.test(start)) {
-    end = `${start.slice(0, 4)}-12-31`;
-  } else if (!alwaysOn) {
-    if (!ISO.test(end)) problems.push('end_date (YYYY-MM-DD) is required unless the campaign type is Always On.');
-    else if (ISO.test(start) && end < start) problems.push('end_date is before start_date.');
+  if (name) {
+    f.name = name;
+    f.nameAuto = false;
   }
-  if (problems.length) return { label, isError: true, result: { problems, defaults_used: defaulted } };
+  const start = str(input.start_date, 12);
+  const end = str(input.end_date, 12);
+  if (start) {
+    const p = parseDate(start);
+    if (p) f.start = p;
+    else notes.push(`Couldn't read the start date "${start}".`);
+  }
+  if (end) {
+    const p = parseDate(end, true);
+    if (p) f.end = p;
+    else notes.push(`Couldn't read the end date "${end}".`);
+  }
 
-  // the same inputs the campaign form builds (AgencyDashboard)
-  const startDate = alwaysOn ? `${start.slice(0, 7)}-01` : start;
-  const formulaInputs: Record<string, string> = {
-    country: values.country,
-    ta: values.ta,
-    product: dictBrandValue(d.brand.name, d.brand.code),
-    indication: values.indication,
-    messagingType: values.messaging_type,
-    audience: values.audience,
-    segmentName: values.segment_name,
-    segmentValue: values.segment_value,
-    campaignType: values.campaign_type,
-    objective: values.objective,
-    date: `${startDate.slice(0, 7).replace('-', '')}-${end.slice(0, 7).replace('-', '')}`,
-  };
-  const built = buildCampaignTaxonomy(formulaInputs);
-  const duplicate = d.records.find(c => isCampaign(c) && c.taxonomyString === built.string);
-  if (duplicate)
-    return {
-      label,
-      isError: true,
-      result: { problems: [`A campaign with this exact taxonomy string already exists: ${campaignIdOf(duplicate)} (${duplicate.campaignName}).`], existing: campaignSummary(duplicate, d) },
-    };
+  // dates with an end but no campaign type: Always On (the default) would ignore the end, so let the user choose
+  if (end && !str(input.campaign_type) && f.source.campaign_type === 'default' && isAlwaysOnType(f.values.campaign_type || '')) {
+    f.values.campaign_type = '';
+    delete f.source.campaign_type;
+  }
 
-  const draft: CampaignDraft = {
-    campaignName: name!,
-    formulaInputs,
-    taxonomyString: built.string,
-    startDate,
-    endDate: end,
-    therapeuticAreaId: /hem/i.test(values.ta) ? 'ta-hem' : 'ta-cart',
-    brandId: d.brand.id,
-    audience: values.audience,
-    quarter: `${startDate.slice(0, 4)}-Q${Math.ceil(Number(startDate.slice(5, 7) || '1') / 3)}`,
-    rows: [
-      { label: 'Product', value: formulaInputs.product },
-      ...Object.entries(FIELD_DICT).map(([f, m]) => ({ label: m.label, value: values[f] })),
-      { label: 'Dates', value: `${startDate} to ${end}` },
-    ],
-  };
+  const check = checkDraft(f, d.brand);
+  const duplicate = check.ready ? d.records.find(c => isCampaign(c) && c.taxonomyString === check.taxonomyString) : undefined;
+
+  // the reply shown under the card: the turn ends here, without another round trip to the model
+  const lines: string[] = [];
+  lines.push(updating ? 'I updated the draft.' : basedOn && f.basedOn ? `Here's a copy of ${f.basedOn} to adjust.` : "Here's your campaign draft.");
+  if (unmatched.length) lines.push(unmatched.map(u => `"${u.said}" isn't a ${u.field.toLowerCase()} in the dictionary, so pick one on the card.`).join(' '));
+  lines.push(...notes);
+  if (duplicate) lines.push(`A campaign with the same taxonomy string already exists: ${campaignIdOf(duplicate)}. Change a field to make it different.`);
+  else if (check.missing.length) lines.push(`Pick ${listOf(check.missing.map(s => s.toLowerCase()))} on the card, then create it.`);
+  else lines.push('Everything is filled in. Check it and click Create, or tell me what to change.');
+
   return {
-    label,
-    draft,
+    label: updating ? 'Updated the campaign draft' : 'Drafted a campaign',
+    draft: f,
+    replaceOpen: updating,
+    reply: lines.join(' '),
     result: {
       shown_to_user: true,
-      note: 'A draft card is now shown to the user with Create and Save draft buttons. Nothing has been created yet.',
-      taxonomy_string: built.string,
-      defaults_used: defaulted,
+      note: 'The draft card is shown and the user can edit every field on it. Nothing has been created yet.',
+      filled_from_user: filled,
+      unmatched,
+      still_needed: check.missing,
+      duplicate_of: duplicate ? campaignIdOf(duplicate) : undefined,
+      taxonomy_string: check.taxonomyString,
     },
   };
 }
+
+const listOf = (a: string[]) => (a.length <= 1 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`);
 
 const TYPE_SET = new Set<string>(NODE_TYPES.map(t => t.type));
 const strList = (v: unknown, max = 12) => (Array.isArray(v) ? v : typeof v === 'string' ? [v] : []).map(x => str(x, 120) || '').filter(Boolean).slice(0, max);

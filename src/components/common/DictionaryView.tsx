@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../auth/AuthContext';
 import { Pagination, usePaged, useFitRows } from './Pagination';
+import { useRecordHighlight, useHighlightTarget } from './recordHighlight';
 import { usePersona } from '../../context/PersonaContext';
 import {
   ChangeType,
@@ -211,6 +212,21 @@ export const DictionaryView: React.FC<{ initialTab?: Tab; embedded?: boolean; hi
   const fieldListRef = useRef<HTMLDivElement>(null);
   const dictPageSize = useFitRows(fieldListRef, 8);
   const fieldPage = usePaged<DictField>(fields, dictPageSize, `${query}|${usedFilter}`);
+  // a link to one field (?highlight=<field key>) shows the field list and flashes the field
+  const highlightTarget = useHighlightTarget();
+  useEffect(() => {
+    if (highlightTarget && !embedded) setTab('dictionary');
+  }, [highlightTarget, embedded]);
+  useRecordHighlight<DictField>({
+    items: fields,
+    keyOf: f => f.key,
+    pageSize: dictPageSize,
+    setPage: fieldPage.setPage,
+    reveal: () => {
+      setQuery('');
+      setUsedFilter('all');
+    },
+  });
 
   const openView = (key: string) => {
     setAttrQuery('');
@@ -346,6 +362,7 @@ export const DictionaryView: React.FC<{ initialTab?: Tab; embedded?: boolean; hi
                       <tr
                         className="border-b border-slate-100 hover:bg-slate-50/70 cursor-pointer"
                         data-row
+                        data-record-key={f.key}
                         onClick={() => openView(f.key)}
                         title={`View ${f.label}`}
                       >

@@ -7,6 +7,7 @@ import { usePersona } from '../context/PersonaContext';
 import { useAssetLibrary, uploadAsset, LibraryAsset, ACCEPT, MAX_UPLOAD_BYTES, formatBytes, KIND_LABEL } from '../services/assets/assetLibrary';
 import { AssetBanner } from '../components/common/AssetBanner';
 import { Button, Card, EmptyState, Field, Input, Notice, PageHeader, Tabs, fieldClass } from '../components/ui';
+import { useRecordHighlight } from '../components/common/recordHighlight';
 
 type KindFilter = 'all' | LibraryAsset['kind'];
 
@@ -142,6 +143,15 @@ export const AssetLibraryPage: React.FC = () => {
     return lib.assets.filter(a => (kind === 'all' || a.kind === kind) && (!q || `${a.assetId} ${a.name} ${a.fileName || ''}`.toLowerCase().includes(q)));
   }, [lib.assets, kind, query]);
   const count = (k: KindFilter) => lib.assets.filter(a => k === 'all' || a.kind === k).length;
+  // a link to one asset (?highlight=<asset ID>) flashes its tile
+  useRecordHighlight<LibraryAsset>({
+    items: visible,
+    keyOf: a => a.assetId,
+    reveal: () => {
+      setQuery('');
+      setKind('all');
+    },
+  });
 
   const closeUpload = () => {
     params.delete('upload');
@@ -216,6 +226,7 @@ export const AssetLibraryPage: React.FC = () => {
             return (
               <button
                 key={a.assetId}
+                data-record-key={a.assetId}
                 type="button"
                 onClick={() => setSelected(on ? null : a.assetId)}
                 aria-pressed={on}

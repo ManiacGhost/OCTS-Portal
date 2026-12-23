@@ -304,7 +304,10 @@ export async function updateUserPersona(id: string, updates: Partial<UserPersona
 
 /** The details users may change about themselves (My profile). Role, email, organisation and access stay with the admin. */
 export const SELF_EDITABLE = ['name', 'roleTitle', 'department', 'phone', 'timeZone', 'avatarBg'] as const;
-export type SelfEditable = Pick<UserPersona, 'name' | 'roleTitle' | 'department' | 'avatarBg'> & { phone?: string; timeZone?: string };
+export type SelfEditable = Pick<UserPersona, 'name' | 'roleTitle' | 'department' | 'avatarBg'> & { phone?: string; timeZone?: string; avatarUrl?: string };
+
+/** a profile photo: an image data URL of at most this many characters (the page shrinks photos to 256 px first); '' removes it */
+const MAX_AVATAR_CHARS = 300_000;
 
 /** The signed-in user updates their own basic details. */
 export async function updateMyProfile(updates: Partial<SelfEditable>): Promise<{ success: boolean; persona: UserPersona }> {
@@ -315,11 +318,17 @@ export async function updateMyProfile(updates: Partial<SelfEditable>): Promise<{
     const v = (updates as Record<string, unknown>)[k];
     if (typeof v === 'string') (clean as Record<string, string>)[k] = v.trim().slice(0, 120);
   }
+  if (typeof updates.avatarUrl === 'string') {
+    const a = updates.avatarUrl.trim();
+    if (a && !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(a)) throw new Error('The photo must be a JPEG, PNG or WebP image.');
+    if (a.length > MAX_AVATAR_CHARS) throw new Error('The photo is too large. Try a smaller image.');
+    clean.avatarUrl = a || undefined;
+  }
   if (clean.name !== undefined && !clean.name) throw new Error('Your name cannot be empty.');
   if (clean.roleTitle !== undefined && !clean.roleTitle) throw new Error('Your job title cannot be empty.');
   const idx = db.personas.findIndex(p => p.id === cur.id);
   const before = db.personas[idx];
-  const changed = Object.keys(clean).filter(k => (clean as any)[k] !== (before as any)[k]);
+  const changed = Object.keys(clean).filter(k => (clean as any)[k] !== (before as any)[k]).map(k => (k === 'avatarUrl' ? 'photo' : k));
   db.personas[idx] = { ...before, ...clean };
   if (changed.length) addAuditLog(db.personas[idx].name, cur.role, 'PROFILE_UPDATED', db.personas[idx].name, `Updated own profile: ${changed.join(', ')}`);
   persist();

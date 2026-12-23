@@ -10,6 +10,7 @@ import { Sidebar } from './Sidebar';
 import { BrandLogo } from '../common/BrandLogo';
 import { useNotifications } from '../../data/kiteDictionary';
 import { roleLabel } from '../../auth/permissions';
+import { UserAvatar } from '../common/UserAvatar';
 
 export const AppShell: React.FC = () => {
   const { user, logout } = useAuth();
@@ -101,9 +102,7 @@ export const AppShell: React.FC = () => {
                   onClick={() => setMenuOpen(o => !o)}
                   className="flex items-center gap-2.5 h-10 pl-1 pr-2 rounded-xl hover:bg-slate-100 transition-colors text-left"
                 >
-                  <div className={`w-8 h-8 rounded-full ${user.avatarBg || 'bg-navy-600'} text-white flex items-center justify-center font-semibold text-[13px] shrink-0`}>
-                    {user.name.charAt(0)}
-                  </div>
+                  <UserAvatar user={user} className="w-8 h-8 text-[13px]" />
                   <div className="hidden sm:block leading-tight">
                     <div className="text-[13px] font-semibold text-slate-900">{user.name}</div>
                     <div className="text-2xs text-slate-500">{roleLabel(user.role)}</div>
@@ -114,9 +113,7 @@ export const AppShell: React.FC = () => {
                 {menuOpen && (
                   <div className="absolute right-0 mt-2 w-72 bg-white border border-slate-200 rounded-2xl shadow-lg overflow-hidden z-40">
                     <div className="flex items-center gap-3 px-4 py-3.5 border-b border-slate-100">
-                      <div className={`w-10 h-10 rounded-full ${user.avatarBg || 'bg-navy-600'} text-white flex items-center justify-center font-semibold shrink-0`}>
-                        {user.name.charAt(0)}
-                      </div>
+                      <UserAvatar user={user} className="w-10 h-10 text-base" />
                       <div className="min-w-0">
                         <div className="text-sm font-semibold text-slate-900 truncate">{user.name}</div>
                         <div className="text-xs text-slate-600 truncate">{user.roleTitle}</div>

@@ -1,5 +1,6 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { UserCircle, Lock, Check } from 'lucide-react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { UserCircle, Lock, Check, Camera, Trash2 } from 'lucide-react';
+import { UserAvatar, toAvatarDataUrl } from '../components/common/UserAvatar';
 import { useAuth } from '../auth/AuthContext';
 import { usePersona } from '../context/PersonaContext';
 import { roleLabel } from '../auth/permissions';
@@ -28,7 +29,7 @@ const ReadOnly: React.FC<{ label: string; children: React.ReactNode }> = ({ labe
 );
 
 /**
- * My profile: users change their own basic details (name, job title, department, phone, time zone, avatar colour).
+ * My profile: users change their own basic details (name, job title, department, phone, time zone, photo and avatar colour).
  * Email, role, organisation and brand access are managed by the administrator and only shown here.
  */
 export const ProfilePage: React.FC = () => {
@@ -43,13 +44,32 @@ export const ProfilePage: React.FC = () => {
       phone: user?.phone || '',
       timeZone: user?.timeZone || Intl.DateTimeFormat().resolvedOptions().timeZone || '',
       avatarBg: user?.avatarBg || 'bg-navy-600',
+      avatarUrl: user?.avatarUrl || '',
     }),
     [user]
   );
   const [form, setForm] = useState(initial);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const [photoError, setPhotoError] = useState('');
+  const [reading, setReading] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
   useEffect(() => setForm(initial), [initial]);
+
+  const pickPhoto = async (file: File | undefined) => {
+    if (!file) return;
+    setPhotoError('');
+    setReading(true);
+    try {
+      const avatarUrl = await toAvatarDataUrl(file);
+      setForm(f => ({ ...f, avatarUrl }));
+    } catch (err: any) {
+      setPhotoError(err?.message || "That image couldn't be used.");
+    } finally {
+      setReading(false);
+      if (fileRef.current) fileRef.current.value = '';
+    }
+  };
 
   if (!user) return null;
 
@@ -89,26 +109,59 @@ export const ProfilePage: React.FC = () => {
           <form onSubmit={save} className="space-y-5">
             <CardHeader title="Basic details" description="Shown across the portal, for example on approvals and in the audit log." />
 
-            <div className="flex items-center gap-4">
-              <div className={`w-14 h-14 rounded-full ${form.avatarBg} text-white flex items-center justify-center text-xl font-semibold shrink-0`}>
-                {(form.name.trim() || user.name).charAt(0).toUpperCase()}
-              </div>
-              <div>
-                <div className="text-xs font-semibold text-slate-700 mb-1.5">Avatar colour</div>
-                <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Avatar colour">
-                  {AVATAR_COLOURS.map(c => (
-                    <button
-                      key={c}
-                      type="button"
-                      role="radio"
-                      aria-checked={form.avatarBg === c}
-                      aria-label={c.replace('bg-', '').replace('-600', '')}
-                      onClick={() => setForm(f => ({ ...f, avatarBg: c }))}
-                      className={`w-7 h-7 rounded-full ${c} flex items-center justify-center ring-offset-2 ${form.avatarBg === c ? 'ring-2 ring-navy-500' : 'hover:ring-2 hover:ring-slate-300'}`}
-                    >
-                      {form.avatarBg === c && <Check className="w-3.5 h-3.5 text-white" />}
-                    </button>
-                  ))}
+            <div className="flex flex-col sm:flex-row sm:items-center gap-4">
+              <button
+                type="button"
+                onClick={() => fileRef.current?.click()}
+                onDragOver={e => e.preventDefault()}
+                onDrop={e => {
+                  e.preventDefault();
+                  pickPhoto(e.dataTransfer.files?.[0]);
+                }}
+                className="group relative w-20 h-20 rounded-full shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-navy-500 focus-visible:ring-offset-2"
+                aria-label={form.avatarUrl ? 'Change your photo' : 'Upload a photo'}
+                title={form.avatarUrl ? 'Change your photo (or drop an image here)' : 'Upload a photo (or drop an image here)'}
+              >
+                <UserAvatar user={{ name: form.name.trim() || user.name, avatarBg: form.avatarBg, avatarUrl: form.avatarUrl }} className="w-20 h-20 text-2xl" />
+                <span className="absolute inset-0 rounded-full bg-slate-900/45 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition">
+                  <Camera className="w-5 h-5" />
+                </span>
+              </button>
+              <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp,image/gif" className="hidden" onChange={e => pickPhoto(e.target.files?.[0])} />
+              <div className="space-y-2.5 min-w-0">
+                <div>
+                  <div className="text-xs font-semibold text-slate-700 mb-1.5">Profile photo</div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Button type="button" size="sm" icon={<Camera className="w-3.5 h-3.5" />} loading={reading} onClick={() => fileRef.current?.click()}>
+                      {form.avatarUrl ? 'Change photo' : 'Upload photo'}
+                    </Button>
+                    {form.avatarUrl && (
+                      <Button type="button" size="sm" variant="ghost" icon={<Trash2 className="w-3.5 h-3.5" />} onClick={() => setForm(f => ({ ...f, avatarUrl: '' }))}>
+                        Remove photo
+                      </Button>
+                    )}
+                  </div>
+                  <p className={`text-2xs mt-1 ${photoError ? 'text-red-600' : 'text-slate-400'}`}>
+                    {photoError || 'JPEG, PNG, WebP or GIF. It is cropped to a square from the centre.'}
+                  </p>
+                </div>
+                <div>
+                  <div className="text-xs font-semibold text-slate-700 mb-1.5">Avatar colour{form.avatarUrl ? ' (shown when there is no photo)' : ''}</div>
+                  <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Avatar colour">
+                    {AVATAR_COLOURS.map(c => (
+                      <button
+                        key={c}
+                        type="button"
+                        role="radio"
+                        aria-checked={form.avatarBg === c}
+                        aria-label={c.replace('bg-', '').replace('-600', '')}
+                        onClick={() => setForm(f => ({ ...f, avatarBg: c }))}
+                        className={`w-7 h-7 rounded-full ${c} flex items-center justify-center ring-offset-2 ${form.avatarBg === c ? 'ring-2 ring-navy-500' : 'hover:ring-2 hover:ring-slate-300'}`}
+                      >
+                        {form.avatarBg === c && <Check className="w-3.5 h-3.5 text-white" />}
+                      </button>
+                    ))}
+                  </div>
                 </div>
               </div>
             </div>

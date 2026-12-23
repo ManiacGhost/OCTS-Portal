@@ -9,6 +9,8 @@ export interface UserPersona {
   department: string;
   organization: string;
   avatarBg: string;
+  /** the user's photo, a small square JPEG as a data URL; the initial on avatarBg is shown without one */
+  avatarUrl?: string;
   badgeColor: string;
   description: string;
   primaryTasks: string[];

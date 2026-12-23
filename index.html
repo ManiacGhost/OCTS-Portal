@@ -12,10 +12,10 @@
       rel="stylesheet"
     />
     <script>
-      // dark mode before the first paint (see src/theme/theme.ts)
+      // dark mode before the first paint (see src/theme/theme.ts); light unless the user chose dark
       try {
         var t = localStorage.getItem('tagging360.theme');
-        if (t !== 'light' && t !== 'dark') t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        if (t !== 'dark') t = 'light';
         if (t === 'dark') document.documentElement.classList.add('dark');
         document.documentElement.style.colorScheme = t;
       } catch (e) {}

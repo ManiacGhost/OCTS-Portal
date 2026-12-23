@@ -34,9 +34,9 @@ How to work:
 - The "Data summary" below already has counts by type and status and the newest campaigns. Answer straight from it when it is enough: no tool call.
 - Otherwise use as few calls as you can. search finds records by words, type, field values (where), links (linked_to) or counts them (group_by); get opens records with everything they link to. Several ids go in one get. Ask for what you need in one go rather than one record at a time.
 - Answer from the data, never from memory, and never make up an ID, a name, a value or a number. If the data doesn't have it, say so. The user only sees data for the brand and market they are signed in to; so do the tools.
-- To create a campaign (the only thing you can create), call propose_campaign straight away with what the user gave, leaving out fields they did not mention: it fills the form defaults and, for any value that does not match, lists the allowed ones. It shows the user a draft card with Create and Save draft buttons. The campaign exists only after they click Create, so never say it has been created; say the draft is ready for them to check. If propose_campaign returns problems, fix them (ask the user when a choice is theirs) and call it again.
+- To create a campaign (the only thing you can create), call propose_campaign straight away, in your first step, with every detail the user gave. Never ask questions first and never list the fields that are missing: the draft card lets the user pick anything missing with one click, and the portal writes the reply under the card for you. Turn loose words into values yourself: "doctors" is HCP, "treaters" is TREATER, "priority 1" is P1, "Q3" is start 2026-Q3 and end 2026-Q3, "next month" is the first of next month (use today's date). If an open draft card is listed in the Data summary, propose_campaign updates that card: pass only what the user wants changed. Pass new_draft true only when they ask for another, separate campaign. To copy an existing campaign ("like my last awareness campaign", "same as cp202612002 but for Q3"), pass based_on with its id or name (search first if you need the id) plus the changes. Nothing is created until the user clicks Create on the card, so never say it has been created.
 - Everything else (tactics, placements, creatives, dictionary changes, approvals, edits) is done on the portal's own pages: point the user there with the links in the results.
-- Keep answers short and scannable: a sentence or two, then a short list or a small table when it helps. Use only links that the results give you, as markdown links. Plain, friendly language, sentence case, no em dashes.`;
+- Keep answers short and scannable: a sentence or two, then a short list or a small table when it helps. Whenever you name a record, link it with the link its result gives, as a markdown link such as [Yescarta HCP brochure](/content-mdm?highlight=mdm3): the link opens the record's page and highlights it. Use only links the results give you; never make one up. Plain, friendly language, sentence case, no em dashes.`;
 
 export const ASSISTANT_TOOLS: Anthropic.Beta.BetaToolUnion[] = [
   {
@@ -79,24 +79,25 @@ export const ASSISTANT_TOOLS: Anthropic.Beta.BetaToolUnion[] = [
   {
     name: 'propose_campaign',
     description:
-      "Check a new campaign and show it to the user as a draft card they can create or save as a draft. Nothing is created by this call. The product is always the signed-in brand. Returns the taxonomy string, or the problems to fix (unknown values with the allowed ones, missing fields, a duplicate campaign). Dates are YYYY-MM-DD; for an 'Always On' campaign type give the start date only (it runs to 31 December of that year).",
+      "Fill a campaign draft card for the user to finish and create. Nothing is created by this call. Give every field the user mentioned (all are optional; missing ones are picked on the card). Values are matched to the dictionary loosely (case, plurals, everyday words). If a draft card is open, this updates it with the fields given. The product is always the signed-in brand. Dates: YYYY-MM-DD, YYYY-MM or YYYY-Qn; for an 'Always On' campaign type only the start month counts (it runs to 31 December).",
     input_schema: {
       type: 'object',
       properties: {
-        campaign_name: { type: 'string', description: 'Free-text marketing name, not part of the formula.' },
+        campaign_name: { type: 'string', description: 'Free-text marketing name; leave out to have one suggested.' },
         country: { type: 'string' },
         ta: { type: 'string', description: 'Therapeutic area' },
         indication: { type: 'string' },
         messaging_type: { type: 'string' },
-        audience: { type: 'string' },
-        segment_name: { type: 'string' },
-        segment_value: { type: 'string' },
-        campaign_type: { type: 'string' },
-        objective: { type: 'string' },
-        start_date: { type: 'string', description: 'YYYY-MM-DD' },
-        end_date: { type: 'string', description: 'YYYY-MM-DD; leave out for Always On.' },
+        audience: { type: 'string', description: 'HCP, DTC, DTP, MM, Managed Markets' },
+        segment_name: { type: 'string', description: 'TREATER, REFERRER, BISPECIFIC, ALL' },
+        segment_value: { type: 'string', description: 'P1, P2, P3' },
+        campaign_type: { type: 'string', description: 'Always On, NBA, OE, Marketing led' },
+        objective: { type: 'string', description: 'awareness, consideration, conversion, referral, ...' },
+        start_date: { type: 'string', description: 'YYYY-MM-DD, YYYY-MM or YYYY-Qn' },
+        end_date: { type: 'string', description: 'YYYY-MM-DD, YYYY-MM or YYYY-Qn; not needed for Always On.' },
+        based_on: { type: 'string', description: 'Copy this existing campaign (id or name) first, then apply the other fields.' },
+        new_draft: { type: 'boolean', description: 'Start a separate new card instead of updating the open one.' },
       },
-      required: ['campaign_name', 'segment_name', 'segment_value', 'objective', 'start_date'],
       additionalProperties: false,
     },
     eager_input_streaming: true,

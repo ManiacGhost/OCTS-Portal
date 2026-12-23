@@ -7,6 +7,7 @@ import { canAuthor } from '../auth/permissions';
 import { ChildFormulaForm, RequestValueButton, missingOf } from '../components/common/ChildFormulaForm';
 import { ConfirmDialog } from '../components/common/ConfirmDialog';
 import { Pagination, usePaged, useFitRows } from '../components/common/Pagination';
+import { useRecordHighlight } from '../components/common/recordHighlight';
 import { CREATIVE_FORMULA, CREATIVE_TEMPLATE } from '../data/taxonomyFormulas';
 import { usePlacementsAndCreatives, createCreative, deleteCreative, Creative } from '../data/placementCreativeStore';
 import { useAssetLibrary } from '../services/assets/assetLibrary';
@@ -61,6 +62,7 @@ export const CreativesPage: React.FC = () => {
   });
   const pageSize = useFitRows(listRef, 8);
   const paged = usePaged<Creative>(mine, pageSize, query);
+  useRecordHighlight<Creative>({ items: mine, keyOf: c => c.creativeId, pageSize, setPage: paged.setPage, reveal: () => setQuery('') });
   const missing = missingOf(CREATIVE_FORMULA, values);
 
   // the asset library (uploaded files and the email assets) puts its asset IDs first in the Asset ID dropdown;
@@ -241,6 +243,7 @@ export const CreativesPage: React.FC = () => {
                     <React.Fragment key={c.id}>
                       <tr
                         data-row
+                        data-record-key={c.creativeId}
                         onClick={() => toggle(c.id)}
                         aria-expanded={open}
                         className={`border-b border-slate-100 cursor-pointer transition ${open ? 'bg-navy-50/60' : 'hover:bg-slate-50'}`}

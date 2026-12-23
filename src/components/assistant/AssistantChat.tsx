@@ -1,16 +1,18 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Sparkles, ArrowUp, Square, Search, AlertCircle, CheckCircle2, FilePlus, Save, LayoutGrid, SquarePen, PanelLeft, Trash2, History } from 'lucide-react';
+import { Sparkles, ArrowUp, Square, Search, AlertCircle, CheckCircle2, FilePlus, Save, LayoutGrid, SquarePen, PanelLeft, Trash2, History, Plus, Pencil } from 'lucide-react';
 import { useAuth } from '../../auth/AuthContext';
 import { usePersona } from '../../context/PersonaContext';
 import { canAuthor, selfApproves } from '../../auth/permissions';
 import { usePlacementsAndCreatives } from '../../data/placementCreativeStore';
 import { useBrevoEmails } from '../../services/brevo/client';
-import { useDictionary } from '../../data/kiteDictionary';
+import { useDictionary, dictValues } from '../../data/kiteDictionary';
 import { useAssetLibrary } from '../../services/assets/assetLibrary';
 import { campaignIdOf } from '../../data/approvalStatus';
 import { useAssistant, ChatItem, ChatSummary } from '../../services/assistant/chat';
-import { ToolData, CampaignDraft } from '../../services/assistant/tools';
+import { ToolData } from '../../services/assistant/tools';
+import { DraftFields, asDraftFields, checkDraft, fieldMeta } from '../../services/assistant/campaignDraft';
+import { Brand } from '../../types';
 import { Button, Badge } from '../ui';
 import { ChatMarkdown } from './ChatMarkdown';
 import { ThemeToggle } from '../../theme/ThemeToggle';
@@ -148,15 +150,26 @@ export const AssistantChat: React.FC<{
 
   const submit = (t = text) => {
     if (!t.trim() || chat.busy) return;
+    // typed on the landing page: a new conversation (the earlier ones stay in the history)
+    if (empty && hasChat) chat.reset();
     setMinimized(false);
     chat.send(t);
     setText('');
   };
 
+  const newCampaign = () => {
+    if (chat.busy) return;
+    // from the landing page it starts a fresh chat; inside a chat it joins the conversation
+    if (empty) chat.reset();
+    setMinimized(false);
+    setBrowsing(false);
+    chat.startDraft();
+  };
+
   const suggestions = [
     'What is waiting for approval?',
     'Show my latest campaigns and their tactics',
-    canCreate ? 'Create an Always On campaign for HCPs starting next month' : 'Which tactics are email tactics?',
+    canCreate ? 'Create an awareness campaign for HCP treaters, P1, starting next month' : 'Which tactics are email tactics?',
     'Which creatives use an email asset, and were they sent?',
   ];
 
@@ -210,6 +223,18 @@ export const AssistantChat: React.FC<{
           <Sparkles className="w-3 h-3" />
           {brandShort} data
         </span>
+        {canCreate && (
+          <button
+            type="button"
+            onClick={newCampaign}
+            disabled={chat.busy}
+            className="inline-flex items-center gap-1 text-2xs font-medium text-navy-700 hover:text-navy-900 bg-navy-50 hover:bg-navy-100 border border-navy-100 rounded-full px-2 py-0.5 ml-2 disabled:opacity-50"
+            title="Start a campaign draft right away and fill it in with clicks"
+          >
+            <FilePlus className="w-3 h-3" />
+            New campaign
+          </button>
+        )}
         {empty && chat.chats.length > 0 && (
           <button
             type="button"
@@ -300,19 +325,23 @@ export const AssistantChat: React.FC<{
             <Item
               key={i}
               item={it}
-              onCreate={async (draft, asDraft) => {
+              brand={activeBrand}
+              onChange={f => chat.editDraft(i, f)}
+              onCreate={async (f, asDraft) => {
+                const draft = checkDraft(f, activeBrand);
+                if (!activeBrand) return;
                 const res = await addCampaign({
-                  campaignName: draft.campaignName,
+                  campaignName: draft.name || 'Untitled campaign',
                   startDate: draft.startDate,
                   endDate: draft.endDate,
                   therapeuticAreaId: draft.therapeuticAreaId,
-                  brandId: draft.brandId,
+                  brandId: activeBrand.id,
                   keyMessageCategoryId: '',
                   keyMessageSubcategoryId: '',
                   formulaInputs: draft.formulaInputs,
                   campaignCode: draft.taxonomyString,
                   taxonomyString: draft.taxonomyString,
-                  targetAudience: draft.audience,
+                  targetAudience: f.values.audience || '',
                   region: selectedMarket || 'US Commercial',
                   quarter: draft.quarter,
                   agencyOwner: user?.organization || 'Klick Health',
@@ -320,10 +349,13 @@ export const AssistantChat: React.FC<{
                   notes: asDraft ? 'Saved as a draft from Ask Tagging360' : 'Created with Ask Tagging360',
                 });
                 if (!res) return;
-                chat.settleDraft(i, asDraft ? 'saved' : 'created', campaignIdOf(res));
+                chat.settleDraft(i, asDraft ? 'saved' : 'created', campaignIdOf(res), res.id);
                 showToast(asDraft ? 'Draft campaign saved' : autoApprove ? 'Campaign created and approved' : 'Campaign created and sent for approval', 'success');
               }}
-              isDuplicate={d => campaigns.some(c => !c.parentCampaignId && c.taxonomyString === d.taxonomyString)}
+              isDuplicate={t => {
+                const c = campaigns.find(x => !x.parentCampaignId && x.taxonomyString === t);
+                return c ? campaignIdOf(c) : null;
+              }}
               autoApprove={autoApprove}
             />
           ))}
@@ -433,10 +465,12 @@ const HistorySidebar: React.FC<{
 
 const Item: React.FC<{
   item: ChatItem;
-  onCreate: (d: CampaignDraft, asDraft: boolean) => Promise<void>;
-  isDuplicate: (d: CampaignDraft) => boolean;
+  brand: Brand | null;
+  onChange: (f: DraftFields) => void;
+  onCreate: (f: DraftFields, asDraft: boolean) => Promise<void>;
+  isDuplicate: (taxonomyString: string) => string | null;
   autoApprove: boolean;
-}> = ({ item, onCreate, isDuplicate, autoApprove }) => {
+}> = ({ item, brand, onChange, onCreate, isDuplicate, autoApprove }) => {
   switch (item.kind) {
     case 'user':
       return (
@@ -464,62 +498,72 @@ const Item: React.FC<{
         </div>
       );
     case 'draft':
-      return <DraftCard item={item} onCreate={onCreate} duplicate={item.state === 'open' && isDuplicate(item.draft)} autoApprove={autoApprove} />;
+      return <DraftCard item={item} brand={brand} onChange={onChange} onCreate={onCreate} isDuplicate={isDuplicate} autoApprove={autoApprove} />;
   }
 };
 
 const DraftCard: React.FC<{
   item: Extract<ChatItem, { kind: 'draft' }>;
-  onCreate: (d: CampaignDraft, asDraft: boolean) => Promise<void>;
-  duplicate: boolean;
+  brand: Brand | null;
+  onChange: (f: DraftFields) => void;
+  onCreate: (f: DraftFields, asDraft: boolean) => Promise<void>;
+  isDuplicate: (taxonomyString: string) => string | null;
   autoApprove: boolean;
-}> = ({ item, onCreate, duplicate, autoApprove }) => {
+}> = ({ item, brand, onChange, onCreate, isDuplicate, autoApprove }) => {
+  useDictionary(); // re-render when the dictionary's values change
   const [busy, setBusy] = useState<'' | 'create' | 'draft'>('');
-  const { draft } = item;
+  const [tried, setTried] = useState(false);
+  const f = asDraftFields(item.draft);
+  const check = checkDraft(f, brand);
+  const open = item.state === 'open';
+  const duplicate = open && check.ready ? isDuplicate(check.taxonomyString) : null;
+
+  const set = (patch: Partial<DraftFields>) => onChange({ ...f, ...patch });
+  const setValue = (field: string, value: string) =>
+    set({ values: { ...f.values, [field]: value }, source: { ...f.source, [field]: 'you' } });
+
   const run = async (asDraft: boolean) => {
+    if (!asDraft && (!check.ready || duplicate)) return setTried(true);
     setBusy(asDraft ? 'draft' : 'create');
     try {
-      await onCreate(draft, asDraft);
+      await onCreate(f, asDraft);
     } finally {
       setBusy('');
     }
   };
-  return (
-    <div className="border border-navy-200 bg-navy-50/40 rounded-xl overflow-hidden max-w-xl">
-      <div className="flex items-center gap-2 px-4 py-2.5 border-b border-navy-100 bg-white">
-        <FilePlus className="w-4 h-4 text-navy-700" />
-        <span className="text-[13px] font-semibold text-slate-900 truncate">{draft.campaignName}</span>
-        <Badge tone={item.state === 'open' ? 'navy' : 'green'} className="ml-auto shrink-0">
-          {item.state === 'open' ? 'Draft for you to check' : item.state === 'created' ? 'Created' : 'Saved as draft'}
-        </Badge>
+
+  const needs = (label: string) => open && check.missing.includes(label);
+  const fieldBox = (label: string, missingNow: boolean, src: string | undefined, body: React.ReactNode, wide = false) => (
+    <div className={`min-w-0 ${wide ? 'col-span-2' : ''}`}>
+      <div className="flex items-center gap-1.5 mb-1">
+        <span className={`text-2xs font-medium ${missingNow ? 'text-amber-800' : 'text-slate-500'}`}>{label}</span>
+        {missingNow ? (
+          <span className="text-2xs text-amber-700">pick one</span>
+        ) : src === 'you' ? (
+          <span className="inline-flex items-center gap-0.5 text-2xs text-navy-600" title="Filled from what you said">
+            <Sparkles className="w-2.5 h-2.5" />
+          </span>
+        ) : src === 'default' ? (
+          <span className="text-2xs text-slate-400">default</span>
+        ) : src === 'copied' ? (
+          <span className="text-2xs text-slate-400">copied</span>
+        ) : null}
       </div>
-      <div className="px-4 py-3 space-y-3">
-        <dl className="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-2">
-          {draft.rows.map(r => (
-            <div key={r.label} className={`min-w-0 ${r.label === 'Dates' ? 'col-span-2' : ''}`}>
-              <dt className="text-2xs text-slate-500">{r.label}</dt>
-              <dd className="text-[12.5px] font-medium text-slate-800 break-words">{r.value || '-'}</dd>
-            </div>
-          ))}
-        </dl>
-        <div>
-          <div className="text-2xs text-slate-500">Taxonomy string</div>
-          <div className="font-mono text-[11.5px] text-slate-800 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 mt-0.5 break-all">{draft.taxonomyString}</div>
+      {body}
+    </div>
+  );
+
+  // finished cards show the values only
+  if (!open) {
+    return (
+      <div className="border border-emerald-200 bg-emerald-50/40 rounded-xl overflow-hidden max-w-2xl">
+        <div className="flex items-center gap-2 px-4 py-2.5 border-b border-emerald-100 bg-white">
+          <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+          <span className="text-[13px] font-semibold text-slate-900 truncate">{check.name}</span>
+          <Badge tone="green" className="ml-auto shrink-0">{item.state === 'created' ? 'Created' : 'Saved as draft'}</Badge>
         </div>
-        {item.state === 'open' ? (
-          duplicate ? (
-            <p className="text-[12.5px] text-amber-800">A campaign with this taxonomy string already exists, so this draft can't be created.</p>
-          ) : (
-            <div className="flex flex-wrap items-center gap-2">
-              <Button variant="primary" size="sm" loading={busy === 'create'} disabled={!!busy} icon={<CheckCircle2 className="w-3.5 h-3.5" />} onClick={() => run(false)}>
-                {autoApprove ? 'Create campaign' : 'Create and send for approval'}
-              </Button>
-              <Button size="sm" loading={busy === 'draft'} disabled={!!busy} icon={<Save className="w-3.5 h-3.5" />} onClick={() => run(true)}>
-                Save as draft
-              </Button>
-            </div>
-          )
-        ) : (
+        <div className="px-4 py-3 space-y-2.5">
+          <div className="font-mono text-[11.5px] text-slate-700 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 break-all">{check.taxonomyString}</div>
           <p className="text-[12.5px] text-slate-700">
             {item.state === 'created' ? 'Campaign' : 'Draft'}{' '}
             <Link to={`/overview?campaign=${encodeURIComponent(item.campaignId || '')}`} className="font-semibold text-navy-700 underline underline-offset-2">
@@ -527,7 +571,136 @@ const DraftCard: React.FC<{
             </Link>{' '}
             {item.state === 'created' ? (autoApprove ? 'is created and approved.' : 'is created and waiting for approval.') : 'is saved.'}
           </p>
-        )}
+          {item.recordId && (
+            <div className="flex flex-wrap gap-2">
+              {item.state === 'created' && (
+                <Link to={`/campaigns/${encodeURIComponent(item.recordId)}/tactic`}>
+                  <Button size="sm" variant="primary" icon={<Plus className="w-3.5 h-3.5" />}>Add a tactic</Button>
+                </Link>
+              )}
+              <Link to={`/campaigns/${encodeURIComponent(item.recordId)}/edit`}>
+                <Button size="sm" icon={<Pencil className="w-3.5 h-3.5" />}>Open in the form</Button>
+              </Link>
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  const choice = (field: string) => {
+    const meta = fieldMeta(field)!;
+    const options = dictValues(meta.dict);
+    const cur = f.values[field] || '';
+    const miss = needs(meta.label);
+    if (options.length <= 6) {
+      return fieldBox(
+        meta.label,
+        miss,
+        f.source[field],
+        <div className={`flex flex-wrap gap-1 rounded-lg ${miss ? 'ring-1 ring-amber-300 bg-amber-50/60 p-1' : ''}`} role="radiogroup" aria-label={meta.label}>
+          {options.map(o => {
+            const on = o === cur;
+            return (
+              <button
+                key={o}
+                type="button"
+                role="radio"
+                aria-checked={on}
+                onClick={() => setValue(field, o)}
+                className={`text-[12px] rounded-full border px-2.5 py-0.5 transition ${
+                  on ? 'bg-navy-700 border-navy-700 text-white' : 'bg-white border-slate-200 text-slate-700 hover:border-navy-300 hover:text-navy-900'
+                }`}
+              >
+                {o}
+              </button>
+            );
+          })}
+        </div>,
+        options.length > 3
+      );
+    }
+    return fieldBox(
+      meta.label,
+      miss,
+      f.source[field],
+      <select
+        value={cur}
+        onChange={e => setValue(field, e.target.value)}
+        aria-label={meta.label}
+        className={`w-full text-[12.5px] rounded-lg border bg-white px-2 py-1 ${miss ? 'border-amber-400' : 'border-slate-200'}`}
+      >
+        <option value="">Select…</option>
+        {options.map(o => (
+          <option key={o} value={o}>
+            {o}
+          </option>
+        ))}
+      </select>
+    );
+  };
+
+  const order: string[] = ['segment_name', 'segment_value', 'objective', 'audience', 'campaign_type', 'indication', 'messaging_type', 'country', 'ta'];
+  const dateMissing = check.missing.find(m => /date|month/i.test(m));
+
+  return (
+    <div className="border border-navy-200 bg-navy-50/40 rounded-xl overflow-hidden max-w-2xl">
+      <div className="flex items-center gap-2 px-4 py-2.5 border-b border-navy-100 bg-white">
+        <FilePlus className="w-4 h-4 text-navy-700 shrink-0" />
+        <input
+          value={f.nameAuto ? check.name : f.name}
+          onChange={e => set({ name: e.target.value, nameAuto: false })}
+          placeholder="Campaign name"
+          aria-label="Campaign name"
+          className="flex-1 min-w-0 text-[13px] font-semibold text-slate-900 bg-transparent border-0 border-b border-dashed border-transparent hover:border-slate-300 focus:border-navy-400 focus:ring-0 px-0 py-0.5"
+        />
+        <Badge tone={check.ready && !duplicate ? 'green' : 'navy'} className="shrink-0">
+          {check.ready ? (duplicate ? 'Duplicate' : 'Ready') : `${check.missing.length} to pick`}
+        </Badge>
+      </div>
+      <div className="px-4 py-3 space-y-3">
+        {f.basedOn && <p className="text-2xs text-slate-500">Copied from {f.basedOn}</p>}
+        <div className="grid grid-cols-2 gap-x-4 gap-y-3">
+          {order.map(fld => (
+            <React.Fragment key={fld}>{choice(fld)}</React.Fragment>
+          ))}
+          {fieldBox(
+            check.alwaysOn ? 'Starts (runs to 31 December)' : 'Dates',
+            !!dateMissing && tried,
+            undefined,
+            check.alwaysOn ? (
+              <input
+                type="month"
+                value={f.start.slice(0, 7)}
+                onChange={e => set({ start: e.target.value ? `${e.target.value}-01` : '' })}
+                aria-label="Start month"
+                className="w-full text-[12.5px] rounded-lg border border-slate-200 bg-white px-2 py-1"
+              />
+            ) : (
+              <div className="flex items-center gap-1.5">
+                <input type="date" value={f.start} onChange={e => set({ start: e.target.value })} aria-label="Start date" className="flex-1 min-w-0 text-[12.5px] rounded-lg border border-slate-200 bg-white px-2 py-1" />
+                <span className="text-2xs text-slate-400">to</span>
+                <input type="date" value={f.end} min={f.start || undefined} onChange={e => set({ end: e.target.value })} aria-label="End date" className="flex-1 min-w-0 text-[12.5px] rounded-lg border border-slate-200 bg-white px-2 py-1" />
+              </div>
+            ),
+            true
+          )}
+        </div>
+        <div>
+          <div className="text-2xs text-slate-500">Taxonomy string (product {check.product || '-'} from your brand)</div>
+          <div className="font-mono text-[11.5px] text-slate-800 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 mt-0.5 break-all">{check.taxonomyString}</div>
+        </div>
+        {duplicate && <p className="text-[12.5px] text-amber-800">{duplicate} already has this taxonomy string. Change a field to make this campaign different.</p>}
+        {tried && !check.ready && <p className="text-[12.5px] text-amber-800">Still needed: {check.missing.join(', ')}.</p>}
+        <div className="flex flex-wrap items-center gap-2">
+          <Button variant="primary" size="sm" loading={busy === 'create'} disabled={!!busy || !!duplicate} icon={<CheckCircle2 className="w-3.5 h-3.5" />} onClick={() => run(false)}>
+            {autoApprove ? 'Create campaign' : 'Create and send for approval'}
+          </Button>
+          <Button size="sm" loading={busy === 'draft'} disabled={!!busy} icon={<Save className="w-3.5 h-3.5" />} onClick={() => run(true)}>
+            Save as draft
+          </Button>
+          <span className="text-2xs text-slate-400 ml-auto">Or tell me what to change</span>
+        </div>
       </div>
     </div>
   );

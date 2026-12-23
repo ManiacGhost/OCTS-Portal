@@ -1,6 +1,7 @@
 import React, { useRef } from 'react';
 import { IVA_SLIDES } from '../data/ivaSeed';
 import { Pagination, usePaged, useFitRows } from '../components/common/Pagination';
+import { useRecordHighlight } from '../components/common/recordHighlight';
 import { Presentation, MousePointerClick, Lock } from 'lucide-react';
 
 /**
@@ -134,10 +135,13 @@ const STATUS_COL: Col = {
   cell: r => <span className={`inline-flex items-center whitespace-nowrap [overflow-wrap:normal] text-2xs font-semibold capitalize border rounded-full px-2 py-0.5 ${STATUS[r.status]}`}>{r.status}</span>,
 };
 
-const SlideTable: React.FC<{ rows: SlideRow[]; columns: Col[]; minWidth: string; noun: string }> = ({ rows, columns, minWidth, noun }) => {
+const SlideTable: React.FC<{ rows: SlideRow[]; columns: Col[]; minWidth: string; noun: string; prefix: string }> = ({ rows, columns, minWidth, noun, prefix }) => {
   const listRef = useRef<HTMLDivElement>(null);
   const pageSize = useFitRows(listRef, 8);
   const paged = usePaged<SlideRow>(rows, pageSize, rows.length);
+  // the same keys as the assistant's links: the HVA ID, or the row's place in the list
+  const keyOf = (r: SlideRow) => r.hvaId || `${prefix}${rows.indexOf(r) + 1}`;
+  useRecordHighlight({ items: rows, keyOf, pageSize, setPage: paged.setPage });
   return (
     <>
       <div ref={listRef} className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
@@ -160,7 +164,7 @@ const SlideTable: React.FC<{ rows: SlideRow[]; columns: Col[]; minWidth: string;
             </thead>
             <tbody>
               {paged.items.map(r => (
-                <tr key={r.hvaId || r.document} data-row className="border-b border-slate-100 last:border-0 align-middle hover:bg-navy-50/40">
+                <tr key={r.hvaId || r.document} data-row data-record-key={keyOf(r)} className="border-b border-slate-100 last:border-0 align-middle hover:bg-navy-50/40">
                   {columns.map((c, i) => (
                     <td key={i} className={`${TD} ${c.cls || ''}`}>
                       {c.cell(r)}
@@ -186,7 +190,7 @@ export const IvaPage: React.FC = () => (
       </h1>
       <p>Yescarta HCP IVA, slide by slide: topic and subtopic (locked, from the approved content metadata), key message and CRM value, and its status.</p>
     </div>
-    <SlideTable rows={ROWS} columns={[DOCUMENT, ELEMENT, TOPIC, SUBTOPIC, KEY_MESSAGE, CRM, STATUS_COL]} minWidth="min-w-[64rem]" noun="slides" />
+    <SlideTable rows={ROWS} columns={[DOCUMENT, ELEMENT, TOPIC, SUBTOPIC, KEY_MESSAGE, CRM, STATUS_COL]} minWidth="min-w-[64rem]" noun="slides" prefix="iva" />
   </div>
 );
 
@@ -199,6 +203,6 @@ export const HvaPage: React.FC = () => (
       </h1>
       <p>High-value actions on the Yescarta HCP website, one per element: topic and subtopic (locked, from the approved content metadata), the page it lives on, and its status.</p>
     </div>
-    <SlideTable rows={HVA_ROWS} columns={[HVA_ID, DOCUMENT_NAME, TOPIC, SUBTOPIC, PAGE_URL, STATUS_COL]} minWidth="min-w-[60rem]" noun="elements" />
+    <SlideTable rows={HVA_ROWS} columns={[HVA_ID, DOCUMENT_NAME, TOPIC, SUBTOPIC, PAGE_URL, STATUS_COL]} minWidth="min-w-[60rem]" noun="elements" prefix="hva" />
   </div>
 );

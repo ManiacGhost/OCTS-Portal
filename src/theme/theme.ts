@@ -1,5 +1,5 @@
 /**
- * Light and dark mode. The choice is kept in this browser; until one is made, the portal follows the device's setting.
+ * Light and dark mode. The choice is kept in this browser; until one is made, the portal is light, whatever the device's setting.
  * Dark mode is the `dark` class on <html> (index.html sets it before the first paint, so pages don't flash white);
  * its colours come from dark.generated.css.
  */
@@ -9,7 +9,6 @@ export type Theme = 'light' | 'dark';
 const KEY = 'tagging360.theme';
 const EVENT = 'tagging360:theme';
 
-const systemTheme = (): Theme => (window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 const savedTheme = (): Theme | null => {
   try {
     const t = localStorage.getItem(KEY);
@@ -18,7 +17,7 @@ const savedTheme = (): Theme | null => {
     return null;
   }
 };
-export const currentTheme = (): Theme => savedTheme() ?? systemTheme();
+export const currentTheme = (): Theme => savedTheme() ?? 'light';
 
 function apply(t: Theme) {
   document.documentElement.classList.toggle('dark', t === 'dark');
@@ -35,7 +34,7 @@ export function setTheme(t: Theme) {
   window.dispatchEvent(new Event(EVENT));
 }
 
-/** the theme in use, kept in step across every toggle on the page and with the device while no choice is saved */
+/** the theme in use, kept in step across every toggle on the page and across tabs */
 export function useTheme(): [Theme, (t: Theme) => void] {
   const [theme, set] = useState<Theme>(currentTheme);
   useEffect(() => {
@@ -44,14 +43,11 @@ export function useTheme(): [Theme, (t: Theme) => void] {
       apply(t);
       set(t);
     };
-    const mq = window.matchMedia?.('(prefers-color-scheme: dark)');
     window.addEventListener(EVENT, sync);
     window.addEventListener('storage', sync);
-    mq?.addEventListener?.('change', sync);
     return () => {
       window.removeEventListener(EVENT, sync);
       window.removeEventListener('storage', sync);
-      mq?.removeEventListener?.('change', sync);
     };
   }, []);
   return [theme, setTheme];

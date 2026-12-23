@@ -2,6 +2,7 @@ import React, { useMemo, useRef, useState } from 'react';
 import { Search, X, Filter } from 'lucide-react';
 import { useDictionary } from '../../data/kiteDictionary';
 import { Pagination, usePaged, useFitRows } from './Pagination';
+import { useRecordHighlight } from './recordHighlight';
 
 /**
  * A table of records for a metadata layer (Content MDM, Journey Metadata): one column per field, every value
@@ -117,6 +118,9 @@ export const MetadataRecordsTable: React.FC<{ columns: RecordColumn[]; count: nu
   const listRef = useRef<HTMLDivElement>(null);
   const pageSize = useFitRows(listRef, 8);
   const paged = usePaged<Record<string, string>>(shown, pageSize, JSON.stringify([query, filters]));
+  // each record's key is its seed and position (mdm3, journey12): the assistant's links use the same keys
+  const keyOf = (r: Record<string, string>) => `${seed}${rows.indexOf(r) + 1}`;
+  useRecordHighlight({ items: shown, keyOf, pageSize, setPage: paged.setPage, reveal: clearAll });
 
   const FI = 'w-full min-w-[7rem] h-7 rounded-md border border-slate-200 bg-white px-2 text-2xs font-normal normal-case tracking-normal text-slate-700 placeholder:text-slate-400 focus:outline-none focus:border-navy-400 focus:ring-2 focus:ring-navy-100';
 
@@ -211,7 +215,7 @@ export const MetadataRecordsTable: React.FC<{ columns: RecordColumn[]; count: nu
                 </tr>
               )}
               {paged.items.map((r, ri) => (
-                <tr key={ri} data-row className="border-b border-slate-100 last:border-0 hover:bg-navy-50/40 group/row">
+                <tr key={ri} data-row data-record-key={keyOf(r)} className="border-b border-slate-100 last:border-0 hover:bg-navy-50/40 group/row">
                   {columns.map((c, i) => (
                     <td
                       key={c.field}

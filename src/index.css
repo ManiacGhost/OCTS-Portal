@@ -261,3 +261,24 @@ html.dark iframe { color-scheme: light; }
 /* brand logo files have a white background baked in: on dark, flip their lightness (keeping the hues) and let the
    now-black background blend away into the grey behind */
 html.dark .brand-logo { filter: invert(1) hue-rotate(180deg) saturate(1.15); mix-blend-mode: lighten; }
+
+/* a record opened from a link (?highlight=): lit up for 3 seconds, then back to normal (recordHighlight.ts) */
+@keyframes record-flash {
+  0%, 75% { background-color: rgb(254 249 195); box-shadow: inset 0 0 0 2px rgb(234 179 8); }
+  100% { background-color: transparent; box-shadow: inset 0 0 0 2px transparent; }
+}
+.record-flash,
+.record-flash > td {
+  animation: record-flash 3s ease-out;
+}
+.dark .record-flash,
+.dark .record-flash > td {
+  animation-name: record-flash-dark;
+}
+@keyframes record-flash-dark {
+  0%, 75% { background-color: rgb(70 56 14); box-shadow: inset 0 0 0 2px rgb(250 204 21); }
+  100% { background-color: transparent; box-shadow: inset 0 0 0 2px transparent; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .record-flash, .record-flash > td { animation-timing-function: steps(1, end); }
+}

@@ -22,6 +22,7 @@ import { CONTENT_MDM_COLUMNS, CONTENT_MDM_COUNT } from '../../pages/ContentMdmPa
 import { JOURNEY_COLUMNS, JOURNEY_COUNT } from '../../pages/JourneyMetadataPage';
 import { IVA_ROWS, HVA_TABLE_ROWS } from '../../pages/IvaPage';
 import { fuzzyFilter } from '../../components/common/fuzzy';
+import { highlightLink } from '../../components/common/recordHighlight';
 
 export interface GraphData {
   /** the signed-in brand's records (campaigns and the extra records that hold more tactics) */
@@ -168,7 +169,7 @@ export function buildGraph(d: GraphData): KnowledgeGraph {
         updated: `${day(f.updatedAt)} by ${f.updatedBy}`,
         note: f.note,
       },
-      '/dictionary'
+      highlightLink('/dictionary', f.key)
     );
     for (const a of f.attributes) {
       const n = g.add(
@@ -184,7 +185,7 @@ export function buildGraph(d: GraphData): KnowledgeGraph {
           example: a.example,
           updated: `${day(a.updatedAt)} by ${a.updatedBy}`,
         },
-        '/dictionary'
+        highlightLink('/dictionary', f.key)
       );
       g.link(`dict_field:${f.key}`, 'has_value', n.id, 'value_of');
     }
@@ -339,11 +340,11 @@ export function buildGraph(d: GraphData): KnowledgeGraph {
     if (root) g.link(`campaign:${campaignIdOf(root)}`, 'has_placement', n.id, 'in_campaign');
   }
   function addCreative(c: Creative) {
-    const n = g.add('creative', c.creativeId, c.name, { ...c.fields, created: day(c.createdAt) }, '/creatives');
+    const n = g.add('creative', c.creativeId, c.name, { ...c.fields, created: day(c.createdAt) }, highlightLink('/creatives', c.creativeId));
     if (c.fields.assetId) g.link(n.id, 'uses_asset', `asset:${c.fields.assetId}`, 'used_by_creative');
   }
   // assets first would be cleaner, but asset links are re-made below once the assets exist
-  for (const a of d.assets) g.add('asset', a.assetId, a.name, { kind: a.kind, brand: a.brand, file: a.fileName, uploaded: a.uploadedAt ? `${day(a.uploadedAt)} by ${a.uploadedBy}` : undefined }, '/assets');
+  for (const a of d.assets) g.add('asset', a.assetId, a.name, { kind: a.kind, brand: a.brand, file: a.fileName, uploaded: a.uploadedAt ? `${day(a.uploadedAt)} by ${a.uploadedBy}` : undefined }, highlightLink('/assets', a.assetId));
   d.placements.filter(p => recordById.has(p.campaignId) && !g.nodes.has(`placement:${p.placementId}`)).forEach(addPlacement);
   d.creatives.filter(c => (!d.brand || c.brandId === d.brand.id) && !g.nodes.has(`creative:${c.creativeId}`)).forEach(addCreative);
   for (const n of g.nodes.values()) {
@@ -355,11 +356,11 @@ export function buildGraph(d: GraphData): KnowledgeGraph {
   const mdm = buildMetadataRecords(d.dict.fields, CONTENT_MDM_COLUMNS, CONTENT_MDM_COUNT, 'mdm');
   const journey = buildMetadataRecords(d.dict.fields, JOURNEY_COLUMNS, JOURNEY_COUNT, 'journey');
   mdm.forEach((row, i) => {
-    const n = g.add('content_mdm', `mdm${i + 1}`, row.name || row.vault_asset_id, row, '/content-mdm');
+    const n = g.add('content_mdm', `mdm${i + 1}`, row.name || row.vault_asset_id, row, highlightLink('/content-mdm', `mdm${i + 1}`));
     for (const c of CONTENT_MDM_COLUMNS) if (c.dictKey && row[c.field]) g.link(n.id, 'uses_value', valueId(c.dictKey, row[c.field]), 'used_by_content_mdm');
   });
   journey.forEach((row, i) => {
-    const n = g.add('journey', `journey${i + 1}`, `${row.vault_asset_id} ${row.step_id || ''}`.trim(), row, '/content-metadata');
+    const n = g.add('journey', `journey${i + 1}`, `${row.vault_asset_id} ${row.step_id || ''}`.trim(), row, highlightLink('/content-metadata', `journey${i + 1}`));
     mdm.forEach((m, j) => {
       if (m.vault_asset_id && m.vault_asset_id === row.vault_asset_id) g.link(n.id, 'same_asset_as', `content_mdm:mdm${j + 1}`, 'journey_of_asset');
     });
@@ -367,10 +368,10 @@ export function buildGraph(d: GraphData): KnowledgeGraph {
 
   // ---------------------------------------------------------------- IVA / HVA
   IVA_ROWS.forEach((r, i) =>
-    g.add('iva_slide', r.hvaId || `iva${i + 1}`, r.element || r.keyMessage, { document: r.document, topic: r.topic, subtopic: r.subtopic, key_message: r.keyMessage, crm_value: r.crmValue, status: r.status, page: r.pageUrl }, '/hva')
+    g.add('iva_slide', r.hvaId || `iva${i + 1}`, r.element || r.keyMessage, { document: r.document, topic: r.topic, subtopic: r.subtopic, key_message: r.keyMessage, crm_value: r.crmValue, status: r.status, page: r.pageUrl }, highlightLink('/autotag', r.hvaId || `iva${i + 1}`))
   );
   HVA_TABLE_ROWS.forEach((r, i) =>
-    g.add('hva_element', r.hvaId || `hva${i + 1}`, r.element, { document: r.document, topic: r.topic, subtopic: r.subtopic, key_message: r.keyMessage, crm_value: r.crmValue, status: r.status, page: r.pageUrl }, '/hva')
+    g.add('hva_element', r.hvaId || `hva${i + 1}`, r.element, { document: r.document, topic: r.topic, subtopic: r.subtopic, key_message: r.keyMessage, crm_value: r.crmValue, status: r.status, page: r.pageUrl }, highlightLink('/hva', r.hvaId || `hva${i + 1}`))
   );
 
   // ---------------------------------------------------------------- tagging strategy and dimensions

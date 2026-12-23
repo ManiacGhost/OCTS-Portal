@@ -8,7 +8,8 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import type Anthropic from '@anthropic-ai/sdk';
-import { runTool, ToolData, CampaignDraft, dataSummary } from './tools';
+import { runTool, ToolData, dataSummary } from './tools';
+import { DraftFields, asDraftFields, blankDraft, describeDraft, parseCampaignRequest } from './campaignDraft';
 
 type ApiMessage = Anthropic.Beta.BetaMessageParam;
 type Block = Anthropic.Beta.BetaContentBlock;
@@ -17,7 +18,7 @@ export type ChatItem =
   | { kind: 'user'; text: string }
   | { kind: 'assistant'; text: string }
   | { kind: 'activity'; label: string; error?: boolean }
-  | { kind: 'draft'; draft: CampaignDraft; state: 'open' | 'created' | 'saved'; campaignId?: string }
+  | { kind: 'draft'; draft: DraftFields; state: 'open' | 'created' | 'saved'; campaignId?: string; recordId?: string }
   | { kind: 'notice'; text: string; tone: 'error' | 'info' };
 
 export interface AssistantContext {
@@ -138,6 +139,15 @@ const save = (scope: string, h: History) => {
 
 const current = (h: History): Saved => h.chats.find(c => c.id === h.activeId) || EMPTY;
 
+/** the newest draft card still open in a chat, and where it is */
+const openDraftOf = (items: ChatItem[]): { index: number; draft: DraftFields } | null => {
+  for (let i = items.length - 1; i >= 0; i--) {
+    const it = items[i];
+    if (it.kind === 'draft' && it.state === 'open') return { index: i, draft: asDraftFields(it.draft) };
+  }
+  return null;
+};
+
 /**
  * The chat for one user and brand. `data` is read fresh each time a tool runs, so answers follow the portal's data.
  */
@@ -206,6 +216,28 @@ export function useAssistant(scope: string, context: AssistantContext, data: () 
     const ctrl = new AbortController();
     abort.current = ctrl;
 
+    // a plain "create a campaign ..." is drafted here at once, with no round trip to the model
+    try {
+      const snap = data();
+      const quick = snap.canCreate && snap.brand ? parseCampaignRequest(t) : null;
+      if (quick) {
+        const out = runTool('propose_campaign', { ...quick, new_draft: true }, { ...snap, openDraft: null });
+        if (out.draft && out.reply) {
+          const reply = out.reply;
+          upd(s => ({
+            ...s,
+            api: [...s.api, { role: 'assistant', content: [{ type: 'text', text: `${reply}\n[Draft card values: ${describeDraft(out.draft!, snap.brand)}]` }] }],
+            items: [...s.items, { kind: 'activity', label: out.label }, { kind: 'draft', draft: out.draft, state: 'open' }, { kind: 'assistant', text: reply }],
+          }));
+          setBusy(false);
+          abort.current = null;
+          return;
+        }
+      }
+    } catch {
+      /* fall back to the model */
+    }
+
     // the data summary is worked out once per question, from the data as it is now
     let summary = '';
     try {
@@ -213,6 +245,9 @@ export function useAssistant(scope: string, context: AssistantContext, data: () 
     } catch {
       /* the questions still work, with lookups */
     }
+    const draftNow = openDraftOf(current(live.current).items);
+    // first, so the summary's length cap never cuts it
+    if (draftNow) summary = `Open campaign draft card in this chat (propose_campaign updates it): ${describeDraft(draftNow.draft, data().brand)}\n\n${summary}`;
     const ctx = { ...context, dataSummary: summary };
 
     try {
@@ -239,16 +274,35 @@ export function useAssistant(scope: string, context: AssistantContext, data: () 
 
         if (res.stop_reason === 'tool_use') {
           const uses = res.content.filter((b): b is Anthropic.Beta.BetaToolUseBlock => b.type === 'tool_use');
-          const snapshot = data();
           const results: Anthropic.Beta.BetaToolResultBlockParam[] = [];
+          const replies: string[] = [];
           for (const u of uses) {
-            const out = runTool(u.name, u.input, snapshot);
-            say({ kind: 'activity', label: out.label, error: out.isError });
-            if (out.draft) say({ kind: 'draft', draft: out.draft, state: 'open' });
+            const chatNow = live.current.chats.find(c => c.id === chatId) || EMPTY;
+            const open = openDraftOf(chatNow.items);
+            const out = runTool(u.name, u.input, { ...data(), openDraft: open?.draft || null });
+            if (out.reply) replies.push(out.reply);
+            if (out.draft && out.replaceOpen && open) {
+              const draft = out.draft;
+              upd(s => ({ ...s, items: s.items.map((it, k) => (k === open.index && it.kind === 'draft' ? { ...it, draft } : it)) }));
+              say({ kind: 'activity', label: out.label, error: out.isError });
+            } else {
+              say({ kind: 'activity', label: out.label, error: out.isError });
+              if (out.draft) say({ kind: 'draft', draft: out.draft, state: 'open' });
+            }
             results.push({ type: 'tool_result', tool_use_id: u.id, content: JSON.stringify(out.result), is_error: out.isError || undefined });
           }
           // all results go back in one message
           upd(s => ({ ...s, api: [...s.api, { role: 'user', content: results }] }));
+          // a drafted campaign speaks for itself: finish the turn here instead of asking the model for a reply
+          if (replies.length === uses.length) {
+            const reply = replies.join('\n\n');
+            upd(s => ({
+              ...s,
+              api: [...s.api, { role: 'assistant', content: [{ type: 'text', text: reply }] }],
+              items: [...s.items, { kind: 'assistant', text: reply }],
+            }));
+            return;
+          }
           continue;
         }
         if (res.stop_reason === 'refusal') say({ kind: 'notice', tone: 'info', text: 'Claude declined to answer that. Try asking in a different way.' });
@@ -271,15 +325,35 @@ export function useAssistant(scope: string, context: AssistantContext, data: () 
   };
 
   /** Mark a draft card as created or saved, and tell Claude with the next message. */
-  const settleDraft = (index: number, outcome: 'created' | 'saved', campaignId: string) => {
+  const settleDraft = (index: number, outcome: 'created' | 'saved', campaignId: string, recordId?: string) => {
     update(s => {
       const items = [...s.items];
       const it = items[index];
-      if (it?.kind === 'draft') items[index] = { ...it, state: outcome, campaignId };
+      if (it?.kind === 'draft') items[index] = { ...it, state: outcome, campaignId, recordId };
       const note =
         outcome === 'created' ? `the user created campaign ${campaignId} from the draft card` : `the user saved the draft card as draft campaign ${campaignId}`;
       return { ...s, items, notes: [...s.notes, note] };
     });
+  };
+
+  /** The user changed a field on a draft card. */
+  const editDraft = (index: number, draft: DraftFields) => {
+    update(s => ({ ...s, items: s.items.map((it, k) => (k === index && it.kind === 'draft' && it.state === 'open' ? { ...it, draft } : it)) }));
+  };
+
+  /** A blank draft card, at once and without the model: the user fills it on the card or by describing the campaign. */
+  const startDraft = () => {
+    if (busy) return;
+    setRestored(false);
+    update(s => ({
+      ...s,
+      items: [
+        ...s.items,
+        { kind: 'user', text: 'New campaign' },
+        { kind: 'assistant', text: "Here's a new campaign with the usual defaults. Click to fill it in, or just describe it (for example \"HCP treaters P1, awareness, Q3\") and I'll fill it for you." },
+        { kind: 'draft', draft: blankDraft(), state: 'open' },
+      ],
+    }));
   };
 
   /** start a fresh chat; the current one stays in the history */
@@ -313,6 +387,8 @@ export function useAssistant(scope: string, context: AssistantContext, data: () 
     stop: () => abort.current?.abort(),
     reset,
     settleDraft,
+    editDraft,
+    startDraft,
     restored,
     resume: () => setRestored(false),
     chats,
