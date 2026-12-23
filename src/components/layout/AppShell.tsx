@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, Outlet, useNavigate } from 'react-router-dom';
+import { ThemeToggle } from '../../theme/ThemeToggle';
 import { ChevronDown, LogOut, Globe, ArrowLeftRight, Bell, UserCircle } from 'lucide-react';
 import { useAuth } from '../../auth/AuthContext';
 import { homePathFor } from '../../auth/home';
@@ -46,7 +47,7 @@ export const AppShell: React.FC = () => {
         <header data-shell="header" className="relative z-30 shrink-0 bg-white border-b border-slate-200">
           <div className="flex items-center justify-between gap-4 h-16 px-4 sm:px-6">
             <Link to={homePathFor(user.role)} className="flex items-center gap-2 lg:hidden" title="Home">
-              <img src="/logo-icon.png" alt="Tagging360" className="h-8 w-auto" />
+              <img src="/logo-icon.png" alt="Tagging360" className="h-8 w-auto logo-on-light" />
             </Link>
 
             {/* where you are working: the market and the brand */}
@@ -79,6 +80,7 @@ export const AppShell: React.FC = () => {
             </div>
 
             <div className="flex items-center gap-1.5">
+              <ThemeToggle />
               <button
                 type="button"
                 onClick={() => navigate('/dictionary?tab=notifications')}

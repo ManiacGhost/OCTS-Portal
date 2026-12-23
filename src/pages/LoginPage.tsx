@@ -219,7 +219,7 @@ export const LoginPage: React.FC = () => {
       <div className="flex items-center justify-center p-6 sm:p-10">
         <div className="w-full max-w-md space-y-6">
           <div className="lg:hidden flex items-center gap-3">
-            <img src="/logo-full.png" alt="Tagging360" className="h-16 w-auto" />
+            <img src="/logo-full.png" alt="Tagging360" className="h-16 w-auto logo-on-light" />
             <div>
               <div className="text-2xs text-navy-600 font-bold uppercase tracking-widest">DCTM</div>
             </div>

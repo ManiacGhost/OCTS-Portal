@@ -1,10 +1,12 @@
 import { firstName } from '../utils/names';
 import { BrandLogo } from '../components/common/BrandLogo';
-import React from 'react';
+import React, { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { Route, BookOpen, Link2, Tags, ArrowRight, LogOut, LucideIcon } from 'lucide-react';
 import { useAuth } from '../auth/AuthContext';
 import { usePersona } from '../context/PersonaContext';
+import { ThemeToggle } from '../theme/ThemeToggle';
+import { AssistantChat } from '../components/assistant/AssistantChat';
 
 interface Tile {
   to: string;
@@ -62,13 +64,13 @@ const MovingHelix: React.FC<{ x: number }> = ({ x }) => (
 const PharmaBackdrop: React.FC = () => (
   <div className="absolute inset-0 overflow-hidden" aria-hidden="true">
     {/* soft highlights that slowly wander */}
-    <div className="glow-move absolute -top-40 -right-24 w-[640px] h-[640px] rounded-full bg-navy-300/25 blur-3xl" />
-    <div className="glow-move absolute -bottom-48 -left-32 w-[520px] h-[520px] rounded-full bg-sky-300/20 blur-3xl" style={{ animationDelay: '-8s' }} />
+    <div className="hero-glow glow-move absolute -top-40 -right-24 w-[640px] h-[640px] rounded-full bg-navy-300/25 blur-3xl" />
+    <div className="hero-glow glow-move absolute -bottom-48 -left-32 w-[520px] h-[520px] rounded-full bg-sky-300/20 blur-3xl" style={{ animationDelay: '-8s' }} />
 
     <svg
       viewBox="0 0 1200 460"
       preserveAspectRatio="xMidYMid slice"
-      className="absolute inset-0 h-full w-full text-white opacity-[0.14]"
+      className="hero-art absolute inset-0 h-full w-full text-white opacity-[0.14]"
       fill="none"
       stroke="currentColor"
       strokeWidth={2.5}
@@ -147,6 +149,8 @@ export const LauncherPage: React.FC = () => {
   const { user, logout } = useAuth();
   const { selectedMarket, activeBrand, allowedBrands, setBrandPickerOpen } = usePersona();
   const navigate = useNavigate();
+  // while the user types in the chat, the workspace tiles step aside
+  const [engaged, setEngaged] = useState(false);
 
   if (!user) return null;
   if (user.role === 'superadmin') return <Navigate to="/overview" replace />;
@@ -157,100 +161,100 @@ export const LauncherPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-100 to-sky-50/60 flex flex-col">
+    <div className="launcher-page min-h-screen bg-gradient-to-b from-slate-100 to-sky-50/60 flex flex-col">
       {/* Hero */}
-      <div className="relative bg-gradient-to-br from-navy-700 via-navy-600 to-navy-500 text-white overflow-hidden">
+      <div className="hero-band relative bg-gradient-to-br from-navy-700 via-navy-600 to-navy-500 text-white overflow-hidden">
         <div className="absolute inset-x-0 top-0 h-1 bg-white/25 z-10" />
         <PharmaBackdrop />
 
-        <div className="relative z-10 max-w-6xl mx-auto px-6 sm:px-10 pt-14 pb-40">
-          <div className="flex items-start justify-between gap-4">
-            <div className="max-w-xl hero-in">
+        <div className="relative z-10 max-w-7xl mx-auto px-6 sm:px-10 pt-7 pb-10">
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div className="max-w-lg hero-in">
               <div className="flex items-center gap-3">
-                <img src="/logo-full.png" alt="Tagging360" className="h-20 w-auto brightness-0 invert drop-shadow-lg" />
-                <div>
-                  <div className="text-2xs text-navy-100 font-bold uppercase tracking-widest">
-                    Digital Content Taxonomy &amp; Metadata
-                  </div>
-                </div>
+                <img src="/logo-full.png" alt="Tagging360" className="h-14 w-auto brightness-0 invert drop-shadow-lg" />
+                <div className="text-2xs text-navy-100 font-bold uppercase tracking-widest">Digital Content Taxonomy &amp; Metadata</div>
               </div>
-              <h1 className="text-3xl sm:text-4xl font-extrabold mt-8 leading-tight hero-in" style={{ animationDelay: "120ms" }}>
+              <h1 className="text-3xl font-extrabold mt-4 leading-tight hero-in" style={{ animationDelay: '120ms' }}>
                 Welcome {firstName(user.name)}
               </h1>
-              <p className="text-sm text-navy-50 mt-3 leading-relaxed">
-                Your role-based workspace for building and governing omnichannel content taxonomy
-                across the Kite cell-therapy portfolio.
-              </p>
-              <p className="text-sm text-navy-200 mt-2">
+              <p className="text-xs text-navy-200 mt-1.5">
                 Signed in for <span className="text-white font-semibold">{selectedMarket}</span>
                 <span className="text-navy-300"> · {user.roleTitle}</span>
               </p>
+            </div>
+
+            <div className="flex items-center gap-3 shrink-0">
               {activeBrand && (
-                <div className="mt-4 inline-flex items-center gap-3 bg-white rounded-xl pl-3 pr-2 py-2 shadow-md text-slate-900">
-                  <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Brand</span>
+                <div className="inline-flex items-center gap-3 bg-white rounded-xl pl-3 pr-2 py-1.5 shadow-md text-slate-900">
+                  <span className="text-2xs font-bold text-slate-500 uppercase tracking-wider">Brand</span>
                   <BrandLogo brand={activeBrand} size="md" />
                   {allowedBrands.length > 1 && (
                     <button
                       type="button"
                       onClick={() => setBrandPickerOpen(true)}
-                      className="text-2xs font-bold text-navy-700 bg-navy-50 hover:bg-navy-100 border border-navy-200 rounded-lg px-2.5 py-1 transition"
+                      className="text-2xs font-bold text-navy-700 bg-navy-50 hover:bg-navy-100 border border-navy-200 rounded-lg px-2.5 py-1 transition whitespace-nowrap"
                     >
                       Change brand
                     </button>
                   )}
                 </div>
               )}
+              <ThemeToggle onDark className="shrink-0" />
+              <button
+                onClick={signOut}
+                className="flex items-center gap-2 text-xs font-bold text-white bg-white/10 hover:bg-white/20 border border-white/20 rounded-xl px-3.5 py-2 transition shrink-0 whitespace-nowrap"
+              >
+                <LogOut className="w-4 h-4" />
+                Sign out
+              </button>
             </div>
-
-            <button
-              onClick={signOut}
-              className="flex items-center gap-2 text-xs font-bold text-white bg-white/10 hover:bg-white/20 border border-white/20 rounded-xl px-3.5 py-2 transition shrink-0"
-            >
-              <LogOut className="w-4 h-4" />
-              Sign out
-            </button>
           </div>
         </div>
       </div>
 
-      {/* Tiles — pulled up to overlap the hero */}
-      <div className="max-w-6xl mx-auto w-full px-6 sm:px-10 -mt-28 relative z-10">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {TILES.map(({ to, label, desc, icon: Icon, soon }, i) => (
-            <Link
-              key={to}
-              to={to}
-              className="tile-rise group"
-              style={{ animationDelay: `${i * 90}ms` }}
-            >
-              <div
-                className="tile-float tile-shine relative overflow-hidden h-full bg-white border border-slate-200 rounded-2xl p-4 shadow-lg transition duration-200 group-hover:-translate-y-2 group-hover:shadow-2xl group-hover:border-navy-300"
-                style={{ animationDelay: `${i * 1.3}s` }}
-              >
-                <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-navy-600 via-sky-400 to-navy-300 opacity-70 group-hover:opacity-100 transition" />
-                <div className="flex items-center justify-between">
-                  <div className="p-2.5 rounded-xl bg-gradient-to-br from-navy-50 to-sky-50 text-navy-700 border border-navy-100 transition duration-300 group-hover:from-navy-700 group-hover:to-navy-500 group-hover:border-navy-600 group-hover:text-white group-hover:shadow-md group-hover:scale-110 group-hover:-rotate-6">
-                    <Icon className="w-5 h-5" />
-                  </div>
-                  {soon && (
-                    <span className="whitespace-nowrap text-2xs font-bold uppercase tracking-wide text-slate-500 bg-slate-100 border border-slate-200 rounded-full px-2 py-0.5">
-                      Coming soon
-                    </span>
-                  )}
-                </div>
-                <h2 className="text-base font-extrabold text-slate-900 mt-4">{label}</h2>
-                <p className="text-xs text-slate-500 leading-relaxed mt-1">{desc}</p>
-                <div className="flex items-center gap-1.5 text-xs font-bold text-navy-600 mt-4">
-                  Open
-                  <ArrowRight className="w-4 h-4 transition group-hover:translate-x-0.5" />
-                </div>
-              </div>
-            </Link>
-          ))}
-        </div>
-      </div>
+      {/* The assistant, centred, with the four workspaces beneath it */}
+      <main className="w-full px-6 sm:px-10 pt-10 pb-12 flex flex-col items-center">
+        <AssistantChat className="tile-rise max-w-3xl" onEngagedChange={setEngaged} />
 
-      <footer className="mt-auto bg-navy-700 text-navy-200 text-xs py-4 px-6 text-center">
+        <nav
+          aria-label="Workspaces"
+          aria-hidden={engaged || undefined}
+          className={`w-full max-w-6xl grid transition-all duration-500 ease-out ${
+            engaged ? 'grid-rows-[0fr] opacity-0 translate-y-6 pointer-events-none mt-0' : 'grid-rows-[1fr] opacity-100 translate-y-0 mt-12'
+          }`}
+        >
+          <div className="overflow-hidden">
+            <div className="text-2xs font-bold uppercase tracking-widest text-slate-400 text-center mb-4">Workspaces</div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 p-1 pb-3">
+              {TILES.map(({ to, label, desc, icon: Icon, soon }, i) => (
+                <Link key={to} to={to} tabIndex={engaged ? -1 : undefined} className="tile-rise group" style={{ animationDelay: `${120 + i * 90}ms` }}>
+                  <div className="tile-shine relative overflow-hidden h-full bg-white border border-slate-200 rounded-2xl p-4 shadow-lg transition duration-200 group-hover:-translate-y-1.5 group-hover:shadow-2xl group-hover:border-navy-300">
+                    <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-navy-600 via-sky-400 to-navy-300 opacity-70 group-hover:opacity-100 transition" />
+                    <div className="flex items-center justify-between">
+                      <div className="p-2.5 rounded-xl bg-gradient-to-br from-navy-50 to-sky-50 text-navy-700 border border-navy-100 transition duration-300 group-hover:from-navy-700 group-hover:to-navy-500 group-hover:border-navy-600 group-hover:text-white group-hover:shadow-md group-hover:scale-110 group-hover:-rotate-6">
+                        <Icon className="w-5 h-5" />
+                      </div>
+                      {soon && (
+                        <span className="whitespace-nowrap text-2xs font-bold uppercase tracking-wide text-slate-500 bg-slate-100 border border-slate-200 rounded-full px-2 py-0.5">
+                          Coming soon
+                        </span>
+                      )}
+                    </div>
+                    <h2 className="text-[15px] font-extrabold text-slate-900 mt-3.5">{label}</h2>
+                    <p className="text-xs text-slate-500 leading-relaxed mt-1">{desc}</p>
+                    <div className="flex items-center gap-1.5 text-xs font-bold text-navy-600 mt-3">
+                      Open
+                      <ArrowRight className="w-4 h-4 transition group-hover:translate-x-0.5" />
+                    </div>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </nav>
+      </main>
+
+      <footer className="launcher-footer mt-auto bg-navy-700 text-navy-200 text-xs py-4 px-6 text-center">
         Tagging360 · Digital Content Taxonomy &amp; Metadata (DCTM) · v2.4
       </footer>
     </div>

@@ -102,7 +102,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ variant = 'desktop', onNavigat
     <aside className="hidden lg:flex lg:flex-col w-64 shrink-0 bg-white border-r border-slate-200 min-h-0">
       <div className="h-16 px-5 flex items-center border-b border-slate-200 shrink-0">
         <Link to={homePathFor(user.role)} className="flex items-center gap-2.5" title="Home">
-          <img src="/logo-icon.png" alt="" className="h-8 w-auto" />
+          <img src="/logo-icon.png" alt="" className="h-8 w-auto logo-on-light" />
           <span className="leading-tight">
             <span className="block font-wordmark text-[17px] font-semibold text-navy-900">Tagging360</span>
             <span className="block text-2xs text-slate-400">DCTM</span>

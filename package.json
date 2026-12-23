@@ -4,16 +4,19 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
+    "predev": "node scripts/gen-dark-css.mjs",
     "dev": "node scripts/dev.mjs",
     "dev:app": "tsx server.ts",
     "dev:cm360": "node cm360-mock/server.js",
     "start": "tsx server.ts",
+    "prebuild": "node scripts/gen-dark-css.mjs",
     "build": "vite build && node scripts/build-cm360.mjs",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
     "@google/genai": "^2.4.0",
     "@netlify/blobs": "^11.1.12",
     "@tailwindcss/vite": "^4.1.14",

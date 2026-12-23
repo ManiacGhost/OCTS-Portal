@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ChevronRight, Inbox, X, Copy, Check, Link2, CopyPlus, Pencil, Search, Plus, Trash2 } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../auth/AuthContext';
 import { canAuthor, selfApproves } from '../../auth/permissions';
 import { usePlacementsAndCreatives, rootCampaignId, deletePlacement, placementsOfTactic, Placement } from '../../data/placementCreativeStore';
@@ -588,6 +588,19 @@ export const CampaignList: React.FC<Props> = ({ campaigns: allRecords, statusFil
   const isAgency = canAuthor(user?.role);
   const [detail, setDetail] = useState<CampaignTaxonomy | null>(null);
   const [query, setQuery] = useState('');
+  // ?campaign=<campaign ID> opens that campaign's details (links from the assistant use it)
+  const [params, setParams] = useSearchParams();
+  const linked = params.get('campaign');
+  useEffect(() => {
+    if (!linked) return;
+    const c = campaigns.find(x => campaignIdOf(x) === linked || x.id === linked);
+    if (!c) return;
+    setDetail(c);
+    const next = new URLSearchParams(params);
+    next.delete('campaign');
+    setParams(next, { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [linked, campaigns.length]);
   // where each campaign stands with CM360 (exported, changed since, …)
   const cm360States = useCm360ExportStates(useExportData());
 

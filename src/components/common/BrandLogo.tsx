@@ -30,7 +30,7 @@ export const BrandLogo: React.FC<{ brand: Brand; size?: 'sm' | 'md' | 'lg'; clas
       <img
         src={`/brand-logos/${brand.code.toLowerCase()}.${EXTENSIONS[attempt]}`}
         alt={name}
-        className={`${h} w-auto max-w-[14rem] object-contain ${className}`}
+        className={`brand-logo ${h} w-auto max-w-[14rem] object-contain ${className}`}
         onError={() => setAttempt(a => a + 1)}
       />
     );

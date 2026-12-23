@@ -1,6 +1,7 @@
 import 'dotenv/config';
 import express, { Request, Response } from 'express';
 import { brevoProxy } from './brevo/proxy';
+import { runAssistant } from './ai/assistant';
 import { handleAssets } from './assets/library';
 import { fsAssetStore } from './assets/fsStore';
 import path from 'path';
@@ -25,6 +26,7 @@ const __dirname = path.dirname(__filename);
 const app = express();
 // the asset library takes uploads up to 4 MB (sent base64 in JSON): its own, larger body limit, set before the default one
 app.use('/api/assets', express.json({ limit: '6mb' }));
+app.use('/api/assistant', express.json({ limit: '1mb' }));
 app.use(express.json());
 
 // Asset library: files on disk locally (.data/assets), Netlify Blobs when deployed; same logic (assets/library.ts)
@@ -65,6 +67,14 @@ app.all('/api/brevo/*', async (req: Request, res: Response) => {
     apiKey: process.env.BREVO_API_KEY,
   });
   res.status(out.status).json(out.body);
+});
+
+// The Tagging360 assistant (Claude): the key stays here (ANTHROPIC_API_KEY in .env); the reply streams back as events
+app.post('/api/assistant', async (req: Request, res: Response) => {
+  res.status(200).set({ 'Content-Type': 'text/event-stream; charset=utf-8', 'Cache-Control': 'no-store', Connection: 'keep-alive' });
+  res.flushHeaders();
+  await runAssistant(JSON.stringify(req.body ?? {}), req.ip || '', e => res.write(`data: ${JSON.stringify(e)}\n\n`));
+  res.end();
 });
 
 // In-memory Database State initialized with mockData
