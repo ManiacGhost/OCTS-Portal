@@ -45,6 +45,10 @@ const COLUMNS: RecordColumn[] = [
   { field: 'nba_flag', definition: 'Whether the asset is used by NBA.', derive: ({ index }) => pickFrom(`nba|${index}`, ['Yes', 'No']) },
 ];
 
+/** read by the assistant's knowledge graph */
+export const CONTENT_MDM_COLUMNS = COLUMNS;
+export const CONTENT_MDM_COUNT = 24;
+
 export const ContentMdmPage: React.FC = () => (
   <div className="space-y-5">
     <div>

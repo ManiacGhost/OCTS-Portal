@@ -42,6 +42,35 @@ const hash = (seed: string): number => {
 // catch-all values that make a poor example; used only when a field has nothing else
 const FILLER = new Set(['unknown', 'not applicable', 'na', 'n/a', 'all', 'tactic_name']);
 
+/** The records of a metadata layer, built from the dictionary. The table and the assistant both use this. */
+export function buildMetadataRecords(
+  fields: { key: string; attributes: { value: string }[] }[],
+  columns: RecordColumn[],
+  count: number,
+  seed: string
+): Record<string, string>[] {
+  const valuesOf = (key: string) => {
+    const all = fields.find(f => f.key === key)?.attributes.map(a => a.value) || [];
+    const good = all.filter(v => !FILLER.has(v.toLowerCase()));
+    return good.length ? good : all;
+  };
+  return Array.from({ length: count }, (_, index) => {
+    const row: Record<string, string> = {};
+    // the asset (and so its brand) is shared by both layers, so a journey row joins to the same MDM record
+    const pick = (key: string, salt = '') => {
+      const vals = valuesOf(key);
+      if (!vals.length) return '';
+      const s = key === 'aset_id' ? `asset|${index}` : `${seed}|${key}|${salt}|${index}`;
+      return vals[hash(s) % vals.length];
+    };
+    const ctx: RecordContext = { index, pick, row };
+    columns.forEach(c => {
+      row[c.field] = c.derive ? c.derive(ctx) : c.dictKey ? pick(c.dictKey, c.field) : '';
+    });
+    return row;
+  });
+}
+
 const TH = 'px-3 py-2.5 text-left text-2xs font-semibold text-slate-500 uppercase tracking-wider whitespace-nowrap';
 
 export const MetadataRecordsTable: React.FC<{ columns: RecordColumn[]; count: number; seed: string; noun?: string }> = ({
@@ -52,28 +81,7 @@ export const MetadataRecordsTable: React.FC<{ columns: RecordColumn[]; count: nu
 }) => {
   const dict = useDictionary();
 
-  const rows = useMemo(() => {
-    const valuesOf = (key: string) => {
-      const all = dict.fields.find(f => f.key === key)?.attributes.map(a => a.value) || [];
-      const good = all.filter(v => !FILLER.has(v.toLowerCase()));
-      return good.length ? good : all;
-    };
-    return Array.from({ length: count }, (_, index) => {
-      const row: Record<string, string> = {};
-      // the asset (and so its brand) is shared by both layers, so a journey row joins to the same MDM record
-      const pick = (key: string, salt = '') => {
-        const vals = valuesOf(key);
-        if (!vals.length) return '';
-        const s = key === 'aset_id' ? `asset|${index}` : `${seed}|${key}|${salt}|${index}`;
-        return vals[hash(s) % vals.length];
-      };
-      const ctx: RecordContext = { index, pick, row };
-      columns.forEach(c => {
-        row[c.field] = c.derive ? c.derive(ctx) : c.dictKey ? pick(c.dictKey, c.field) : '';
-      });
-      return row;
-    });
-  }, [dict, columns, count, seed]);
+  const rows = useMemo(() => buildMetadataRecords(dict.fields, columns, count, seed), [dict, columns, count, seed]);
 
   // search across every field, plus one filter per field: a dropdown when the field has few distinct values,
   // a "contains" box otherwise

@@ -8,7 +8,7 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import type Anthropic from '@anthropic-ai/sdk';
-import { runTool, ToolData, CampaignDraft } from './tools';
+import { runTool, ToolData, CampaignDraft, dataSummary } from './tools';
 
 type ApiMessage = Anthropic.Beta.BetaMessageParam;
 type Block = Anthropic.Beta.BetaContentBlock;
@@ -28,6 +28,8 @@ export interface AssistantContext {
   market?: string;
   today?: string;
   canCreateCampaigns?: boolean;
+  /** counts and the newest records, from the knowledge graph: simple questions need no lookup */
+  dataSummary?: string;
 }
 
 interface Saved {
@@ -204,13 +206,22 @@ export function useAssistant(scope: string, context: AssistantContext, data: () 
     const ctrl = new AbortController();
     abort.current = ctrl;
 
+    // the data summary is worked out once per question, from the data as it is now
+    let summary = '';
+    try {
+      summary = dataSummary(data());
+    } catch {
+      /* the questions still work, with lookups */
+    }
+    const ctx = { ...context, dataSummary: summary };
+
     try {
       for (let round = 0; round < MAX_TOOL_ROUNDS; round++) {
         // the reply streams into a new assistant item, created on the first text
         let idx = -1;
         const res = await streamTurn(
           (live.current.chats.find(c => c.id === chatId) || EMPTY).api,
-          context,
+          ctx,
           delta =>
             upd(s => {
               const items = [...s.items];

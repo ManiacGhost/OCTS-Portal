@@ -41,6 +41,10 @@ const COLUMNS: RecordColumn[] = [
   },
 ];
 
+/** read by the assistant's knowledge graph */
+export const JOURNEY_COLUMNS = COLUMNS;
+export const JOURNEY_COUNT = 24;
+
 export const JourneyMetadataPage: React.FC = () => (
   <div className="space-y-5">
     <div>

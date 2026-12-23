@@ -70,6 +70,11 @@ const HVA_ROWS: SlideRow[] = HVA_ACTIONS.map(([element, topic, subtopic, path, s
   status,
 }));
 
+/** read by the assistant's knowledge graph */
+export const IVA_ROWS = ROWS;
+export const HVA_TABLE_ROWS = HVA_ROWS;
+export type IvaHvaRow = SlideRow;
+
 const STATUS: Record<SlideRow['status'], string> = {
   approved: 'bg-emerald-50 text-emerald-700 border-emerald-200',
   pending: 'bg-amber-50 text-amber-800 border-amber-200',

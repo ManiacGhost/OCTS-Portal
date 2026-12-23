@@ -1,26 +1,30 @@
 /**
- * The assistant's tools, run in the browser against the portal's own data (the server only relays Claude). Every tool
- * reads; none writes. propose_campaign only checks a campaign and returns a draft: the user creates it from the draft
- * card in the chat, through the same addCampaign the campaign form uses.
+ * The assistant's tools, run in the browser against the portal's own data (the server only relays the model).
+ * search and get read the knowledge graph (graph.ts), which holds every record the portal has; none of the tools
+ * writes. propose_campaign only checks a campaign and returns a draft: the user creates it from the draft card in the
+ * chat, through the same addCampaign the campaign form uses.
  */
-import { CampaignTaxonomy, Brand } from '../../types';
-import { Placement, Creative, placementsOfTactic, rootCampaignId } from '../../data/placementCreativeStore';
-import { BrevoEmailRecord } from '../brevo/client';
-import { campaignIdOf, campaignDates, hasTactic, tacticCode, channelLabel, statusLabel, isApproved } from '../../data/approvalStatus';
-import { dictValues, dictBrandValue, isAlwaysOnType, canonicalizeFormulaInputs } from '../../data/kiteDictionary';
+import { CampaignTaxonomy } from '../../types';
+import { rootCampaignId } from '../../data/placementCreativeStore';
+import { campaignIdOf, campaignDates, hasTactic, statusLabel } from '../../data/approvalStatus';
+import { dictValues, dictBrandValue, isAlwaysOnType } from '../../data/kiteDictionary';
 import { buildCampaignTaxonomy } from '../../data/taxonomyFormulas';
-import { fuzzyFilter } from '../../components/common/fuzzy';
+import { GraphData, KnowledgeGraph, buildGraph, search, getNodes, graphSummary, NODE_TYPES } from './graph';
 
-export interface ToolData {
-  /** the signed-in brand's records (campaigns and the extra records that hold more tactics) */
-  records: CampaignTaxonomy[];
-  placements: Placement[];
-  creatives: Creative[];
-  emails: Record<string, BrevoEmailRecord>;
-  brand: Brand | null;
+export interface ToolData extends GraphData {
   canCreate: boolean;
   canAuthor: boolean;
 }
+
+// one graph per data snapshot: every tool call of a round shares it
+const graphs = new WeakMap<ToolData, KnowledgeGraph>();
+export const graphOf = (d: ToolData): KnowledgeGraph => {
+  let g = graphs.get(d);
+  if (!g) graphs.set(d, (g = buildGraph(d)));
+  return g;
+};
+/** the summary sent with each question */
+export const dataSummary = (d: ToolData) => graphSummary(graphOf(d));
 
 /** A campaign the assistant drafted, waiting for the user's click. */
 export interface CampaignDraft {
@@ -52,8 +56,6 @@ export interface ToolOutcome {
 const campaignLink = (c: CampaignTaxonomy) => `/overview?campaign=${encodeURIComponent(campaignIdOf(c))}`;
 const shortDate = (iso?: string) => (iso || '').slice(0, 10);
 const isCampaign = (c: CampaignTaxonomy) => !c.parentCampaignId;
-const byNewest = (a: { createdAt?: string; updatedAt?: string }, b: { createdAt?: string; updatedAt?: string }) =>
-  (b.updatedAt || b.createdAt || '').localeCompare(a.updatedAt || a.createdAt || '');
 
 const str = (v: unknown, max = 200): string | undefined => (typeof v === 'string' ? v.trim().slice(0, max) : undefined);
 
@@ -70,63 +72,6 @@ function campaignSummary(c: CampaignTaxonomy, d: ToolData) {
     link: campaignLink(c),
   };
 }
-
-function tacticSummary(t: CampaignTaxonomy, d: ToolData, full = false) {
-  const root = d.records.find(x => x.id === rootCampaignId(t));
-  const placements = placementsOfTactic(d.placements, t);
-  const creatives = (t.tactic?.creativeIds || []).map(id => d.creatives.find(c => c.id === id)).filter(Boolean) as Creative[];
-  const email = d.emails[t.id];
-  const base = {
-    tactic_id: tacticCode(t),
-    campaign_id: root ? campaignIdOf(root) : '',
-    channel: channelLabel(t),
-    sub_channel: t.subChannel || '',
-    publisher: t.tactic?.publisher || '',
-    link: root ? campaignLink(root) : '',
-  };
-  if (!full) return { ...base, placements: placements.length, creatives: creatives.length, email_status: email?.status || undefined };
-  return {
-    ...base,
-    audience: t.tactic?.targetAudience || '',
-    email_audience: t.tactic?.emailAudience?.name,
-    landing_page: t.tactic?.landingPageUrl || '',
-    dates: t.tactic?.startDate ? `${t.tactic.startDate} to ${t.tactic.endDate}` : '',
-    placements: placements.map(p => ({ placement_id: p.placementId, name: p.name })),
-    creatives: creatives.map(c => ({ creative_id: c.creativeId, name: c.name, asset_id: c.fields.assetId || '' })),
-    email: email
-      ? {
-          status: email.status,
-          subject: email.subject,
-          audience: email.listName,
-          asset_id: email.assetId,
-          sent_at: email.sentAt || undefined,
-          scheduled_at: email.scheduledAt || undefined,
-          stats: email.stats,
-        }
-      : undefined,
-  };
-}
-
-const placementSummary = (p: Placement, d: ToolData) => {
-  const root = d.records.find(x => x.id === p.campaignId);
-  return {
-    placement_id: p.placementId,
-    name: p.name,
-    campaign_id: root ? campaignIdOf(root) : '',
-    tactics: p.tacticIds.map(id => d.records.find(r => r.id === id)).filter(Boolean).map(t => tacticCode(t!)),
-    created: shortDate(p.createdAt),
-    link: root ? campaignLink(root) : '',
-  };
-};
-
-const creativeSummary = (c: Creative, d: ToolData) => ({
-  creative_id: c.creativeId,
-  name: c.name,
-  asset_id: c.fields.assetId || '',
-  used_by_tactics: d.records.filter(t => t.tactic?.creativeIds?.includes(c.id)).map(tacticCode),
-  created: shortDate(c.createdAt),
-  link: '/creatives',
-});
 
 // ----------------------------------------------------------------------------------------------- the tools
 
@@ -253,104 +198,42 @@ function proposeCampaign(input: Record<string, unknown>, d: ToolData): ToolOutco
   };
 }
 
+const TYPE_SET = new Set<string>(NODE_TYPES.map(t => t.type));
+const strList = (v: unknown, max = 12) => (Array.isArray(v) ? v : typeof v === 'string' ? [v] : []).map(x => str(x, 120) || '').filter(Boolean).slice(0, max);
+
 export function runTool(name: string, rawInput: unknown, d: ToolData): ToolOutcome {
   // inputs stream in as they are written, so check them before use
   const input = rawInput && typeof rawInput === 'object' && !Array.isArray(rawInput) ? (rawInput as Record<string, unknown>) : null;
   if (!input) return { label: 'Tool input was incomplete', isError: true, result: { error: 'INVALID_JSON: the tool input was not a JSON object. Call the tool again.' } };
 
-  const campaigns = d.records.filter(isCampaign).sort(byNewest);
-  const tactics = d.records.filter(hasTactic).sort(byNewest);
-
   switch (name) {
-    case 'portal_overview': {
-      const count = (s: string) => campaigns.filter(c => c.status === s).length;
-      const emails = Object.entries(d.emails).filter(([id]) => d.records.some(r => r.id === id));
-      return {
-        label: 'Checked the portal overview',
-        result: {
-          brand: d.brand?.name || 'none chosen',
-          campaigns: campaigns.length,
-          by_status: { draft: count('draft'), pending_approval: count('submitted'), approved: campaigns.filter(c => isApproved(c.status)).length, rejected: count('rejected') },
-          tactics: tactics.length,
-          placements: d.placements.filter(p => d.records.some(r => r.id === p.campaignId)).length,
-          creatives: d.creatives.filter(c => !d.brand || c.brandId === d.brand.id).length,
-          emails: { total: emails.length, sent: emails.filter(([, e]) => e.status === 'sent').length },
-          links: { campaigns: '/overview', creatives: '/creatives', placements: '/placements', asset_library: '/assets', approvals: '/approvals' },
-        },
-      };
+    case 'search': {
+      const types = strList(input.types);
+      const bad = types.filter(t => !TYPE_SET.has(t));
+      if (bad.length) return { label: 'Searched the portal', isError: true, result: { error: `Unknown type ${bad.join(', ')}.`, types: [...TYPE_SET] } };
+      const where: Record<string, string> = {};
+      if (input.where && typeof input.where === 'object' && !Array.isArray(input.where))
+        for (const [k, v] of Object.entries(input.where as Record<string, unknown>)) if (typeof v === 'string' || typeof v === 'number') where[k.slice(0, 40)] = String(v).slice(0, 120);
+      const query = str(input.query, 160);
+      const out = search(graphOf(d), {
+        query,
+        types,
+        where,
+        linked_to: str(input.linked_to, 120),
+        group_by: str(input.group_by, 40),
+        limit: Number(input.limit) || undefined,
+      });
+      const what = types.length ? types.map(t => t.replace(/_/g, ' ')).join(', ') : 'the portal';
+      const label = input.group_by ? `Counted ${what} by ${String(input.group_by).replace(/_/g, ' ')}` : query ? `Searched ${what} for "${query}"` : `Listed ${what}`;
+      return { label, isError: 'error' in out || undefined, result: out };
     }
 
-    case 'find_records': {
-      const type = str(input.type, 20);
-      const query = str(input.query, 120) || '';
-      const status = str(input.status, 20);
-      const limit = Math.min(25, Math.max(1, Number(input.limit) || 10));
-      const search = <T,>(list: T[], text: (x: T) => string) => (query ? fuzzyFilter(list, query, text, true).map(r => r.item) : list);
-      if (type === 'campaign') {
-        let list = campaigns;
-        if (status && status !== 'any') list = list.filter(c => (status === 'approved' ? isApproved(c.status) : c.status === status));
-        const hits = search(list, c => [campaignIdOf(c), c.campaignName, c.taxonomyString, c.status, c.agencyOwner].join(' '));
-        return { label: query ? `Searched campaigns for "${query}"` : 'Listed campaigns', result: { total: hits.length, results: hits.slice(0, limit).map(c => campaignSummary(c, d)) } };
-      }
-      if (type === 'tactic') {
-        const hits = search(tactics, t => [tacticCode(t), channelLabel(t), t.subChannel, t.tactic?.publisher, t.tactic?.placement, t.assetId, t.campaignName].join(' '));
-        return { label: query ? `Searched tactics for "${query}"` : 'Listed tactics', result: { total: hits.length, results: hits.slice(0, limit).map(t => tacticSummary(t, d)) } };
-      }
-      if (type === 'placement') {
-        const mine = d.placements.filter(p => d.records.some(r => r.id === p.campaignId)).sort(byNewest);
-        const hits = search(mine, p => [p.placementId, p.name, ...Object.values(p.fields)].join(' '));
-        return { label: query ? `Searched placements for "${query}"` : 'Listed placements', result: { total: hits.length, results: hits.slice(0, limit).map(p => placementSummary(p, d)) } };
-      }
-      if (type === 'creative') {
-        const mine = d.creatives.filter(c => !d.brand || c.brandId === d.brand.id).sort(byNewest);
-        const hits = search(mine, c => [c.creativeId, c.name, ...Object.values(c.fields)].join(' '));
-        return { label: query ? `Searched creatives for "${query}"` : 'Listed creatives', result: { total: hits.length, results: hits.slice(0, limit).map(c => creativeSummary(c, d)) } };
-      }
-      return { label: 'Search', isError: true, result: { error: 'type must be campaign, tactic, placement or creative.' } };
-    }
-
-    case 'get_campaign': {
-      const id = str(input.id, 60) || '';
-      const want = id.toLowerCase();
-      let c = campaigns.find(x => campaignIdOf(x).toLowerCase() === want || x.id === id);
-      if (!c) {
-        const t = tactics.find(x => tacticCode(x).toLowerCase() === want);
-        if (t) c = d.records.find(x => x.id === rootCampaignId(t));
-      }
-      if (!c) return { label: `Looked up ${id}`, isError: true, result: { error: `No campaign or tactic ${id} for this brand. Use find_records to search.` } };
-      const f = canonicalizeFormulaInputs(c.formulaInputs || {});
-      const own = tactics.filter(t => rootCampaignId(t) === c!.id);
-      const links: Record<string, string> = { campaign: campaignLink(c) };
-      if (d.canAuthor) {
-        links.edit_campaign = `/campaigns/${c.id}/edit`;
-        if (isApproved(c.status)) {
-          links.add_tactic = `/campaigns/${c.id}/tactic`;
-          if (own.length) links.add_placement = `/campaigns/${c.id}/placement`;
-        }
-      }
-      return {
-        label: `Opened campaign ${campaignIdOf(c)}`,
-        result: {
-          ...campaignSummary(c, d),
-          formula: f,
-          agency: c.agencyOwner,
-          review_notes: c.reviewNotes,
-          tactics: own.map(t => tacticSummary(t, d, true)),
-          links,
-          note: isApproved(c.status) ? undefined : 'Tactics can be added once the campaign is approved.',
-        },
-      };
-    }
-
-    case 'get_field_values': {
-      const asked = (Array.isArray(input.fields) ? input.fields : [input.field]).map(f => str(f, 40) || '').filter(Boolean).slice(0, 12);
-      const unknown = asked.filter(f => !FIELD_DICT[f]);
-      if (!asked.length || unknown.length)
-        return { label: 'Checked allowed values', isError: true, result: { error: `Unknown field ${unknown.join(', ') || '(none given)'}.`, fields: Object.keys(FIELD_DICT) } };
-      const result: Record<string, unknown> = {};
-      for (const f of asked) result[f] = { values: dictValues(FIELD_DICT[f].dict).slice(0, 200), form_default: defaultFor(f) };
-      const names = asked.map(f => FIELD_DICT[f].label.toLowerCase());
-      return { label: `Checked the allowed values for ${names.length > 2 ? `${names.length} fields` : names.join(' and ')}`, result };
+    case 'get': {
+      const ids = strList(input.ids, 8);
+      if (!ids.length) return { label: 'Opened a record', isError: true, result: { error: 'ids is required: graph ids from search, or record ids such as cp202608001.' } };
+      const out = getNodes(graphOf(d), ids, input.depth === 2 ? 2 : 1).flat();
+      const titles = out.map(o => ('title' in o ? (o as { title: string }).title : (o as { ref: string }).ref)).slice(0, 2);
+      return { label: `Opened ${titles.join(', ')}${out.length > 2 ? ` and ${out.length - 2} more` : ''}`, result: out };
     }
 
     case 'propose_campaign':

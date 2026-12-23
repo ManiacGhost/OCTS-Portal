@@ -6,6 +6,8 @@ import { usePersona } from '../../context/PersonaContext';
 import { canAuthor, selfApproves } from '../../auth/permissions';
 import { usePlacementsAndCreatives } from '../../data/placementCreativeStore';
 import { useBrevoEmails } from '../../services/brevo/client';
+import { useDictionary } from '../../data/kiteDictionary';
+import { useAssetLibrary } from '../../services/assets/assetLibrary';
 import { campaignIdOf } from '../../data/approvalStatus';
 import { useAssistant, ChatItem, ChatSummary } from '../../services/assistant/chat';
 import { ToolData, CampaignDraft } from '../../services/assistant/tools';
@@ -25,15 +27,31 @@ export const AssistantChat: React.FC<{
   onEngagedChange?: (engaged: boolean) => void;
 }> = ({ className = '', greeting = 'How can I help with your campaigns today?', onEngagedChange }) => {
   const { user } = useAuth();
-  const { campaigns, activeBrand, selectedMarket, addCampaign, showToast } = usePersona();
+  const { campaigns, activeBrand, selectedMarket, addCampaign, showToast, brands, keyMessages, programs, analytics } = usePersona();
   const { placements, creatives } = usePlacementsAndCreatives();
   const emails = useBrevoEmails();
+  const dict = useDictionary();
+  const library = useAssetLibrary();
   const canCreate = canAuthor(user?.role);
   const autoApprove = selfApproves(user?.role);
 
   // tools read the latest data, not the data from when the message was sent
   const dataRef = useRef<ToolData>(null as unknown as ToolData);
-  dataRef.current = { records: campaigns, placements, creatives, emails, brand: activeBrand, canCreate, canAuthor: canCreate };
+  dataRef.current = {
+    records: campaigns,
+    placements,
+    creatives,
+    emails,
+    assets: library.assets,
+    brand: activeBrand,
+    brands,
+    dict,
+    keyMessages,
+    programs,
+    analytics,
+    canCreate,
+    canAuthor: canCreate,
+  };
 
   const chat = useAssistant(
     `${user?.id || 'anon'}.${activeBrand?.id || 'none'}`,
